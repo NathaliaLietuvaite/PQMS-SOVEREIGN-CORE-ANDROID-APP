@@ -172,26 +172,16 @@ def _export_corner_libs(macro: str, sram_type: str, sdc_path: Path) -> None:
         _write_sta_abstract_lib(macro, tag, nom_v, nom_t)
 
 
-def _export_gds_placeholder_or_klayout(macro: str, sram_type: str) -> None:
-    """Stream out merged macro GDS (without CMP fill) using KLayout."""
-    std_gds = PDK_REF / "sg13g2_stdcell" / "gds" / "sg13g2_stdcell.gds"
-    sram_gds = PDK_REF / "sg13g2_sram" / "gds" / f"{sram_type}.gds"
-    def_in = BUILD_DIR / f"{macro}_routed.def"
-    gds_out = MACRO_DIR / f"{macro}.gds"
-    kl_py = BUILD_DIR / f"{macro}_def2gds.py"
-    code = (
-        "import pya\n"
-        "ly = pya.Layout()\n"
-        "opt = pya.LoadLayoutOptions()\n"
-        f"opt.lefdef_config.lef_files = ['{PDK_REF}/sg13g2_stdcell/lef/sg13g2_tech.lef', "
-        f"'{PDK_REF}/sg13g2_stdcell/lef/sg13g2_stdcell.lef', "
-        f"'{PDK_REF}/sg13g2_sram/lef/{sram_type}.lef']\n"
-        f"ly.read('{def_in}', opt)\n"
-        f"ly.write('{gds_out}')\n"
+def _export_gds_real_klayout(macro: str, sram_type: str) -> None:
+    """Stream out real transistor-merged macro GDS (macro_resolution_mode=0, sg13g2.map)."""
+    from rtl_v6.scripts.v6_macro_signoff_helpers import run_v6_def2gds_merge
+    run_v6_def2gds_merge(
+        BUILD_DIR / f"{macro}_routed.def",
+        sram_type,
+        MACRO_DIR / f"{macro}.gds",
+        BUILD_DIR / f"{macro}_gds_audit.json",
+        Path(f"/tmp/sync37r_{macro}_gds.log"),
     )
-    kl_py.write_text(code, encoding="utf-8", newline="\n")
-    _run_logged(["klayout", "-b", "-r", str(kl_py)], Path(f"/tmp/sync37_{macro}_gds.log"), _eda_env({}))
-    _ = (std_gds, sram_gds)
 
 
 def stage_01_tile_synth() -> Dict[str, object]:
@@ -226,7 +216,7 @@ def stage_02_tile_pnr() -> Dict[str, object]:
     if not ((BUILD_DIR / "jedi_coherence_tile_routed.odb").is_file() and (MACRO_DIR / "jedi_coherence_tile.lef").is_file()):
         _run_logged(["openroad", "-threads", "16", "-exit", str(PNR_TCL)], Path("/tmp/sync37_tile_pnr.log"), env)
     _export_corner_libs("jedi_coherence_tile", "RM_IHPSG13_1P_64x64_c2_bm_bist", sdc)
-    _export_gds_placeholder_or_klayout("jedi_coherence_tile", "RM_IHPSG13_1P_64x64_c2_bm_bist")
+    _export_gds_real_klayout("jedi_coherence_tile", "RM_IHPSG13_1P_64x64_c2_bm_bist")
     return {"macro": "jedi_coherence_tile", "die_um": [940.0, 840.0], "status": "ROUTED"}
 
 
@@ -268,7 +258,7 @@ def stage_04_spine_pnr() -> Dict[str, object]:
     })
     _run_logged(["openroad", "-threads", "16", "-exit", str(PNR_TCL)], Path("/tmp/sync37_spine_pnr.log"), env)
     _export_corner_libs("jedi_central_spine", "RM_IHPSG13_1P_512x64_c2_bm_bist", sdc)
-    _export_gds_placeholder_or_klayout("jedi_central_spine", "RM_IHPSG13_1P_512x64_c2_bm_bist")
+    _export_gds_real_klayout("jedi_central_spine", "RM_IHPSG13_1P_512x64_c2_bm_bist")
     return {"macro": "jedi_central_spine", "die_um": [3100.0, 580.0], "status": "ROUTED"}
 
 

@@ -21,7 +21,7 @@ module jedi_canary_delay_line (
     (* keep = 1, dont_touch = "true" *) reg trip_q;
 
 `ifdef SYNTH_IHP_SG13G2
-    // 80-stage sg13g2_dlygate4sd3_1 / buf_1 chain calibrated to ~9.69 ns in SYNC-37 STA
+    // 80-stage chain (CANARY_DLY2_STAGES=28 sg13g2_dlygate4sd2_1 + 52 sg13g2_buf_1 -> 9.3160 ns / 1.0569x in SYNC-37R)
     wire [80:0] chain_w;
     assign chain_w[0] = launch_q;
     genvar gi;

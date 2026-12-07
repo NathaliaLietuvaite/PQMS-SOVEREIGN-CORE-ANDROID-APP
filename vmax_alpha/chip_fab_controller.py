@@ -483,6 +483,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p_restart.add_argument("--fresh", action="store_true", help="Archive checkpoints and restart from Stage 00")
     p_restart.add_argument("--wait-s", type=float, default=10.0)
     sub.add_parser("status", help="Show live chip fabrication status")
+    p_wait = sub.add_parser("wait-event", help="Block at 0 tokens until telemetry event updates")
+    p_wait.add_argument("--event-path", default="/tmp/vmax_telemetry_event.json")
+    p_wait.add_argument("--timeout-s", type=float, default=3600.0)
+    p_sent = sub.add_parser("sentinel", help="Run 0-token telemetry sentinel on active worker")
+    p_sent.add_argument("--profile", default="ECO", choices=["ECO", "FULL_PNR", "SIGNOFF"])
+    p_sent.add_argument("--event-path", default="/tmp/vmax_telemetry_event.json")
+    p_sent.add_argument("--self-test", action="store_true")
     return parser
 
 
@@ -501,12 +508,51 @@ def main(argv: Optional[List[str]] = None) -> int:
         snap = ctl.pause(freeze=bool(args.freeze), wait_s=float(args.wait_s))
     elif args.command == "restart":
         snap = ctl.restart(fresh=bool(args.fresh), wait_s=float(args.wait_s))
+    elif args.command == "wait-event":
+        return _handle_wait_event_cli(Path(args.event_path), float(args.timeout_s))
+    elif args.command == "sentinel":
+        return _handle_sentinel_cli(ctl, str(args.profile), Path(args.event_path), bool(args.self_test))
     else:
         snap = ctl.status()
     if args.json:
         print(json.dumps(snap, indent=2, sort_keys=True))
     else:
         print(_format_human_status(snap))
+    return 0
+
+
+
+def _handle_wait_event_cli(event_path: Path, timeout_s: float) -> int:
+    """Block until event_path updates and emit compact JSON receipt."""
+    from vmax_alpha.telemetry_sentinel import wait_for_telemetry_event
+
+    since_ns = event_path.stat().st_mtime_ns if event_path.is_file() else 0
+    ev = wait_for_telemetry_event(event_path, since_mtime_ns=since_ns, timeout_s=timeout_s)
+    print(json.dumps(ev, indent=2, sort_keys=True))
+    return 0
+
+
+def _handle_sentinel_cli(
+    ctl: ChipFabController,
+    profile: str,
+    event_path: Path,
+    self_test: bool,
+) -> int:
+    """Run sentinel self-test or attach 0-token watcher to active controller PID."""
+    from vmax_alpha.telemetry_sentinel import monitor_worker_until_event, run_dry_run_selftests
+
+    if self_test:
+        rep = run_dry_run_selftests()
+        print(json.dumps(rep, indent=2, sort_keys=True))
+        return 0 if bool(rep["all_passed"]) else 1
+    st = ctl.status()
+    if not st.get("alive") or not st.get("pid"):
+        raise SystemExit("No active ChipFabController worker PID to monitor")
+    pid = int(st["pid"])
+    pgid = int(st.get("pgid") or pid)
+    lock_p = ctl.config.work_dir / "write.lock"
+    ev = monitor_worker_until_event(pid, pgid, ctl.config.log_path, profile, lock_p, event_path)
+    print(json.dumps(ev, indent=2, sort_keys=True))
     return 0
 
 

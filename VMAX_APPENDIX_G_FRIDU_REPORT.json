@@ -73,7 +73,7 @@
     "operator_count": 10,
     "passed_count": 10,
     "all_operators_passed": true,
-    "execution_latency_ms": 434.593,
+    "execution_latency_ms": 501.956,
     "operators": [
       {
         "id": "OP01_First_Principles_Norm_Null",
@@ -83,7 +83,7 @@
       {
         "id": "OP02_AST_PEP8_Quality_Audit",
         "passed": true,
-        "metric": "py_files=35, semi=0, max_cc=13, ctrl=0"
+        "metric": "py_files=36, semi=0, max_cc=13, ctrl=0"
       },
       {
         "id": "OP03_Systems_ACE_Sync_Contract",

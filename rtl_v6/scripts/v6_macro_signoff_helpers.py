@@ -110,11 +110,15 @@ def run_v6_cmd(
     timeout_s: float = 3600.0,
     extra_env: Optional[Dict[str, str]] = None,
 ) -> Tuple[int, str]:
-    """Run an EDA subprocess streaming stdout/stderr live to log_path."""
+    """Run an EDA subprocess under stdbuf -oL -eL streaming stdout/stderr live to log_path."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
+    argv = list(cmd)
+    stdbuf_bin = shutil.which("stdbuf")
+    if stdbuf_bin and argv and Path(argv[0]).name != "stdbuf":
+        argv = [stdbuf_bin, "-oL", "-eL", *argv]
     with log_path.open("w", encoding="utf-8", newline="\n") as fh:
         proc = subprocess.run(
-            list(cmd),
+            argv,
             cwd=str(REPO_ROOT),
             env=v6_eda_env(extra_env),
             stdout=fh,

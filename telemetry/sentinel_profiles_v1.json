@@ -1,0 +1,56 @@
+{
+  "schema_version": "WO_TELEMETRY_SENTINEL_V1",
+  "profiles": {
+    "ECO": {
+      "max_dirty_nets": 100,
+      "drt_iter0_max": 2000,
+      "drt_iter4_max": 500,
+      "drt_plateau_window": 3,
+      "drt_min_drop_ratio": 0.02,
+      "forbid_full_global_route": true,
+      "forbid_full_detailed_route": true,
+      "forbid_cell_shift": true,
+      "stall_timeout_s": 600.0,
+      "stall_cpu_floor_pct": 5.0,
+      "max_ram_pct": 85.0,
+      "min_tmp_free_gb": 5.0,
+      "max_cpu_temp_c": 88.0,
+      "temp_sustain_s": 60.0,
+      "write_lock_max_wait_s": 120.0
+    },
+    "FULL_PNR": {
+      "max_dirty_nets": 100000,
+      "drt_iter0_max": 120000,
+      "drt_iter4_max": 35000,
+      "drt_plateau_window": 3,
+      "drt_min_drop_ratio": 0.02,
+      "forbid_full_global_route": false,
+      "forbid_full_detailed_route": false,
+      "forbid_cell_shift": false,
+      "stall_timeout_s": 600.0,
+      "stall_cpu_floor_pct": 5.0,
+      "max_ram_pct": 85.0,
+      "min_tmp_free_gb": 5.0,
+      "max_cpu_temp_c": 88.0,
+      "temp_sustain_s": 60.0,
+      "write_lock_max_wait_s": 120.0
+    },
+    "SIGNOFF": {
+      "max_dirty_nets": 0,
+      "drt_iter0_max": 0,
+      "drt_iter4_max": 0,
+      "drt_plateau_window": 3,
+      "drt_min_drop_ratio": 0.02,
+      "forbid_full_global_route": true,
+      "forbid_full_detailed_route": true,
+      "forbid_cell_shift": true,
+      "stall_timeout_s": 600.0,
+      "stall_cpu_floor_pct": 5.0,
+      "max_ram_pct": 85.0,
+      "min_tmp_free_gb": 5.0,
+      "max_cpu_temp_c": 88.0,
+      "temp_sustain_s": 60.0,
+      "write_lock_max_wait_s": 120.0
+    }
+  }
+}

@@ -12,6 +12,17 @@
 #   - Recipe 4: Preventive native OpenDB M1-Decap filter (decap_4/8 -> fill_4/8)
 # =============================================================================
 
+
+proc v6_with_write_lock {lock_path script_body} {
+    file mkdir [file dirname $lock_path]
+    set lfh [open $lock_path w]
+    puts $lfh "pid=[pid] ts=[clock seconds]"
+    close $lfh
+    set rc [catch {uplevel 1 $script_body} res opts]
+    catch {file delete -force $lock_path}
+    return -options $opts $res
+}
+
 proc v6_set_antenna_car {tech car_val} {
     foreach ln {Metal1 Metal2 Metal3 Metal4 Metal5} {
         set lyr [$tech findLayer $ln]
@@ -869,15 +880,16 @@ puts "Total wire length on LAYER TopMetal2 = 0 um."
 
 define_process_corner -ext_model_index 0 X
 extract_parasitics -ext_model_file "$orfs_dir/IHP_rcx_patterns.rules"
-write_spef "$build_dir/${macro_name}.spef"
-
 puts "=== V6_MACRO_AREA ==="
 report_design_area
 
-write_db "$build_dir/${macro_name}_routed.odb"
-write_def "$build_dir/${macro_name}_routed.def"
-write_verilog "$build_dir/${macro_name}_routed.v"
-write_verilog -include_pwr_gnd -remove_cells "sg13g2_fill* sg13g2_decap*" "$macro_dir/${macro_name}_pwr.v"
-write_abstract_lef "$macro_dir/${macro_name}.lef"
+v6_with_write_lock "$build_dir/write.lock" {
+    write_spef "$build_dir/${macro_name}.spef"
+    write_db "$build_dir/${macro_name}_routed.odb"
+    write_def "$build_dir/${macro_name}_routed.def"
+    write_verilog "$build_dir/${macro_name}_routed.v"
+    write_verilog -include_pwr_gnd -remove_cells "sg13g2_fill* sg13g2_decap*" "$macro_dir/${macro_name}_pwr.v"
+    write_abstract_lef "$macro_dir/${macro_name}.lef"
+}
 
 puts "V6_MACRO_PURE_TRITON_COMPLETE=${macro_name}"

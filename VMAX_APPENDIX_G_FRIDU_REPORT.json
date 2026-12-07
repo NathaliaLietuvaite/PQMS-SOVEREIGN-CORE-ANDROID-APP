@@ -73,7 +73,7 @@
     "operator_count": 10,
     "passed_count": 10,
     "all_operators_passed": true,
-    "execution_latency_ms": 487.326,
+    "execution_latency_ms": 494.196,
     "operators": [
       {
         "id": "OP01_First_Principles_Norm_Null",

@@ -2,25 +2,26 @@
 """
 vmax_alpha/telemetry_sentinel.py
 
-PQMS / V-MAX-12 (FALCON V7.0 / WO_TELEMETRY_SENTINEL_V1):
-Local 0-Token Telemetry & Anomaly Sentinel (<1% CPU, 0 GPU / torch_imported=False)
+PQMS / V-MAX-12 (FALCON V7.0.1 / WO_TELEMETRY_SENTINEL_V1):
+Local 0-Token Telemetry & Process-Group Sentinel (<1% CPU, 0 GPU / torch_imported=False)
 coupled directly to ChipFabController (./chip_v6.sh / ./chip_ctl.sh).
 
-Guarantees:
+Capabilities:
 - JSON mode profiles for ECO, FULL_PNR, and SIGNOFF.
 - Freeze-First (SIGSTOP on process group) on DRT plateau/wall, stall, or RAM/Disk/Thermal bound.
 - Hard-Stop before write_db on MODE_VIOLATION (unauthorized full GRT/DRT or cell shift in ECO).
-- Strict write.lock respect (waits up to 120s during write_db / write_spef / GDS merge).
+- Exclusive O_CREAT|O_EXCL write.lock guard with dead-PID / stale-age crash recovery.
 - Atomic /tmp/vmax_telemetry_event.json (<= 4096 bytes) + blocking wait-event hook.
 - NEVER-/tmp-ONLY persistent Gold-Archive sealer including provenance_raw_reports/ + chmod -R a-w.
 - Graceful N/A CPU thermal fallback on WSL2 when no hardware sensor or host thermal file exists.
 
-OP02-AST-clean: 0 semicolons, 0 tabs, flat helpers (max McCabe CC <= 5).
+OP02-AST-clean: 0 semicolons, 0 tabs, flat helpers (every function McCabe CC <= 5).
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -34,12 +35,13 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PROFILES_PATH = REPO_ROOT / "telemetry" / "sentinel_profiles_v1.json"
 DEFAULT_EVENT_PATH = Path("/tmp/vmax_telemetry_event.json")
 MAX_EVENT_BYTES = 4096
+DEFAULT_STALE_LOCK_S = 900.0
 
 DRT_INIT_RE = re.compile(r"Initial number of violations\s*=\s*(\d+)")
 DRT_ITER_RE = re.compile(r"End of\s+(\d+)(?:st|nd|rd|th)\s+optimization iteration", re.IGNORECASE)
@@ -48,6 +50,8 @@ DIRTY_NETS_RE = re.compile(r"dirty_nets\s*=\s*(\d+)")
 FULL_GRT_RE = re.compile(r"(?:FULL_CHIP_GLOBAL_ROUTE|\[INFO GRT-0001\]|Global routing\.\.\.)")
 FULL_DRT_RE = re.compile(r"(?:FULL_CHIP_DETAILED_ROUTE|UNBOUNDED_DETAILED_ROUTE)")
 CELL_SHIFT_RE = re.compile(r"(?:CELL_SHIFT_DETECTED|\[INFO DPL-|\[INFO GPL-)")
+LOCK_PID_RE = re.compile(r'"pid"\s*:\s*(\d+)|pid=(\d+)')
+LOCK_TS_RE = re.compile(r'"ts_epoch"\s*:\s*([0-9.]+)|ts=([0-9.]+)')
 
 BUILTIN_PROFILES: Dict[str, Dict[str, object]] = {
     "ECO": {
@@ -144,8 +148,7 @@ def load_sentinel_profile(
     key = profile_name.upper()
     table = dict(BUILTIN_PROFILES)
     if profiles_path.is_file():
-        loaded = json.loads(profiles_path.read_text(encoding="utf-8"))
-        raw_profiles = loaded.get("profiles", {})
+        raw_profiles = json.loads(profiles_path.read_text(encoding="utf-8")).get("profiles", {})
         if isinstance(raw_profiles, dict):
             table.update(raw_profiles)
     if key not in table:
@@ -203,26 +206,30 @@ def _single_pid_pgid_ticks(proc_dir: Path, target_pgid: int) -> int:
     if rparen < 0:
         return 0
     fields = raw[rparen + 2 :].split()
-    if len(fields) < 13:
-        return 0
-    if int(fields[2]) != target_pgid:
+    if len(fields) < 13 or int(fields[2]) != target_pgid:
         return 0
     return int(fields[11]) + int(fields[12])
+
+
+def _parse_meminfo_kb(meminfo_path: Path) -> Dict[str, int]:
+    """Parse integer kB entries from /proc/meminfo."""
+    vals: Dict[str, int] = {}
+    for line in meminfo_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[1].isdigit():
+            vals[parts[0].rstrip(":")] = int(parts[1])
+    return vals
 
 
 def read_ram_used_pct(meminfo_path: Path = Path("/proc/meminfo")) -> float:
     """Compute native Linux RAM utilization percentage from /proc/meminfo."""
     if not meminfo_path.is_file():
         return 0.0
-    vals: Dict[str, int] = {}
-    for line in meminfo_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        parts = line.split()
-        if len(parts) >= 2 and parts[1].isdigit():
-            vals[parts[0].rstrip(":")] = int(parts[1])
+    vals = _parse_meminfo_kb(meminfo_path)
     total_kb = vals.get("MemTotal", 0)
-    avail_kb = vals.get("MemAvailable", total_kb)
     if total_kb <= 0:
         return 0.0
+    avail_kb = vals.get("MemAvailable", total_kb)
     return round((total_kb - avail_kb) * 100.0 / float(total_kb), 2)
 
 
@@ -233,21 +240,29 @@ def read_tmp_free_gb(tmp_dir: Path = Path("/tmp")) -> float:
     return round(free_bytes / (1024.0 ** 3), 3)
 
 
+def _resolve_thermal_json_path(host_thermal_json: Optional[Path]) -> Optional[Path]:
+    """Return explicit or environment-configured host thermal JSON path if readable."""
+    if host_thermal_json is not None:
+        return host_thermal_json if host_thermal_json.is_file() else None
+    env_override = os.environ.get("VMAX_HOST_THERMAL_JSON", "")
+    if not env_override:
+        return None
+    cand = Path(env_override)
+    return cand if cand.is_file() else None
+
+
 def read_cpu_temp_optional(
     host_thermal_json: Optional[Path] = None,
     sys_thermal_root: Path = Path("/sys/class/thermal"),
 ) -> Tuple[Optional[float], str]:
     """Read CPU temperature in C if available, else return (None, 'N/A') cleanly on WSL2."""
-    env_override = os.environ.get("VMAX_HOST_THERMAL_JSON", "")
-    json_p = host_thermal_json or (Path(env_override) if env_override else None)
-    if json_p is not None and json_p.is_file():
+    json_p = _resolve_thermal_json_path(host_thermal_json)
+    if json_p is not None:
         return _parse_host_thermal_file(json_p)
     if not sys_thermal_root.is_dir():
         return None, "N/A"
     temps = _collect_sysfs_temps(sys_thermal_root)
-    if not temps:
-        return None, "N/A"
-    return round(max(temps), 2), "SYSFS_THERMAL"
+    return (round(max(temps), 2), "SYSFS_THERMAL") if temps else (None, "N/A")
 
 
 def _parse_host_thermal_file(json_path: Path) -> Tuple[Optional[float], str]:
@@ -266,16 +281,16 @@ def _collect_sysfs_temps(sys_thermal_root: Path) -> List[float]:
     """Read valid Celsius readings from /sys/class/thermal/thermal_zone*/temp."""
     out: List[float] = []
     for zdir in sorted(sys_thermal_root.glob("thermal_zone*")):
-        tfile = zdir / "temp"
-        if tfile.is_file():
-            val = _read_single_sysfs_temp(tfile)
-            if val is not None:
-                out.append(val)
+        val = _read_single_sysfs_temp(zdir / "temp")
+        if val is not None:
+            out.append(val)
     return out
 
 
 def _read_single_sysfs_temp(tfile: Path) -> Optional[float]:
     """Convert millidegree sysfs integer to Celsius float if plausible."""
+    if not tfile.is_file():
+        return None
     try:
         raw = int(tfile.read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
@@ -284,19 +299,97 @@ def _read_single_sysfs_temp(tfile: Path) -> Optional[float]:
     return deg_c if 0.0 < deg_c < 150.0 else None
 
 
+def _first_match_token(pattern: re.Pattern[str], text: str) -> str:
+    """Return first matched non-empty capture group or '0'."""
+    match = pattern.search(text)
+    if not match:
+        return "0"
+    return match.group(1) or match.group(2) or "0"
+
+
+def _read_lock_holder_meta(lock_path: Path) -> Tuple[int, float]:
+    """Extract (holder_pid, ts_epoch) from JSON or key-value write.lock payload."""
+    try:
+        raw = lock_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return 0, 0.0
+    pid_s = _first_match_token(LOCK_PID_RE, raw)
+    ts_s = _first_match_token(LOCK_TS_RE, raw)
+    return int(pid_s), float(ts_s)
+
+
+def _is_lock_stale(holder_pid: int, ts_epoch: float, max_stale_s: float) -> bool:
+    """Return True iff lock belongs to a dead PID or exceeds max_stale_s age ceiling."""
+    if holder_pid > 0 and not is_pid_alive(holder_pid):
+        return True
+    if ts_epoch > 0.0 and (time.time() - ts_epoch) > max_stale_s:
+        return True
+    return False
+
+
+def reclaim_stale_write_lock(
+    lock_path: Path,
+    max_stale_s: float = DEFAULT_STALE_LOCK_S,
+) -> bool:
+    """Remove orphaned write.lock left by a crashed PID or expired age; return True if reclaimed."""
+    if not lock_path.exists():
+        return False
+    holder_pid, ts_epoch = _read_lock_holder_meta(lock_path)
+    if not _is_lock_stale(holder_pid, ts_epoch, max_stale_s):
+        return False
+    lock_path.unlink(missing_ok=True)
+    return True
+
+
+@contextlib.contextmanager
+def exclusive_write_lock(
+    lock_path: Path,
+    max_stale_s: float = DEFAULT_STALE_LOCK_S,
+) -> Iterator[Path]:
+    """Acquire kernel-exclusive O_CREAT|O_EXCL write.lock with automatic stale-crash recovery."""
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    reclaim_stale_write_lock(lock_path, max_stale_s=max_stale_s)
+    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
+    fd = os.open(str(lock_path), flags, 0o644)
+    meta = json.dumps({"pid": os.getpid(), "ts_epoch": round(time.time(), 3)}) + "\n"
+    os.write(fd, meta.encode("utf-8"))
+    os.close(fd)
+    try:
+        yield lock_path
+    finally:
+        lock_path.unlink(missing_ok=True)
+
+
 def wait_for_write_lock_clear(
     lock_path: Optional[Path],
     max_wait_s: float = 120.0,
     poll_s: float = 0.05,
-) -> Tuple[bool, float]:
-    """Block signal delivery while write.lock is held (up to max_wait_s)."""
+    max_stale_s: float = DEFAULT_STALE_LOCK_S,
+) -> Tuple[bool, float, bool]:
+    """Defer signal delivery while a live write.lock is held, reclaiming dead-PID locks immediately."""
     if lock_path is None or not lock_path.exists():
-        return False, 0.0
+        return False, 0.0, False
+    if reclaim_stale_write_lock(lock_path, max_stale_s=max_stale_s):
+        return False, 0.0, True
+    return _poll_live_write_lock(lock_path, max_wait_s, poll_s, max_stale_s)
+
+
+def _poll_live_write_lock(
+    lock_path: Path,
+    max_wait_s: float,
+    poll_s: float,
+    max_stale_s: float,
+) -> Tuple[bool, float, bool]:
+    """Wait up to max_wait_s for live writer completion or dead-holder crash recovery."""
     t0 = time.monotonic()
     deadline = t0 + max(0.0, max_wait_s)
+    stale_recovered = False
     while lock_path.exists() and time.monotonic() < deadline:
+        if reclaim_stale_write_lock(lock_path, max_stale_s=max_stale_s):
+            stale_recovered = True
+            break
         time.sleep(poll_s)
-    return True, round(time.monotonic() - t0, 4)
+    return True, round(time.monotonic() - t0, 4), stale_recovered
 
 
 def signal_group_safe(pgid: int, sig: int) -> None:
@@ -369,28 +462,42 @@ def _try_read_fresh_event(event_path: Path, since_mtime_ns: int) -> Optional[Dic
     if not event_path.is_file():
         return None
     try:
-        st = event_path.stat()
-        if st.st_mtime_ns <= since_mtime_ns:
+        if event_path.stat().st_mtime_ns <= since_mtime_ns:
             return None
         return json.loads(event_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
 
 
-def verify_gold_archive_readonly(gold_dir: Path) -> Dict[str, object]:
-    """Verify SHA256_MANIFEST.json integrity on an existing protected Gold-Archive."""
-    manifest_p = gold_dir / "SHA256_MANIFEST.json"
+def _load_manifest_hashes(manifest_p: Path) -> Dict[str, str]:
+    """Load non-empty artifacts_sha256 mapping from SHA256_MANIFEST.json."""
     if not manifest_p.is_file():
         raise FileNotFoundError(f"Missing Gold-Archive manifest: {manifest_p}")
-    manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
-    expected = manifest.get("artifacts_sha256", {})
+    expected = json.loads(manifest_p.read_text(encoding="utf-8")).get("artifacts_sha256", {})
     if not isinstance(expected, dict) or not expected:
         raise ValueError(f"Empty artifacts_sha256 in {manifest_p}")
+    return expected
+
+
+def verify_gold_archive_readonly(gold_dir: Path) -> Dict[str, object]:
+    """Verify SHA256_MANIFEST.json integrity on an existing protected Gold-Archive."""
+    expected = _load_manifest_hashes(gold_dir / "SHA256_MANIFEST.json")
     for fname, exp_sha in expected.items():
         actual = sha256_file(gold_dir / fname)
         if actual != exp_sha:
             raise RuntimeError(f"Gold-Archive tamper/mismatch on {fname}: {actual} != {exp_sha}")
     return {"gold_dir": str(gold_dir), "verified_artifacts": len(expected), "intact": True}
+
+
+def _validate_persistent_gold_dst(dst_gold_dir: Path) -> Path:
+    """Enforce NEVER-/tmp-ONLY location and non-overwrite invariant on dst_gold_dir."""
+    resolved_dst = dst_gold_dir.resolve()
+    s_dst = str(resolved_dst)
+    if s_dst == "/tmp" or s_dst.startswith("/tmp/"):
+        raise ValueError(f"NEVER /tmp ONLY policy violation: {resolved_dst}")
+    if resolved_dst.exists():
+        raise FileExistsError(f"Refusing to overwrite existing Gold-Archive: {resolved_dst}")
+    return resolved_dst
 
 
 def seal_persistent_gold_archive(
@@ -399,11 +506,7 @@ def seal_persistent_gold_archive(
     dst_gold_dir: Path,
 ) -> Dict[str, object]:
     """Enforce NEVER-/tmp-ONLY persistence, include provenance_raw_reports/, verify SHA-256, and chmod -R a-w."""
-    resolved_dst = dst_gold_dir.resolve()
-    if str(resolved_dst).startswith("/tmp/") or str(resolved_dst) == "/tmp":
-        raise ValueError(f"NEVER /tmp ONLY policy violation: {resolved_dst}")
-    if resolved_dst.exists():
-        raise FileExistsError(f"Refusing to overwrite existing Gold-Archive: {resolved_dst}")
+    resolved_dst = _validate_persistent_gold_dst(dst_gold_dir)
     resolved_dst.mkdir(parents=True, exist_ok=False)
     prov_dir = resolved_dst / "provenance_raw_reports"
     prov_dir.mkdir(parents=True, exist_ok=True)
@@ -436,22 +539,12 @@ def _write_and_verify_sha256sums(dst_dir: Path) -> int:
             rel = fpath.relative_to(dst_dir).as_posix()
             lines.append(f"{sha256_file(fpath)}  {rel}")
     (dst_dir / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    subprocess.run(
-        ["sha256sum", "-c", "SHA256SUMS.txt"],
-        cwd=str(dst_dir),
-        check=True,
-        stdout=subprocess.DEVNULL,
-    )
+    subprocess.run(["sha256sum", "-c", "SHA256SUMS.txt"], cwd=str(dst_dir), check=True, stdout=subprocess.DEVNULL)
     return len(lines)
 
 
-def _ingest_log_chunk(
-    log_path: Path,
-    state: SentinelWatchState,
-    profile: Dict[str, object],
-    now_ts: float,
-) -> Optional[Tuple[str, Dict[str, object]]]:
-    """Read newly appended bytes from log_path and evaluate mode/DRT triggers."""
+def _read_new_log_text(log_path: Path, state: SentinelWatchState, now_ts: float) -> Optional[str]:
+    """Read newly appended UTF-8 text chunk from log_path and advance offset."""
     if not log_path.is_file():
         return None
     raw = log_path.read_bytes()
@@ -460,6 +553,19 @@ def _ingest_log_chunk(
     chunk = raw[state.log_offset :].decode("utf-8", errors="replace")
     state.log_offset = len(raw)
     state.last_log_growth_ts = now_ts
+    return chunk
+
+
+def _ingest_log_chunk(
+    log_path: Path,
+    state: SentinelWatchState,
+    profile: Dict[str, object],
+    now_ts: float,
+) -> Optional[Tuple[str, Dict[str, object]]]:
+    """Process newly appended lines from log_path and evaluate mode/DRT triggers."""
+    chunk = _read_new_log_text(log_path, state, now_ts)
+    if chunk is None:
+        return None
     for line in chunk.splitlines():
         if line.strip():
             state.recent_lines = (state.recent_lines + [line.strip()])[-20:]
@@ -532,6 +638,15 @@ def _flag_matches(profile: Dict[str, object], flag_key: str, pattern: re.Pattern
     return pattern.search(line) is not None
 
 
+def _record_drt_init(v0: int, state: SentinelWatchState, profile: Dict[str, object]) -> Optional[Tuple[str, Dict[str, object]]]:
+    """Record Iter-0 violation count and check drt_iter0_max ceiling."""
+    state.drt_history.append((0, v0))
+    limit = int(profile.get("drt_iter0_max", 120000))
+    if v0 > limit:
+        return "DRT_WALL", {"iter": 0, "violations": v0, "limit": limit}
+    return None
+
+
 def _check_drt_progress_line(
     line: str,
     state: SentinelWatchState,
@@ -540,23 +655,52 @@ def _check_drt_progress_line(
     """Track DRT iteration violation counts and detect walls or <2% 3-iter plateaus."""
     m_init = DRT_INIT_RE.search(line)
     if m_init:
-        v0 = int(m_init.group(1))
-        state.drt_history.append((0, v0))
-        if v0 > int(profile.get("drt_iter0_max", 120000)):
-            return "DRT_WALL", {"iter": 0, "violations": v0, "limit": int(profile["drt_iter0_max"])}
-        return None
+        return _record_drt_init(int(m_init.group(1)), state, profile)
     m_it = DRT_ITER_RE.search(line)
     if m_it:
         state.pending_drt_iter = int(m_it.group(1))
         return None
+    return _consume_pending_drt_num(line, state, profile)
+
+
+def _consume_pending_drt_num(
+    line: str,
+    state: SentinelWatchState,
+    profile: Dict[str, object],
+) -> Optional[Tuple[str, Dict[str, object]]]:
+    """Match 'Number of violations = N' following an iteration header and evaluate plateau."""
+    if state.pending_drt_iter is None:
+        return None
     m_num = DRT_NUM_RE.search(line)
-    if m_num and state.pending_drt_iter is not None:
-        it_idx = state.pending_drt_iter
-        state.pending_drt_iter = None
-        viols = int(m_num.group(1))
-        state.drt_history.append((it_idx, viols))
-        return _evaluate_drt_history(state.drt_history, profile)
-    return None
+    if not m_num:
+        return None
+    it_idx = state.pending_drt_iter
+    state.pending_drt_iter = None
+    state.drt_history.append((it_idx, int(m_num.group(1))))
+    return _evaluate_drt_history(state.drt_history, profile)
+
+
+def _check_sliding_plateau(
+    history: List[Tuple[int, int]],
+    profile: Dict[str, object],
+) -> Optional[Tuple[str, Dict[str, object]]]:
+    """Check whether violation reduction across drt_plateau_window steps fell below 2%."""
+    win = int(profile.get("drt_plateau_window", 3))
+    if len(history) < win + 1:
+        return None
+    start_v = history[-(win + 1)][1]
+    cur_v = history[-1][1]
+    drop_ratio = (float(start_v) - float(cur_v)) / float(max(1, start_v))
+    min_drop = float(profile.get("drt_min_drop_ratio", 0.02))
+    if drop_ratio >= min_drop:
+        return None
+    return "DRT_PLATEAU", {
+        "window_iters": win,
+        "start_violations": start_v,
+        "end_violations": cur_v,
+        "drop_ratio": round(drop_ratio, 5),
+        "required_drop_ratio": min_drop,
+    }
 
 
 def _evaluate_drt_history(
@@ -567,23 +711,10 @@ def _evaluate_drt_history(
     cur_it, cur_v = history[-1]
     if cur_v <= 0:
         return None
-    if cur_it == 4 and cur_v > int(profile.get("drt_iter4_max", 35000)):
-        return "DRT_WALL", {"iter": 4, "violations": cur_v, "limit": int(profile["drt_iter4_max"])}
-    win = int(profile.get("drt_plateau_window", 3))
-    if len(history) < win + 1:
-        return None
-    start_v = history[-(win + 1)][1]
-    drop_ratio = (float(start_v) - float(cur_v)) / float(max(1, start_v))
-    min_drop = float(profile.get("drt_min_drop_ratio", 0.02))
-    if drop_ratio < min_drop:
-        return "DRT_PLATEAU", {
-            "window_iters": win,
-            "start_violations": start_v,
-            "end_violations": cur_v,
-            "drop_ratio": round(drop_ratio, 5),
-            "required_drop_ratio": min_drop,
-        }
-    return None
+    limit4 = int(profile.get("drt_iter4_max", 35000))
+    if cur_it == 4 and cur_v > limit4:
+        return "DRT_WALL", {"iter": 4, "violations": cur_v, "limit": limit4}
+    return _check_sliding_plateau(history, profile)
 
 
 def _check_system_and_stall(
@@ -668,6 +799,25 @@ def _is_lock_present(lock_path: Optional[Path]) -> bool:
     return lock_path.exists()
 
 
+def _init_watch_session(
+    pgid: int,
+    profile_name: str,
+    profile_overrides: Optional[Dict[str, object]],
+) -> Tuple[Dict[str, object], SentinelWatchState]:
+    """Load profile with optional overrides and initialize watch state counters."""
+    profile = load_sentinel_profile(profile_name)
+    if profile_overrides:
+        profile.update(profile_overrides)
+    now0 = time.monotonic()
+    state = SentinelWatchState(
+        log_offset=0,
+        last_log_growth_ts=now0,
+        last_cpu_ticks=read_pgid_cpu_ticks(pgid),
+        last_cpu_sample_ts=now0,
+    )
+    return profile, state
+
+
 def monitor_worker_until_event(
     pid: int,
     pgid: int,
@@ -681,16 +831,7 @@ def monitor_worker_until_event(
     host_thermal_json: Optional[Path] = None,
 ) -> Dict[str, object]:
     """Monitor worker process group at <1% CPU until anomaly or clean worker exit."""
-    profile = load_sentinel_profile(profile_name)
-    if profile_overrides:
-        profile.update(profile_overrides)
-    now0 = time.monotonic()
-    state = SentinelWatchState(
-        log_offset=0,
-        last_log_growth_ts=now0,
-        last_cpu_ticks=read_pgid_cpu_ticks(pgid),
-        last_cpu_sample_ts=now0,
-    )
+    profile, state = _init_watch_session(pgid, profile_name, profile_overrides)
     while True:
         now_ts = time.monotonic()
         hit = _ingest_log_chunk(log_path, state, profile, now_ts)
@@ -733,12 +874,13 @@ def _act_on_anomaly(
     checkpoint_sha256: str,
     state: SentinelWatchState,
 ) -> Dict[str, object]:
-    """Respect write.lock up to 120s, then apply HARD_STOP (MODE_VIOLATION) or FREEZE_FIRST (SIGSTOP)."""
+    """Respect live write.lock up to 120s (recovering dead locks), then HARD_STOP or SIGSTOP."""
     max_wait = float(profile.get("write_lock_max_wait_s", 120.0))
-    waited_flag, waited_s = wait_for_write_lock_clear(write_lock_path, max_wait_s=max_wait)
+    waited_flag, waited_s, stale_rec = wait_for_write_lock_clear(write_lock_path, max_wait_s=max_wait)
     merged = dict(detail_metrics)
     merged["write_lock_respected"] = waited_flag
     merged["write_lock_waited_s"] = waited_s
+    merged["stale_write_lock_recovered"] = stale_rec
     if reason == "MODE_VIOLATION":
         terminate_group_fast(pgid)
         action = "HARD_STOP_BEFORE_WRITE_DB"
@@ -800,7 +942,7 @@ def _dry_run_test_a_plateau_freeze() -> Dict[str, object]:
         log_p = base / "worker_a.log"
         ev_p = base / "event_a.json"
         code = (
-            "import sys, time\n"
+            "import time\n"
             "lines = [\n"
             "  'dirty_nets=12',\n"
             "  'End of 1st optimization iteration',\n"
@@ -834,16 +976,16 @@ def _dry_run_test_a_plateau_freeze() -> Dict[str, object]:
 
 
 def _dry_run_test_b_write_lock_respect() -> Dict[str, object]:
-    """Test B: Sentinel waits cleanly while write.lock is held so atomic ODB write finishes intact."""
+    """Test B: Sentinel waits cleanly while exclusive O_EXCL write.lock is held by live worker."""
     with tempfile.TemporaryDirectory(prefix="vmax_sent_testB_") as td:
         base = Path(td)
         log_p = base / "worker_b.log"
         lock_p = base / "write.lock"
         odb_p = base / "out.odb"
         ev_p = base / "event_b.json"
-        lock_p.write_text("LOCKED_PRE_SPAWN\n", encoding="utf-8")
+        lock_p.write_text(json.dumps({"pid": os.getpid(), "ts_epoch": round(time.time(), 3)}) + "\n", encoding="utf-8")
         code = (
-            f"import hashlib, os, pathlib, time\n"
+            f"import os, pathlib, time\n"
             f"lock_p = pathlib.Path({str(lock_p)!r})\n"
             f"odb_p = pathlib.Path({str(odb_p)!r})\n"
             "for v in [(1,300),(2,299),(3,298),(4,297)]:\n"
@@ -852,7 +994,7 @@ def _dry_run_test_b_write_lock_respect() -> Dict[str, object]:
             "tmp_p = odb_p.with_suffix('.odb.tmp')\n"
             "tmp_p.write_bytes(b'VMAX_ATOMIC_ODB_PAYLOAD_' * 4096)\n"
             "os.replace(str(tmp_p), str(odb_p))\n"
-            "lock_p.unlink()\n"
+            "lock_p.unlink(missing_ok=True)\n"
             "time.sleep(30.0)\n"
         )
         fh = log_p.open("w", encoding="utf-8")
@@ -888,8 +1030,7 @@ def _dry_run_test_c_mode_violation_stop() -> Dict[str, object]:
         log_p = base / "worker_c.log"
         gold_p = base / "gold_base.odb"
         ev_p = base / "event_c.json"
-        orig_bytes = b"GOLD_QUAD_ZERO_IMMUTABLE_ODB_V1"
-        gold_p.write_bytes(orig_bytes)
+        gold_p.write_bytes(b"GOLD_QUAD_ZERO_IMMUTABLE_ODB_V1")
         orig_sha = sha256_file(gold_p)
         code = (
             f"import pathlib, time\n"

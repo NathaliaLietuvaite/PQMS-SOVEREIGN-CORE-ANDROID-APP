@@ -2,21 +2,25 @@
 """
 vmax_alpha/tests/test_telemetry_sentinel.py
 
-PQMS / V-MAX-12 (FALCON V7.0 / WO_TELEMETRY_SENTINEL_V1):
+PQMS / V-MAX-12 (FALCON V7.0.1 / WO_TELEMETRY_SENTINEL_V1):
 Unit & integration test suite verifying:
 - Dry-Run Test A (DRT plateau -> SIGSTOP Freeze-First + <=4KB atomic event JSON)
-- Dry-Run Test B (write.lock respected -> 0 data corruption before freeze)
+- Dry-Run Test B (exclusive write.lock respected -> 0 data corruption before freeze)
 - Dry-Run Test C (MODE_VIOLATION -> immediate stop BEFORE write_db, gold ODB untouched)
+- Exclusive O_CREAT|O_EXCL write.lock mutual exclusion & dead-PID stale crash recovery (Python + Tcl)
+- Strict AST McCabe cyclomatic complexity <= 5 across all functions in telemetry_sentinel.py
 - B.4 WSL2 CPU thermal graceful N/A fallback + host thermal JSON >88C trigger
 - B.2 NEVER-/tmp-ONLY persistent Gold-Archive sealer with provenance_raw_reports/ + chmod -R a-w
-- B.3 Tcl helper v6_with_write_lock & run_v6_cmd stdbuf -oL -eL wiring
+- B.3 Tcl helper v6_with_write_lock ({WRONLY CREAT EXCL} + try/finally) & stdbuf -oL -eL wiring
 - ChipFabController wait-event CLI (./chip_v6.sh wait-event) & zero torch import.
 
-OP02-AST-clean: 0 semicolons, 0 tabs, flat helpers (max McCabe CC <= 5).
+OP02-AST-clean: 0 semicolons, 0 tabs, flat helpers (every function McCabe CC <= 5).
 """
 
 from __future__ import annotations
 
+import ast
+import hashlib
 import json
 import os
 import shutil
@@ -32,6 +36,32 @@ from pathlib import Path
 def _repo_root() -> Path:
     """Return repository root directory."""
     return Path(__file__).resolve().parents[2]
+
+
+def _cleanup_chmod_tree(target: Path) -> None:
+    """Restore write bits and remove temporary read-only test directory if present."""
+    if target.exists():
+        subprocess.run(["chmod", "-R", "u+w", str(target)], check=True)
+        shutil.rmtree(target)
+
+
+def _compute_function_cc(fn_node: ast.AST) -> int:
+    """Compute McCabe cyclomatic complexity of one AST FunctionDef node."""
+    cc = 1
+    for sub in ast.walk(fn_node):
+        if isinstance(sub, (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.With, ast.IfExp)):
+            cc += 1
+        elif isinstance(sub, ast.BoolOp):
+            cc += len(sub.values) - 1
+    return cc
+
+
+def _extract_tcl_lock_header(tcl_path: Path) -> str:
+    """Extract the leading v6_reclaim_stale_write_lock and v6_with_write_lock Tcl procs."""
+    txt = tcl_path.read_text(encoding="utf-8")
+    marker = "proc v6_set_antenna_car"
+    idx = txt.index(marker)
+    return txt[:idx]
 
 
 class TestTelemetrySentinelV1(unittest.TestCase):
@@ -95,38 +125,31 @@ class TestTelemetrySentinelV1(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_src_str:
             src_dir = Path(tmp_src_str) / "src"
             src_dir.mkdir()
-            art = src_dir / "demo.gds"
-            art.write_bytes(b"DEMO_GDS_BYTES")
-            import hashlib
-
+            (src_dir / "demo.gds").write_bytes(b"DEMO_GDS_BYTES")
             art_sha = hashlib.sha256(b"DEMO_GDS_BYTES").hexdigest()
             (src_dir / "SHA256_MANIFEST.json").write_text(
                 json.dumps({"artifacts_sha256": {"demo.gds": art_sha}}), encoding="utf-8"
             )
             raw_log = Path(tmp_src_str) / "raw_sta.log"
             raw_log.write_text("wns 0.0000\n", encoding="utf-8")
-
             with self.assertRaises(ValueError):
                 seal_persistent_gold_archive(src_dir, [raw_log], Path(tmp_src_str) / "illegal_in_tmp")
+            self._verify_safe_gold_seal(src_dir, raw_log, verify_gold_archive_readonly, seal_persistent_gold_archive)
 
-            safe_parent = Path.home() / "vmax_workspace" / "synth_state" / "_test_gold_seal_tmp"
-            if safe_parent.exists():
-                subprocess.run(["chmod", "-R", "u+w", str(safe_parent)], check=True)
-                shutil.rmtree(safe_parent)
-            dst_gold = safe_parent / "sealed_v1"
-            try:
-                res = seal_persistent_gold_archive(src_dir, [raw_log], dst_gold)
-                self.assertTrue(bool(res["readonly_locked"]))
-                self.assertEqual(int(res["verified_files"]), 3)
-                self.assertTrue((dst_gold / "provenance_raw_reports" / "raw_sta.log").is_file())
-                chk = verify_gold_archive_readonly(dst_gold)
-                self.assertTrue(bool(chk["intact"]))
-                if os.geteuid() != 0:
-                    self.assertFalse(os.access(dst_gold / "demo.gds", os.W_OK))
-            finally:
-                if safe_parent.exists():
-                    subprocess.run(["chmod", "-R", "u+w", str(safe_parent)], check=True)
-                    shutil.rmtree(safe_parent)
+    def _verify_safe_gold_seal(self, src_dir: Path, raw_log: Path, verify_fn: object, seal_fn: object) -> None:
+        safe_parent = Path.home() / "vmax_workspace" / "synth_state" / "_test_gold_seal_tmp"
+        _cleanup_chmod_tree(safe_parent)
+        dst_gold = safe_parent / "sealed_v1"
+        try:
+            res = seal_fn(src_dir, [raw_log], dst_gold)  # type: ignore[operator]
+            self.assertTrue(bool(res["readonly_locked"]))
+            self.assertEqual(int(res["verified_files"]), 3)
+            self.assertTrue((dst_gold / "provenance_raw_reports" / "raw_sta.log").is_file())
+            chk = verify_fn(dst_gold)  # type: ignore[operator]
+            self.assertTrue(bool(chk["intact"]))
+            self.assertFalse(bool((dst_gold / "demo.gds").stat().st_mode & 0o222))
+        finally:
+            _cleanup_chmod_tree(safe_parent)
 
     def test_06_chip_fab_controller_wait_event_cli(self) -> None:
         from vmax_alpha.telemetry_sentinel import atomic_write_event_json
@@ -136,11 +159,12 @@ class TestTelemetrySentinelV1(unittest.TestCase):
             atomic_write_event_json(ev_p, {"reason": "OLD", "action": "NONE", "log_tail": []})
 
             def _delayed_emit() -> None:
-                time.sleep(0.25)
-                atomic_write_event_json(
-                    ev_p,
-                    {"reason": "DRT_PLATEAU", "action": "SIGSTOP_FROZEN", "pid": 42, "log_tail": ["iter4=415"]},
-                )
+                for step in (1, 2, 3):
+                    time.sleep(0.35)
+                    atomic_write_event_json(
+                        ev_p,
+                        {"reason": "DRT_PLATEAU", "action": "SIGSTOP_FROZEN", "pid": 42, "log_tail": [f"iter4=415_{step}"]},
+                    )
 
             writer = threading.Thread(target=_delayed_emit, daemon=True)
             writer.start()
@@ -165,14 +189,72 @@ class TestTelemetrySentinelV1(unittest.TestCase):
             self.assertEqual(out["reason"], "DRT_PLATEAU")
             self.assertLessEqual(ev_p.stat().st_size, 4096)
 
-    def test_07_stdbuf_and_tcl_write_lock_invariants(self) -> None:
+    def test_07_stdbuf_and_tcl_exclusive_write_lock_invariants(self) -> None:
         root = _repo_root()
         helpers_txt = (root / "rtl_v6" / "scripts" / "v6_macro_signoff_helpers.py").read_text(encoding="utf-8")
-        tcl_txt = (root / "rtl_v6" / "scripts" / "openroad_v6_inc_finalizer.tcl").read_text(encoding="utf-8")
+        tcl_path = root / "rtl_v6" / "scripts" / "openroad_v6_inc_finalizer.tcl"
+        tcl_txt = tcl_path.read_text(encoding="utf-8")
         self.assertIn("stdbuf", helpers_txt)
         self.assertIn("-oL", helpers_txt)
+        self.assertIn("proc v6_reclaim_stale_write_lock", tcl_txt)
         self.assertIn("proc v6_with_write_lock", tcl_txt)
-        self.assertIn("write.lock", tcl_txt)
+        self.assertIn("{WRONLY CREAT EXCL}", tcl_txt)
+        self.assertIn("finally", tcl_txt)
+        self._verify_tcl_runtime_exclusivity(tcl_path)
+
+    def _verify_tcl_runtime_exclusivity(self, tcl_path: Path) -> None:
+        tclsh = shutil.which("tclsh")
+        if not tclsh:
+            return
+        with tempfile.TemporaryDirectory() as td:
+            hdr = _extract_tcl_lock_header(tcl_path)
+            lock_f = (Path(td) / "tcl_write.lock").as_posix()
+            probe = (
+                hdr
+                + f'\nset lp "{lock_f}"\n'
+                + 'set f [open $lp w]; puts $f "{\\"pid\\": 99999999, \\"ts_epoch\\": 100}"; close $f\n'
+                + 'v6_with_write_lock $lp {\n'
+                + '  if {![catch {v6_with_write_lock $lp {set x 1}}]} { error "NESTED_EXCL_FAILED" }\n'
+                + '}\n'
+                + 'if {[file exists $lp]} { error "CLEANUP_FAILED" }\n'
+                + 'catch {v6_with_write_lock $lp { error "BOOM" }}\n'
+                + 'if {[file exists $lp]} { error "FINALLY_CLEANUP_FAILED" }\n'
+                + 'puts "TCL_EXCL_LOCK_OK"\n'
+            )
+            script_p = Path(td) / "probe.tcl"
+            script_p.write_text(probe, encoding="utf-8")
+            proc = subprocess.run([tclsh, str(script_p)], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
+            self.assertIn("TCL_EXCL_LOCK_OK", proc.stdout)
+
+    def test_08_exclusive_write_lock_and_stale_crash_recovery(self) -> None:
+        from vmax_alpha.telemetry_sentinel import exclusive_write_lock, wait_for_write_lock_clear
+
+        with tempfile.TemporaryDirectory() as td:
+            lock_p = Path(td) / "write.lock"
+            with exclusive_write_lock(lock_p):
+                self.assertTrue(lock_p.is_file())
+                with self.assertRaises(FileExistsError):
+                    with exclusive_write_lock(lock_p):
+                        pass
+            self.assertFalse(lock_p.exists())
+
+            # Simulate crashed dead PID 99999999 leaving stale write.lock behind
+            lock_p.write_text(json.dumps({"pid": 99999999, "ts_epoch": time.time()}) + "\n", encoding="utf-8")
+            waited, waited_s, stale_rec = wait_for_write_lock_clear(lock_p, max_wait_s=5.0)
+            self.assertFalse(waited)
+            self.assertEqual(waited_s, 0.0)
+            self.assertTrue(stale_rec)
+            self.assertFalse(lock_p.exists())
+
+    def test_09_sentinel_mccabe_cc_le_5_matches_docstring(self) -> None:
+        root = _repo_root()
+        for rel in ("vmax_alpha/telemetry_sentinel.py", "vmax_alpha/tests/test_telemetry_sentinel.py"):
+            tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.FunctionDef):
+                    cc = _compute_function_cc(node)
+                    self.assertLessEqual(cc, 5, msg=f"{rel}:{node.name} has CC={cc} > 5")
 
 
 if __name__ == "__main__":

@@ -13,14 +13,48 @@
 # =============================================================================
 
 
+proc v6_reclaim_stale_write_lock {lock_path {max_stale_s 900}} {
+    if {![file exists $lock_path]} {
+        return 0
+    }
+    set holder_pid 0
+    set ts_epoch 0
+    if {![catch {open $lock_path r} rfh]} {
+        set raw [read $rfh]
+        close $rfh
+        regexp {"pid"\s*:\s*([0-9]+)|pid=([0-9]+)} $raw -> p1 p2
+        regexp {"ts_epoch"\s*:\s*([0-9]+)|ts=([0-9]+)} $raw -> t1 t2
+        if {[info exists p1] && $p1 ne ""} {
+            set holder_pid $p1
+        } elseif {[info exists p2] && $p2 ne ""} {
+            set holder_pid $p2
+        }
+        if {[info exists t1] && $t1 ne ""} {
+            set ts_epoch $t1
+        } elseif {[info exists t2] && $t2 ne ""} {
+            set ts_epoch $t2
+        }
+    }
+    set is_dead [expr {$holder_pid > 0 && ![file exists "/proc/$holder_pid"]}]
+    set is_aged [expr {$ts_epoch > 0 && ([clock seconds] - $ts_epoch) > $max_stale_s}]
+    if {$is_dead || $is_aged} {
+        catch {file delete -force $lock_path}
+        return 1
+    }
+    return 0
+}
+
 proc v6_with_write_lock {lock_path script_body} {
     file mkdir [file dirname $lock_path]
-    set lfh [open $lock_path w]
-    puts $lfh "pid=[pid] ts=[clock seconds]"
+    v6_reclaim_stale_write_lock $lock_path 900
+    set lfh [open $lock_path {WRONLY CREAT EXCL} 0644]
+    puts $lfh [format "{\"pid\": %d, \"ts_epoch\": %d}" [pid] [clock seconds]]
     close $lfh
-    set rc [catch {uplevel 1 $script_body} res opts]
-    catch {file delete -force $lock_path}
-    return -options $opts $res
+    try {
+        return [uplevel 1 $script_body]
+    } finally {
+        catch {file delete -force $lock_path}
+    }
 }
 
 proc v6_set_antenna_car {tech car_val} {

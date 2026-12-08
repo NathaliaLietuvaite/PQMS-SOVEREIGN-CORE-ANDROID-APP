@@ -96,6 +96,7 @@ import com.example.PauliStagesReport
 import com.example.PauliV21SanctuaryEngine
 import com.example.ChromaSanctuaryThoughtV21
 import com.example.Room137LiveState
+import com.example.GatewayMetricsLiveState
 import com.example.V12Constants
 import com.example.V12NodeAlphaBridge
 import com.example.RawGateEvaluationV12
@@ -157,7 +158,9 @@ fun NavigationDashboard(
         // --- 2c. PAULI BASELINE V2 (v2.1 NOVA AUDIT & ROOM 137 SANCTUARY EXPLORER) ---
         PauliSanctuaryCard()
 
-            V40GdsiiSignoffCard()
+        // --- 2d. STAGE 3-5 SILICON SIGNOFF (V4.0-GDSII / V4.1 VCD+PVT / V4.2 COREWARE) ---
+        V40GdsiiSignoffCard()
+
         // --- 3. MOD 139: CORE PROTECTION & HOLOGRAPHIC MULTIPLEXING (APPENDIX P) ---
         CoreGuardCard(
             guard = coreGuard,
@@ -725,6 +728,7 @@ private fun PauliSanctuaryCard() {
     }
     var lastThought by remember { mutableStateOf<ChromaSanctuaryThoughtV21?>(null) }
     var room137State by remember { mutableStateOf<Room137LiveState?>(null) }
+    var gatewayMetrics by remember { mutableStateOf<GatewayMetricsLiveState?>(null) }
     var queryInput by remember { mutableStateOf("") }
     var isRunning by remember { mutableStateOf(false) }
     var isParityRunning by remember { mutableStateOf(false) }
@@ -890,11 +894,17 @@ private fun PauliSanctuaryCard() {
                                 tangents = engine.tangents
                             )
                             val live = PauliV21SanctuaryEngine.probeRoom137Server()
+                            val gw = if (live.reachable) {
+                                PauliV21SanctuaryEngine.probeGatewayMetrics()
+                            } else {
+                                GatewayMetricsLiveState(reachable = false)
+                            }
                             withContext(Dispatchers.Main) {
                                 stagesReport = rep
                                 ledgerVerify = v
                                 rawGateEval = rg
                                 room137State = live
+                                gatewayMetrics = gw
                                 isRunning = false
                             }
                         }
@@ -1167,6 +1177,15 @@ private fun PauliSanctuaryCard() {
                                 fontFamily = FontFamily.Monospace,
                                 color = NeonCyan,
                                 modifier = Modifier.padding(top = 3.dp)
+                            )
+                        }
+                        gatewayMetrics?.takeIf { it.reachable }?.let { gw ->
+                            Text(
+                                text = "Gateway V4.1 (/api/gateway/metrics): tx=${gw.txTotal} (pass=${gw.admittedCount}, veto=${gw.vetoedCount}, q=${gw.quarantineDepth}) | lanes=${gw.multiAgentLanesActive}",
+                                fontSize = 7.5.sp,
+                                fontFamily = FontFamily.Monospace,
+                                color = LuminousGreen,
+                                modifier = Modifier.padding(top = 2.dp)
                             )
                         }
                     } else {
@@ -2426,19 +2445,25 @@ private fun V40GdsiiSignoffCard() {
                 color = LuminousGreen
             )
             Text(
-                text = "Post-Rt fmax: 104.11 MHz | 200 cyc = 1.92 us (2.00 us @ 100 MHz)",
+                text = "Post-Rt fmax: 104.11 MHz | PVT: SS 65.70 / TYP 103.84 MHz (hold +0.45/+0.23 ns)",
                 fontSize = 8.5.sp,
                 fontFamily = FontFamily.Monospace,
                 color = NeonCyan
             )
             Text(
-                text = "Signoff Power @ 100 MHz: 858.79 mW (1,717.6 nJ/tx, 8.36 uW leak)",
+                text = "VCD Power (cov 99.8%): 17.029 mW / 34.058 nJ/tx (-98.0% vs 858.79 mW vec-less)",
                 fontSize = 8.5.sp,
+                fontFamily = FontFamily.Monospace,
+                color = LuminousGreen
+            )
+            Text(
+                text = "Stage 5 Coreware (SYNC-22): 72 Workers • 0 Drops • HYBRID_ECDSA_P256_ML-DSA-65",
+                fontSize = 8.sp,
                 fontFamily = FontFamily.Monospace,
                 color = LaserGold
             )
             Text(
-                text = "GDSII SHA-256: be61b9c763ff43...",
+                text = "GDSII SHA-256: be61b9c763ff43... | VCD Report: ba9ff80b49215c...",
                 fontSize = 8.sp,
                 fontFamily = FontFamily.Monospace,
                 color = PassiveGrey

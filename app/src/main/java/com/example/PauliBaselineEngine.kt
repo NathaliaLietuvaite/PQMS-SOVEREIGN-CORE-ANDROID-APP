@@ -257,6 +257,23 @@ data class Room137LiveState(
     val rtlV4GdsSha256: String = ""
 )
 
+data class GatewayMetricsLiveState(
+    val reachable: Boolean,
+    val txTotal: Int = 0,
+    val admittedCount: Int = 0,
+    val vetoedCount: Int = 0,
+    val quarantineDepth: Int = 0,
+    val multiAgentLanesActive: Int = 0,
+    val rtlCabiActive: Boolean = false,
+    val verifyV4Enabled: Boolean = false,
+    val latestBackend: String = "",
+    val latestGatePass: Boolean? = null,
+    val latestVetoPin: Boolean? = null,
+    val latestCycleCount: Int = 0,
+    val latestRcfRaw: Double? = null,
+    val latestDeltaERaw: Double? = null
+)
+
 class PauliV21SanctuaryEngine {
     val littleVector: DoubleArray
     val littleVectorSeal: String
@@ -872,10 +889,58 @@ class PauliV21SanctuaryEngine {
                 rtlV4CoreAreaMm2 = (v4Signoff?.get("core_area_mm2") as? Number)?.toDouble(),
                 rtlV4FmaxMhz = (v4Signoff?.get("fmax_mhz") as? Number)?.toDouble(),
                 rtlV4WallLatencyUs = (v4Signoff?.get("wall_latency_us") as? Number)?.toDouble(),
-                rtlV4SignoffClockMhz = (v4Signoff?.get("signoff_clock_mhz") as? Number)?.toDouble(),
+                rtlV4SignoffClockMhz = ((v4Signoff?.get("signoff_clk_mhz")
+                    ?: v4Signoff?.get("signoff_clock_mhz")) as? Number)?.toDouble(),
                 rtlV4TotalPowerMw = (v4Signoff?.get("total_power_mw") as? Number)?.toDouble(),
                 rtlV4EnergyPerTxNj = (v4Signoff?.get("energy_per_tx_nj") as? Number)?.toDouble(),
                 rtlV4GdsSha256 = v4Signoff?.get("gds_sha256") as? String ?: ""
+            )
+        }
+
+        /**
+         * Optional live Node-Alpha Stage 4 Gateway probe (GET /api/gateway/metrics, SYNC-19).
+         */
+        suspend fun probeGatewayMetrics(
+            baseUrl: String = PauliBaselineConstants.ROOM_137_BASE_URL
+        ): GatewayMetricsLiveState = withContext(Dispatchers.IO) {
+            try {
+                val url = URL("$baseUrl/api/gateway/metrics")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 650
+                    readTimeout = 650
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    parseGatewayMetricsPayload(body)
+                } else {
+                    GatewayMetricsLiveState(reachable = false)
+                }
+            } catch (_: Exception) {
+                GatewayMetricsLiveState(reachable = false)
+            }
+        }
+
+        fun parseGatewayMetricsPayload(body: String): GatewayMetricsLiveState {
+            @Suppress("UNCHECKED_CAST")
+            val root = MiniJson.parse(body) as? Map<String, Any?> ?: emptyMap()
+            @Suppress("UNCHECKED_CAST")
+            val latest = root["latest_verdict"] as? Map<String, Any?>
+            return GatewayMetricsLiveState(
+                reachable = true,
+                txTotal = (root["tx_total"] as? Number)?.toInt() ?: 0,
+                admittedCount = (root["admitted_count"] as? Number)?.toInt() ?: 0,
+                vetoedCount = (root["vetoed_count"] as? Number)?.toInt() ?: 0,
+                quarantineDepth = (root["quarantine_depth"] as? Number)?.toInt() ?: 0,
+                multiAgentLanesActive = (root["multi_agent_lanes_active"] as? Number)?.toInt() ?: 0,
+                rtlCabiActive = root["rtl_cabi_active"] as? Boolean ?: false,
+                verifyV4Enabled = root["verify_v4_enabled"] as? Boolean ?: false,
+                latestBackend = latest?.get("backend") as? String ?: "",
+                latestGatePass = latest?.get("gate_pass") as? Boolean,
+                latestVetoPin = latest?.get("veto_pin") as? Boolean,
+                latestCycleCount = (latest?.get("cycle_count") as? Number)?.toInt() ?: 0,
+                latestRcfRaw = (latest?.get("rcf_raw") as? Number)?.toDouble(),
+                latestDeltaERaw = (latest?.get("delta_e_raw") as? Number)?.toDouble()
             )
         }
 

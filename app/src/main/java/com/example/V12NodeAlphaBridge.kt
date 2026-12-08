@@ -86,6 +86,24 @@ object V12Constants {
     const val V40_LEAKAGE_UW = 8.36
     const val V40_OPENROAD_DRC_VIOLATIONS = 0
 
+    // SYNC-19..SYNC-22 Normative VCD Power, PVT Corners, Stage 4 Gateway & Stage 5 Coreware Constants
+    const val V41_VCD_POWER_REPORT_SHA256 =
+        "ba9ff80b49215cb44a3172456217a6e400268860cb0cea5aad0274e4b2bc5bf4"
+    const val V41_VCD_PASS_POWER_MW = 17.0292
+    const val V41_VCD_PASS_ENERGY_NJ = 34.0584
+    const val V41_VCD_REDUCTION_VS_VECTORLESS_PCT = 98.02
+    const val V41_VCD_SIGNAL_COVERAGE_PCT = 99.8
+    const val V41_PVT_SS_FMAX_MHZ = 65.7
+    const val V41_PVT_SS_HOLD_WNS_NS = 0.45
+    const val V41_PVT_TYP_FMAX_MHZ = 103.84
+    const val V41_PVT_TYP_HOLD_WNS_NS = 0.23
+    const val V41_STAGE4_BENCHMARK_SHA256 =
+        "ace39ad870bffda0d694544c2d69ef5b7cb1ee0e2bf21b8cb47108f1ed9132b5"
+    const val V42_COREWARE_RACK_WORKERS = 72
+    const val V42_COREWARE_SIGNATURE_MODE = "HYBRID_ECDSA_P256_ML-DSA-65"
+    const val V42_COREWARE_TIP_HASH =
+        "72e8b4836abf1304e4312d74183c66b0490dfbe150b3926fa5ee39330707442c"
+
     // Bit-exact Q2.30 Silicon Gate Constants (matching pqms_bootstrap.py & odos_gate_core_v3/v4.sv)
     const val ONE_Q2_30 = 1 shl 30
     const val NORM_MIN_Q2_30 = 1072668082

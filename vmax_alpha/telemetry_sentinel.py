@@ -44,8 +44,10 @@ MAX_EVENT_BYTES = 4096
 DEFAULT_STALE_LOCK_S = 900.0
 
 DRT_INIT_RE = re.compile(r"Initial number of violations\s*=\s*(\d+)")
-DRT_ITER_RE = re.compile(r"End of\s+(\d+)(?:st|nd|rd|th)\s+optimization iteration", re.IGNORECASE)
+DRT_ITER_RE = re.compile(r"(?:Start|End of)\s+(\d+)(?:st|nd|rd|th)\s+optimization iteration", re.IGNORECASE)
 DRT_NUM_RE = re.compile(r"Number of violations\s*=\s*(\d+)")
+DRT_ELAPSED_RE = re.compile(r"\[INFO DRT-0267\].*?elapsed time\s*=\s*(\d+):(\d+):(\d+)")
+GATE_A_LINE_RE = re.compile(r"(V7_GATE_A:\s*.+)")
 DIRTY_NETS_RE = re.compile(r"dirty_nets\s*=\s*(\d+)")
 FULL_GRT_RE = re.compile(r"(?:FULL_CHIP_GLOBAL_ROUTE|\[INFO GRT-0001\]|Global routing\.\.\.)")
 FULL_DRT_RE = re.compile(r"(?:FULL_CHIP_DETAILED_ROUTE|UNBOUNDED_DETAILED_ROUTE)")
@@ -73,6 +75,12 @@ BUILTIN_PROFILES: Dict[str, Dict[str, object]] = {
     },
     "FULL_PNR": {
         "max_dirty_nets": 100000,
+        "drt_plateau_min_violations": 60,
+        "gate_b_iter0_max": 60000,
+        "gate_c_min_iter": 3,
+        "gate_c_min_violations": 3000,
+        "gate_c_min_drop_ratio": 0.15,
+        "gate_c_max_iter_s": 600.0,
         "drt_iter0_max": 120000,
         "drt_iter4_max": 35000,
         "drt_plateau_window": 3,
@@ -121,6 +129,11 @@ class SentinelWatchState:
     surgical_eco_declared: bool = False
     hot_since_ts: Optional[float] = None
     recent_lines: List[str] = field(default_factory=list)
+    active_drt_iter: Optional[int] = None
+    active_drt_start_ts: float = 0.0
+    last_drt_iter: Optional[int] = None
+    last_drt_violations: int = 0
+    gate_a_summary: str = ""
 
 
 def utc_now_iso() -> str:
@@ -206,9 +219,9 @@ def _single_pid_pgid_ticks(proc_dir: Path, target_pgid: int) -> int:
     if rparen < 0:
         return 0
     fields = raw[rparen + 2 :].split()
-    if len(fields) < 13 or int(fields[2]) != target_pgid:
+    if len(fields) < 15 or int(fields[2]) != target_pgid:
         return 0
-    return int(fields[11]) + int(fields[12])
+    return int(fields[11]) + int(fields[12]) + int(fields[13]) + int(fields[14])
 
 
 def _parse_meminfo_kb(meminfo_path: Path) -> Dict[str, int]:
@@ -638,13 +651,102 @@ def _flag_matches(profile: Dict[str, object], flag_key: str, pattern: re.Pattern
     return pattern.search(line) is not None
 
 
+def _check_gate_b_iter0(
+    cur_it: int,
+    cur_v: int,
+    profile: Dict[str, object],
+) -> Optional[Tuple[str, Dict[str, object]]]:
+    """Gate B: Immediate early abort when Iter 0 exceeds gate_b_iter0_max (30,000)."""
+    gb_max = int(profile.get("gate_b_iter0_max", 0))
+    if cur_it != 0 or gb_max <= 0:
+        return None
+    if cur_v > gb_max:
+        return "GATE_B_ABORT", {"iter": 0, "violations": cur_v, "limit": gb_max}
+    return None
+
+
+def _is_gate_c_eligible(cur_it: int, cur_v: int, profile: Dict[str, object]) -> bool:
+    """Return True iff Gate C early-abort thresholds are active for (cur_it, cur_v)."""
+    gc_min_v = int(profile.get("gate_c_min_violations", 0))
+    if gc_min_v <= 0:
+        return False
+    return cur_it >= int(profile.get("gate_c_min_iter", 3)) and cur_v > gc_min_v
+
+
+def _check_gate_c_drop(
+    history: List[Tuple[int, int]],
+    profile: Dict[str, object],
+) -> Optional[Tuple[str, Dict[str, object]]]:
+    """Gate C (drop): Abort at Iter >= 3 if violations > 3,000 and round drop < 15%."""
+    cur_it, cur_v = history[-1]
+    if not _is_gate_c_eligible(cur_it, cur_v, profile) or len(history) < 2:
+        return None
+    prev_v = history[-2][1]
+    drop = (float(prev_v) - float(cur_v)) / float(max(1, prev_v))
+    if drop >= float(profile.get("gate_c_min_drop_ratio", 0.15)):
+        return None
+    return "GATE_C_ABORT", {
+        "trigger": "DROP_BELOW_15PCT",
+        "iter": cur_it,
+        "prev_violations": prev_v,
+        "violations": cur_v,
+        "drop_ratio": round(drop, 4),
+    }
+
+
+def _check_drt_elapsed_line(
+    line: str,
+    state: SentinelWatchState,
+    profile: Dict[str, object],
+) -> Optional[Tuple[str, Dict[str, object]]]:
+    """Gate C (elapsed): Abort at Iter >= 3 if violations > 3,000 and DRT-0267 elapsed > 10 min."""
+    m_el = DRT_ELAPSED_RE.search(line)
+    if not m_el or state.last_drt_iter is None:
+        return None
+    state.active_drt_iter = None
+    el_s = int(m_el.group(1)) * 3600 + int(m_el.group(2)) * 60 + int(m_el.group(3))
+    if not _is_gate_c_eligible(state.last_drt_iter, state.last_drt_violations, profile):
+        return None
+    if el_s > float(profile.get("gate_c_max_iter_s", 600.0)):
+        return "GATE_C_ABORT", {
+            "trigger": "ITER_ELAPSED_GT_10MIN",
+            "iter": state.last_drt_iter,
+            "violations": state.last_drt_violations,
+            "iter_elapsed_s": el_s,
+        }
+    return None
+
+
 def _record_drt_init(v0: int, state: SentinelWatchState, profile: Dict[str, object]) -> Optional[Tuple[str, Dict[str, object]]]:
-    """Record Iter-0 violation count and check drt_iter0_max ceiling."""
-    state.drt_history.append((0, v0))
+    """Record Iter-0 violation count and check Gate B / drt_iter0_max ceiling."""
+    state.drt_history = [(0, v0)]
+    state.last_drt_iter = 0
+    state.last_drt_violations = v0
+    gb_hit = _check_gate_b_iter0(0, v0, profile)
+    if gb_hit is not None:
+        return gb_hit
     limit = int(profile.get("drt_iter0_max", 120000))
     if v0 > limit:
         return "DRT_WALL", {"iter": 0, "violations": v0, "limit": limit}
     return None
+
+
+def _start_drt_iter_tracking(it_idx: int, state: SentinelWatchState) -> None:
+    """Reset history on 0th iteration start and arm live round timer."""
+    if it_idx == 0:
+        state.drt_history = []
+        state.last_drt_iter = None
+        state.last_drt_violations = 0
+    state.pending_drt_iter = it_idx
+    state.active_drt_iter = it_idx
+    state.active_drt_start_ts = time.monotonic()
+
+
+def _capture_gate_a_banner(line: str, state: SentinelWatchState) -> None:
+    """Record V7_GATE_A summary line if present in stream."""
+    m_ga = GATE_A_LINE_RE.search(line)
+    if m_ga:
+        state.gate_a_summary = m_ga.group(1).strip()
 
 
 def _check_drt_progress_line(
@@ -652,14 +754,18 @@ def _check_drt_progress_line(
     state: SentinelWatchState,
     profile: Dict[str, object],
 ) -> Optional[Tuple[str, Dict[str, object]]]:
-    """Track DRT iteration violation counts and detect walls or <2% 3-iter plateaus."""
+    """Track Gate A banner, DRT-0195/0199/0267 lines, Gate B/C early aborts, and plateaus."""
+    _capture_gate_a_banner(line, state)
     m_init = DRT_INIT_RE.search(line)
     if m_init:
         return _record_drt_init(int(m_init.group(1)), state, profile)
     m_it = DRT_ITER_RE.search(line)
     if m_it:
-        state.pending_drt_iter = int(m_it.group(1))
+        _start_drt_iter_tracking(int(m_it.group(1)), state)
         return None
+    el_hit = _check_drt_elapsed_line(line, state, profile)
+    if el_hit is not None:
+        return el_hit
     return _consume_pending_drt_num(line, state, profile)
 
 
@@ -668,16 +774,34 @@ def _consume_pending_drt_num(
     state: SentinelWatchState,
     profile: Dict[str, object],
 ) -> Optional[Tuple[str, Dict[str, object]]]:
-    """Match 'Number of violations = N' following an iteration header and evaluate plateau."""
+    """Match 'Number of violations = N' following an iteration header and evaluate Gate B/C & plateau."""
     if state.pending_drt_iter is None:
         return None
     m_num = DRT_NUM_RE.search(line)
     if not m_num:
         return None
     it_idx = state.pending_drt_iter
+    cur_v = int(m_num.group(1))
     state.pending_drt_iter = None
-    state.drt_history.append((it_idx, int(m_num.group(1))))
-    return _evaluate_drt_history(state.drt_history, profile)
+    state.last_drt_iter = it_idx
+    state.last_drt_violations = cur_v
+    state.drt_history.append((it_idx, cur_v))
+    return _evaluate_all_drt_gates(state.drt_history, profile)
+
+
+def _evaluate_all_drt_gates(
+    history: List[Tuple[int, int]],
+    profile: Dict[str, object],
+) -> Optional[Tuple[str, Dict[str, object]]]:
+    """Evaluate Gate B (Iter 0), Gate C (Iter >= 3 drop), and sliding plateau."""
+    cur_it, cur_v = history[-1]
+    gb_hit = _check_gate_b_iter0(cur_it, cur_v, profile)
+    if gb_hit is not None:
+        return gb_hit
+    gc_hit = _check_gate_c_drop(history, profile)
+    if gc_hit is not None:
+        return gc_hit
+    return _evaluate_drt_history(history, profile)
 
 
 def _check_sliding_plateau(
@@ -690,6 +814,8 @@ def _check_sliding_plateau(
         return None
     start_v = history[-(win + 1)][1]
     cur_v = history[-1][1]
+    if cur_v <= int(profile.get("drt_plateau_min_violations", 0)):
+        return None
     drop_ratio = (float(start_v) - float(cur_v)) / float(max(1, start_v))
     min_drop = float(profile.get("drt_min_drop_ratio", 0.02))
     if drop_ratio >= min_drop:
@@ -715,6 +841,24 @@ def _evaluate_drt_history(
     if cur_it == 4 and cur_v > limit4:
         return "DRT_WALL", {"iter": 4, "violations": cur_v, "limit": limit4}
     return _check_sliding_plateau(history, profile)
+
+
+def _check_live_gate_c_walltime(
+    state: SentinelWatchState,
+    profile: Dict[str, object],
+    metrics: Dict[str, object],
+    now_ts: float,
+) -> Tuple[Optional[str], Dict[str, object]]:
+    """Abort mid-iteration if Iter >= 3 with >3,000 prior violations exceeds 10 min wall-clock."""
+    act_it = state.active_drt_iter
+    if act_it is None or not _is_gate_c_eligible(act_it, state.last_drt_violations, profile):
+        return None, metrics
+    live_s = now_ts - state.active_drt_start_ts
+    if live_s <= float(profile.get("gate_c_max_iter_s", 600.0)):
+        return None, metrics
+    out = dict(metrics)
+    out.update({"trigger": "LIVE_ITER_WALLTIME_GT_10MIN", "iter": act_it, "prev_violations": state.last_drt_violations, "live_iter_s": round(live_s, 1)})
+    return "GATE_C_ABORT", out
 
 
 def _check_system_and_stall(
@@ -745,7 +889,7 @@ def _check_system_and_stall(
         return "CPU_TEMP_HIGH", metrics
     if _is_stalled(state, profile, cpu_pct, write_lock_active, now_ts):
         return "STALL_DETECTED", metrics
-    return None, metrics
+    return _check_live_gate_c_walltime(state, profile, metrics, now_ts)
 
 
 def _sample_pgid_cpu_pct(pgid: int, state: SentinelWatchState, now_ts: float) -> float:
@@ -783,13 +927,11 @@ def _is_stalled(
     now_ts: float,
 ) -> bool:
     """Return True iff no log activity and <5% CPU for >= stall_timeout_s outside I/O lock."""
-    if write_lock_active:
+    floor = float(profile.get("stall_cpu_floor_pct", 5.0))
+    if write_lock_active or cpu_pct >= floor:
         state.last_log_growth_ts = now_ts
         return False
-    quiet_s = now_ts - state.last_log_growth_ts
-    return quiet_s >= float(profile.get("stall_timeout_s", 600.0)) and cpu_pct < float(
-        profile.get("stall_cpu_floor_pct", 5.0)
-    )
+    return (now_ts - state.last_log_growth_ts) >= float(profile.get("stall_timeout_s", 600.0))
 
 
 def _is_lock_present(lock_path: Optional[Path]) -> bool:
@@ -799,8 +941,18 @@ def _is_lock_present(lock_path: Optional[Path]) -> bool:
     return lock_path.exists()
 
 
+def _initial_log_offset(log_path: Path) -> int:
+    """Seek to the latest CHIP-CTL run banner when present so stale aborted runs are ignored."""
+    if not log_path.is_file():
+        return 0
+    raw = log_path.read_bytes()
+    pos = raw.rfind(b"=== [V-MAX-12 CHIP-CTL")
+    return pos if pos >= 0 else 0
+
+
 def _init_watch_session(
     pgid: int,
+    log_path: Path,
     profile_name: str,
     profile_overrides: Optional[Dict[str, object]],
 ) -> Tuple[Dict[str, object], SentinelWatchState]:
@@ -810,7 +962,7 @@ def _init_watch_session(
         profile.update(profile_overrides)
     now0 = time.monotonic()
     state = SentinelWatchState(
-        log_offset=0,
+        log_offset=_initial_log_offset(log_path),
         last_log_growth_ts=now0,
         last_cpu_ticks=read_pgid_cpu_ticks(pgid),
         last_cpu_sample_ts=now0,
@@ -831,7 +983,7 @@ def monitor_worker_until_event(
     host_thermal_json: Optional[Path] = None,
 ) -> Dict[str, object]:
     """Monitor worker process group at <1% CPU until anomaly or clean worker exit."""
-    profile, state = _init_watch_session(pgid, profile_name, profile_overrides)
+    profile, state = _init_watch_session(pgid, log_path, profile_name, profile_overrides)
     while True:
         now_ts = time.monotonic()
         hit = _ingest_log_chunk(log_path, state, profile, now_ts)
@@ -862,6 +1014,18 @@ def monitor_worker_until_event(
         time.sleep(poll_s)
 
 
+def _deliver_anomaly_signal(reason: str, pgid: int) -> str:
+    """Cleanly terminate on MODE_VIOLATION / GATE_B_ABORT / GATE_C_ABORT, else freeze via SIGSTOP."""
+    if reason == "MODE_VIOLATION":
+        terminate_group_fast(pgid)
+        return "HARD_STOP_BEFORE_WRITE_DB"
+    if reason in ("GATE_B_ABORT", "GATE_C_ABORT"):
+        terminate_group_fast(pgid)
+        return "CLEAN_TERMINATE_EARLY_ABORT"
+    signal_group_safe(pgid, signal.SIGSTOP)
+    return "SIGSTOP_FROZEN"
+
+
 def _act_on_anomaly(
     reason: str,
     detail_metrics: Dict[str, object],
@@ -881,12 +1045,7 @@ def _act_on_anomaly(
     merged["write_lock_respected"] = waited_flag
     merged["write_lock_waited_s"] = waited_s
     merged["stale_write_lock_recovered"] = stale_rec
-    if reason == "MODE_VIOLATION":
-        terminate_group_fast(pgid)
-        action = "HARD_STOP_BEFORE_WRITE_DB"
-    else:
-        signal_group_safe(pgid, signal.SIGSTOP)
-        action = "SIGSTOP_FROZEN"
+    action = _deliver_anomaly_signal(reason, pgid)
     return _emit_final_event(reason, action, pid, pgid, profile_name, checkpoint_sha256, merged, state, event_path)
 
 
@@ -902,6 +1061,11 @@ def _emit_final_event(
     event_path: Path,
 ) -> Dict[str, object]:
     """Assemble and atomically persist <=4 KB telemetry wake-up event."""
+    enriched = dict(metrics)
+    if state.gate_a_summary:
+        enriched["gate_a"] = state.gate_a_summary
+    if state.drt_history:
+        enriched["drt_curve"] = [f"iter{it}:{v}" for it, v in state.drt_history[-12:]]
     payload: Dict[str, object] = {
         "schema": "WO_TELEMETRY_SENTINEL_V1",
         "event_utc": utc_now_iso(),
@@ -911,7 +1075,7 @@ def _emit_final_event(
         "pid": pid,
         "pgid": pgid,
         "checkpoint_sha256": checkpoint_sha256,
-        "metrics": metrics,
+        "metrics": enriched,
         "log_tail": list(state.recent_lines[-20:]),
     }
     atomic_write_event_json(event_path, payload)

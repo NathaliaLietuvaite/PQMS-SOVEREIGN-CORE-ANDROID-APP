@@ -244,12 +244,23 @@ def _archive_checkpoints(work_dir: Path) -> Optional[str]:
     return str(backup_dir)
 
 
+def _resolve_custom_script_cmd(py_bin: str, config: ChipFabConfig) -> Optional[List[str]]:
+    """Build pipeline argv when VMAX_CHIP_PIPELINE_SCRIPT points to an explicit runner."""
+    script_env = os.environ.get("VMAX_CHIP_PIPELINE_SCRIPT", "").strip()
+    if not script_env:
+        return None
+    return [py_bin, script_env, "--work-dir", str(config.work_dir), "--pause-file", str(config.pause_file)]
+
+
 def _default_pipeline_cmd(config: ChipFabConfig) -> List[str]:
-    """Build default V5.0-TOP-GDSII pipeline command."""
+    """Build configured or default chip fabrication pipeline command."""
     if config.pipeline_cmd:
         return list(config.pipeline_cmd)
     py_venv = Path.home() / "vmax_310" / "bin" / "python3"
     py_bin = str(py_venv) if py_venv.is_file() else sys.executable
+    custom = _resolve_custom_script_cmd(py_bin, config)
+    if custom is not None:
+        return custom
     return [
         py_bin,
         "-m",
@@ -436,6 +447,16 @@ class ChipFabController:
         _signal_group_safe(pgid, signal.SIGKILL)
         return _wait_for_exit(pid, 2.0, self._spawned)
 
+    def stop(self, wait_s: float = 10.0) -> Dict[str, object]:
+        """Cleanly terminate active worker process group and leave controller IDLE."""
+        with self._locked():
+            self._stop_active_worker_unlocked(wait_s)
+            if self.config.pause_file.exists():
+                self.config.pause_file.unlink()
+            snap = self._inspect_unlocked()
+            snap["action"] = "STOPPED_CLEAN"
+            return snap
+
     def restart(self, fresh: bool = False, wait_s: Optional[float] = None) -> Dict[str, object]:
         """Stop any running job cleanly and restart (preserving or archiving checkpoints)."""
         timeout = self.config.stop_timeout_s if wait_s is None else wait_s
@@ -482,6 +503,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_restart = sub.add_parser("restart", help="Cleanly stop and restart chip fabrication")
     p_restart.add_argument("--fresh", action="store_true", help="Archive checkpoints and restart from Stage 00")
     p_restart.add_argument("--wait-s", type=float, default=10.0)
+    p_stop = sub.add_parser("stop", help="Cleanly terminate active chip fabrication")
+    p_stop.add_argument("--wait-s", type=float, default=10.0)
     sub.add_parser("status", help="Show live chip fabrication status")
     p_wait = sub.add_parser("wait-event", help="Block at 0 tokens until telemetry event updates")
     p_wait.add_argument("--event-path", default="/tmp/vmax_telemetry_event.json")
@@ -493,6 +516,19 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _dispatch_state_command(ctl: ChipFabController, args: argparse.Namespace) -> Dict[str, object]:
+    """Execute start, pause, restart, or status state action."""
+    if args.command == "start":
+        return ctl.start()
+    if args.command == "pause":
+        return ctl.pause(freeze=bool(args.freeze), wait_s=float(args.wait_s))
+    if args.command == "restart":
+        return ctl.restart(fresh=bool(args.fresh), wait_s=float(args.wait_s))
+    if args.command == "stop":
+        return ctl.stop(wait_s=float(args.wait_s))
+    return ctl.status()
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     """CLI entry point for chip fabrication Start / Pause / Restart control."""
     args = _build_parser().parse_args(argv)
@@ -502,18 +538,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         log_path=Path(args.log_path),
     )
     ctl = ChipFabController(cfg)
-    if args.command == "start":
-        snap = ctl.start()
-    elif args.command == "pause":
-        snap = ctl.pause(freeze=bool(args.freeze), wait_s=float(args.wait_s))
-    elif args.command == "restart":
-        snap = ctl.restart(fresh=bool(args.fresh), wait_s=float(args.wait_s))
-    elif args.command == "wait-event":
-        return _handle_wait_event_cli(Path(args.event_path), float(args.timeout_s))
-    elif args.command == "sentinel":
+    if args.command == "wait-event":
+        return _handle_wait_event_cli(ctl, Path(args.event_path), float(args.timeout_s))
+    if args.command == "sentinel":
         return _handle_sentinel_cli(ctl, str(args.profile), Path(args.event_path), bool(args.self_test))
-    else:
-        snap = ctl.status()
+    snap = _dispatch_state_command(ctl, args)
     if args.json:
         print(json.dumps(snap, indent=2, sort_keys=True))
     else:
@@ -522,10 +551,20 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 
 
-def _handle_wait_event_cli(event_path: Path, timeout_s: float) -> int:
-    """Block until event_path updates and emit compact JSON receipt."""
+def _has_terminal_event(event_path: Path) -> bool:
+    """Return True iff event_path exists and holds a non-placeholder action."""
+    if not event_path.is_file():
+        return False
+    return '"action": "NONE"' not in event_path.read_text(encoding="utf-8", errors="ignore")
+
+
+def _handle_wait_event_cli(ctl: ChipFabController, event_path: Path, timeout_s: float) -> int:
+    """Return existing event immediately if worker already exited, else block until fresh event."""
     from vmax_alpha.telemetry_sentinel import wait_for_telemetry_event
 
+    if not ctl.status().get("alive") and _has_terminal_event(event_path):
+        print(event_path.read_text(encoding="utf-8").strip())
+        return 0
     since_ns = event_path.stat().st_mtime_ns if event_path.is_file() else 0
     ev = wait_for_telemetry_event(event_path, since_mtime_ns=since_ns, timeout_s=timeout_s)
     print(json.dumps(ev, indent=2, sort_keys=True))
@@ -550,7 +589,7 @@ def _handle_sentinel_cli(
         raise SystemExit("No active ChipFabController worker PID to monitor")
     pid = int(st["pid"])
     pgid = int(st.get("pgid") or pid)
-    lock_p = ctl.config.work_dir / "write.lock"
+    lock_p = Path(os.environ.get("VMAX_CHIP_WRITE_LOCK", str(ctl.config.work_dir / "write.lock")))
     ev = monitor_worker_until_event(pid, pgid, ctl.config.log_path, profile, lock_p, event_path)
     print(json.dumps(ev, indent=2, sort_keys=True))
     return 0

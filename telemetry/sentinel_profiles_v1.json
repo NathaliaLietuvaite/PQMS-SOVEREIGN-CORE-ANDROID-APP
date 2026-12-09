@@ -20,6 +20,12 @@
     },
     "FULL_PNR": {
       "max_dirty_nets": 100000,
+      "drt_plateau_min_violations": 60,
+      "gate_b_iter0_max": 60000,
+      "gate_c_min_iter": 3,
+      "gate_c_min_violations": 3000,
+      "gate_c_min_drop_ratio": 0.15,
+      "gate_c_max_iter_s": 600.0,
       "drt_iter0_max": 120000,
       "drt_iter4_max": 35000,
       "drt_plateau_window": 3,

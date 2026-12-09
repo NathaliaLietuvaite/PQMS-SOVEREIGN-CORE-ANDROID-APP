@@ -257,5 +257,32 @@ class TestTelemetrySentinelV1(unittest.TestCase):
                     self.assertLessEqual(cc, 5, msg=f"{rel}:{node.name} has CC={cc} > 5")
 
 
+    def test_10_gate_b_and_gate_c_openroad_2024_drt_early_abort(self) -> None:
+        from vmax_alpha.telemetry_sentinel import SentinelWatchState, _check_drt_progress_line, load_sentinel_profile
+
+        prof = load_sentinel_profile("FULL_PNR")
+        st_b = SentinelWatchState()
+        self.assertIsNone(_check_drt_progress_line("V7_GATE_A: raw_util=47.20% max_100um_bin=78.4% at_bin=10_2 bins_over_85=0", st_b, prof))
+        self.assertIn("max_100um_bin=78.4%", st_b.gate_a_summary)
+        self.assertIsNone(_check_drt_progress_line("[INFO DRT-0195] Start 0th optimization iteration.", st_b, prof))
+        hit_b = _check_drt_progress_line("[INFO DRT-0199]   Number of violations = 64500.", st_b, prof)
+        self.assertEqual(hit_b[0], "GATE_B_ABORT")
+
+        st_c = SentinelWatchState()
+        for it, v in ((0, 22000), (1, 15000), (2, 12000)):
+            _check_drt_progress_line(f"[INFO DRT-0195] Start {it}th optimization iteration.", st_c, prof)
+            self.assertIsNone(_check_drt_progress_line(f"[INFO DRT-0199]   Number of violations = {v}.", st_c, prof))
+        _check_drt_progress_line("[INFO DRT-0195] Start 3rd optimization iteration.", st_c, prof)
+        hit_c1 = _check_drt_progress_line("[INFO DRT-0199]   Number of violations = 11200.", st_c, prof)
+        self.assertEqual(hit_c1[0], "GATE_C_ABORT")
+
+        st_t = SentinelWatchState()
+        for it, v in ((0, 24000), (1, 16000), (2, 10000), (3, 7000)):
+            _check_drt_progress_line(f"[INFO DRT-0195] Start {it}th optimization iteration.", st_t, prof)
+            self.assertIsNone(_check_drt_progress_line(f"[INFO DRT-0199]   Number of violations = {v}.", st_t, prof))
+        hit_c2 = _check_drt_progress_line("[INFO DRT-0267] cpu time = 02:10:00, elapsed time = 00:11:05, memory = 4500.0 (MB)", st_t, prof)
+        self.assertEqual(hit_c2[0], "GATE_C_ABORT")
+
+
 if __name__ == "__main__":
     unittest.main()

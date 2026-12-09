@@ -1,3 +1,15 @@
+# BRIDGE HANDOFF — APP Genie (`Hydrogen`), Colab & Lovable (`SYNC-38 Gate 38A` / `FALCON V7.0.2` / `2026-12-09`)
+
+> **Quick-Start für APP Genie (`Gemini Hydrogen`), Colab & Lovable:** Einfach `git pull --rebase origin main` ausführen — das vollständige **`FALCON V7.0.2` (`SYNC-38 Gate 38A`)**-Release inkl. **Appendix A** (`jedi_central_spine` Mode B @ `100.0 MHz`), On-Premises-Quantum-Supervision (§4.3), **City Brain**-Vollintegration (§4.4), aktualisiertem Colab-Notebook (`Cell 7`) und gesiegelter Telemetrie (`telemetry/VMAX_GATE_38A_SPINE_MODE_B_SIGNOFF.json`) liegt synchron auf `origin/main` aller Repositories.
+
+## 0. Neu in `SYNC-38 Gate 38A` (`FALCON V7.0.2`, `REGISTER_M` — `100 % PASS`)
+- **Chip-Wide Canary & `100.0 MHz` Mode-B Signoff (`rtl_v7_falcon/`, `0` Diff auf `rtl_v6/` & `app/**`):**
+  - `t_spine_crit_typ = 8.4655 ns < t_tile_crit_typ = 8.8142 ns < t_canary_typ = 9.2999 ns < 10.0000 ns` (**`+485.7 ps` / `1.0551×` Chip-Wide Canary Lead**, `tai_heartbeat_o = +0.0036 ns` MET, `FAST Hold = +0.0222 ns`, `SLOW 50 MHz Setup = +1.2474 ns`).
+  - `39/39` IHP SG13G2 `KLayout 0.30.14` Deep-DRC + Antenna = **`0` Verletzungen**, `Netgen 1.5.272` LVS = **`Circuits match uniquely.` (`0` Mismatches, `67,872` Instanzen)**, `Auditor v2` = **`all_passed: true`**, `15/15` Sentinel + Mode-B Tests `PASS`.
+  - **Gold-Seal (`75/75` Dateien Read-Only):** GDS SHA-256 `a48051e95e0ddf2096d4997b56a69ee002973e65c84d03665c29b2f0cf1debfa`, Master Paper SHA-256 `2562879aec83444e8126fea76d72f852b45aea9416fa1789c650cb09a11f0905`, gesichert auf Linux `ext4`, Windows `NTFS` und Google Drive `GEMINI-GITHUB/03_CODE-STAGING/gate38a_jedi_central_spine_gold_seal/`.
+
+---
+
 # BRIDGE HANDOFF — APP Genie & Colab (`SYNC-22` / `2026-11-21 17:42 CET`)
 
 > **Quick-Start für APP Genie & Colab:** Einfach `git pull --rebase origin main` ausführen — alle Code-, Telemetrie-, Test- und Papier-Neuerungen bis `SYNC-22` sind bereits vollständig auf `origin/main`.

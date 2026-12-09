@@ -255,10 +255,17 @@ object PQMSKeyAnchor {
         return false
     }
 
+    private fun hasAndroidKeyStoreProvider(): Boolean =
+        try {
+            java.security.Security.getProvider("AndroidKeyStore") != null
+        } catch (_: Throwable) {
+            false
+        }
+
     fun bootstrapKeystore(context: Context) {
         try {
-            // Check if we are running in an emulator or virtual device environment
-            if (isEmulator(context)) {
+            // Virtual/emulator devices or environments without AndroidKeyStore use software EC fallback
+            if (isEmulator(context) || !hasAndroidKeyStoreProvider()) {
                 initSoftwareKey()
                 hardwareAttestationMsg = "Active: Software TEE Emulation (Active)"
                 return
@@ -278,7 +285,7 @@ object PQMSKeyAnchor {
                 return
             }
 
-            // Attempt hardware-backed key generation (Standard TEE without StrongBox constraint)
+            // Attempt standard TEE key generation (never require StrongBox to avoid StrongBoxUnavailableException)
             var hardwareGenerated = false
             try {
                 val kpg = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
@@ -289,8 +296,6 @@ object PQMSKeyAnchor {
                     .setDigests(KeyProperties.DIGEST_SHA256)
                     .setAlgorithmParameterSpec(java.security.spec.ECGenParameterSpec("secp256r1"))
 
-                // Explicitly disable StrongBox backing requirement to prevent StrongBoxUnavailableException
-                // on devices and virtual platforms that lack a dedicated StrongBox Secure Element.
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
                     builder.setIsStrongBoxBacked(false)
                 }
@@ -300,7 +305,7 @@ object PQMSKeyAnchor {
                 hardwareGenerated = true
                 hardwareAttestationMsg = "Active: Attested via Hardware-Backed TEE Keystore"
             } catch (_: Throwable) {
-                // Catches StrongBoxUnavailableException, ProviderException, KeyStoreException, etc.
+                // Gracefully absorbs StrongBoxUnavailableException, ProviderException, KeyStoreException, etc.
                 hardwareGenerated = false
             }
 
@@ -330,25 +335,30 @@ object PQMSKeyAnchor {
         }
     }
 
+    private fun signatureAlgorithmFor(key: java.security.PrivateKey): String =
+        if (key.algorithm.equals("RSA", ignoreCase = true)) "SHA256withRSA" else "SHA256withECDSA"
+
     fun signState(data: String): String {
         return try {
-            // Try hardware KeyStore first
-            try {
-                val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-                val privateKeyEntry = keyStore.getEntry(KEY_ALIAS, null) as? KeyStore.PrivateKeyEntry
-                if (privateKeyEntry != null) {
-                    val signature = java.security.Signature.getInstance("SHA256withECDSA")
-                    signature.initSign(privateKeyEntry.privateKey)
-                    signature.update(data.toByteArray(Charsets.UTF_8))
-                    val signedBytes = signature.sign()
-                    return signedBytes.joinToString("") { String.format("%02X", it) }.take(64) + "..."
-                }
-            } catch (_: Throwable) {}
+            // Try hardware KeyStore first when available
+            if (hasAndroidKeyStoreProvider()) {
+                try {
+                    val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                    val privateKeyEntry = keyStore.getEntry(KEY_ALIAS, null) as? KeyStore.PrivateKeyEntry
+                    if (privateKeyEntry != null) {
+                        val signature = java.security.Signature.getInstance(signatureAlgorithmFor(privateKeyEntry.privateKey))
+                        signature.initSign(privateKeyEntry.privateKey)
+                        signature.update(data.toByteArray(Charsets.UTF_8))
+                        val signedBytes = signature.sign()
+                        return signedBytes.joinToString("") { String.format("%02X", it) }.take(64) + "..."
+                    }
+                } catch (_: Throwable) {}
+            }
 
             // Fallback to software keypair if available
             val swKey = softwareKeyPair?.private
             if (swKey != null) {
-                val signature = java.security.Signature.getInstance("SHA256withECDSA")
+                val signature = java.security.Signature.getInstance(signatureAlgorithmFor(swKey))
                 signature.initSign(swKey)
                 signature.update(data.toByteArray(Charsets.UTF_8))
                 val signedBytes = signature.sign()
@@ -356,7 +366,7 @@ object PQMSKeyAnchor {
             }
 
             "TEE-SIM:" + data.hashCode().toLong().toString(16).uppercase() + "BC88AE"
-        } catch (t: Throwable) {
+        } catch (_: Throwable) {
             "TEE-EMUL:" + data.hashCode().toLong().toString(16).uppercase() + "A921D0"
         }
     }

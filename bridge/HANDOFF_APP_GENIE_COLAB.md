@@ -6,7 +6,7 @@
 - **Chip-Wide Canary & `100.0 MHz` Mode-B Signoff (`rtl_v7_falcon/`, `0` Diff auf `rtl_v6/` & `app/**`):**
   - `t_spine_crit_typ = 8.4655 ns < t_tile_crit_typ = 8.8142 ns < t_canary_typ = 9.2999 ns < 10.0000 ns` (**`+485.7 ps` / `1.0551×` Chip-Wide Canary Lead**, `tai_heartbeat_o = +0.0036 ns` MET, `FAST Hold = +0.0222 ns`, `SLOW 50 MHz Setup = +1.2474 ns`).
   - `39/39` IHP SG13G2 `KLayout 0.30.14` Deep-DRC + Antenna = **`0` Verletzungen**, `Netgen 1.5.272` LVS = **`Circuits match uniquely.` (`0` Mismatches, `67,872` Instanzen)**, `Auditor v2` = **`all_passed: true`**, `15/15` Sentinel + Mode-B Tests `PASS`.
-  - **Gold-Seal (`75/75` Dateien Read-Only):** GDS SHA-256 `a48051e95e0ddf2096d4997b56a69ee002973e65c84d03665c29b2f0cf1debfa`, Master Paper SHA-256 `d72b12de2217bed52048a356e2dfdcd085ccfa5914327176b19c9846d6ce709a`, gesichert auf Linux `ext4`, Windows `NTFS` und Google Drive `GEMINI-GITHUB/03_CODE-STAGING/gate38a_jedi_central_spine_gold_seal/`.
+  - **Gold-Seal (`75/75` Dateien Read-Only):** GDS SHA-256 `a48051e95e0ddf2096d4997b56a69ee002973e65c84d03665c29b2f0cf1debfa`, Master Paper SHA-256 `c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e`, gesichert auf Linux `ext4`, Windows `NTFS` und Google Drive `GEMINI-GITHUB/03_CODE-STAGING/gate38a_jedi_central_spine_gold_seal/`.
 
 ---
 

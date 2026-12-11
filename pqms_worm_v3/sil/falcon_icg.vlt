@@ -1,0 +1,2 @@
+`verilator_config
+clock_enable -module "jedi_icg_cell" -var "en_latched_q"

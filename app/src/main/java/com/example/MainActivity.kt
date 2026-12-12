@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -82,33 +83,45 @@ import com.example.ui.NavigationDashboard
 import com.example.ui.EpistemicNavigationQuickCard
 
 
-// --- AESTHETIC PALETTE (Sovereign Cyber-Witch Theme & Dynamic Light Treasure Theme) ---
+// --- AESTHETIC PALETTE (Cyberpunk Dark & V-MAX-12 Node Alpha V2 Sand-Atelier Light) ---
 object SovereignTheme {
     var isDark by mutableStateOf(true)
 
     val SpaceBackground: Color
-        @Composable get() = if (isDark) Color(0xFF0A0718) else Color(0xFFF7F6FA) // Ultra-smooth polished pearlescent/alabaster white background
+        @Composable get() = if (isDark) Color(0xFF0A0718) else Color(0xFFF3ECE1) // Warm Sand-Atelier parchment canvas
 
     val SurfaceCard: Color
-        @Composable get() = if (isDark) Color(0xEA110C24) else Color(0xFFFFFFFF) // Translucent high-gloss dark amethyst glass cards / pristine white glossy cards
+        @Composable get() = if (isDark) Color(0xEA110C24) else Color(0xFFFCF9F3) // Translucent amethyst glass / warm ivory alabaster card
+
+    val SurfaceInset: Color
+        @Composable get() = if (isDark) Color(0xFF0A0C14) else Color(0xFFF3EBDD) // Recessed terminal / metrology inset panel
+
+    val SurfacePill: Color
+        @Composable get() = if (isDark) Color(0xFF0F1522) else Color(0xFFEDE4D4) // Warm sandstone metric pill & chip surface
 
     val SurfaceCardOutline: Color
-        @Composable get() = if (isDark) Color(0x3D8F82C7) else Color(0xFFDCD5C5) // Shimmering silver-amethyst / cashmere-gold hairline border
+        @Composable get() = if (isDark) Color(0x3D8F82C7) else Color(0xFFD5C7B2) // Shimmering amethyst / warm sandstone hairline border
+
+    val ActionPrimary: Color
+        @Composable get() = if (isDark) Color(0xFF39FF14) else Color(0xFF6B4E31) // Luminous neon green / warm espresso Sand-Atelier button
+
+    val OnActionPrimary: Color
+        @Composable get() = if (isDark) Color.Black else Color(0xFFFCF9F3) // High-contrast button ink
 
     val NeonPink: Color
-        @Composable get() = if (isDark) Color(0xFFFF007F) else Color(0xFF8B5CF6) // Elegant purple/amethyst jewel tone for light mode high readability
+        @Composable get() = if (isDark) Color(0xFFFF007F) else Color(0xFFA63A24) // Warm rust-crimson / terracotta alert tone for Sand-Atelier
 
     val NeonCyan: Color
-        @Composable get() = if (isDark) Color(0xFF00E5FF) else Color(0xFF0284C7) // Clear sapphire blue / cyan sky for high readability
+        @Composable get() = if (isDark) Color(0xFF00E5FF) else Color(0xFF7A4B26) // Warm sienna-chestnut accent for headings & telemetry
 
     val LuminousGreen: Color
-        @Composable get() = if (isDark) Color(0xFF39FF14) else Color(0xFF0F766E) // Deep jade green / dark emerald for perfect high-contrast on light background
+        @Composable get() = if (isDark) Color(0xFF39FF14) else Color(0xFF2D6A3E) // Botanical sage-emerald for high-contrast pass badges
 
     val LaserGold: Color
-        @Composable get() = if (isDark) Color(0xFFFFD700) else Color(0xFFB45309) // Shimmering gold / deep amber for high contrast
+        @Composable get() = if (isDark) Color(0xFFFFD700) else Color(0xFF9A6716) // Antique ochre gold for Sand-Atelier highlights
 
     val PassiveGrey: Color
-        @Composable get() = if (isDark) Color(0xFF8B88A0) else Color(0xFF5A5A6A) // Elegant high-contrast warm grey text
+        @Composable get() = if (isDark) Color(0xFF8B88A0) else Color(0xFF6B5F52) // Warm muted taupe secondary text
 }
 
 @Composable
@@ -125,8 +138,8 @@ fun getSovereignBackgroundBrush(): Brush {
     } else {
         Brush.verticalGradient(
             colors = listOf(
-                Color(0xFFFAFAFC), // Alabaster white
-                Color(0xFFEDE9F7)  // Soft platinum-lavender glow
+                Color(0xFFF7F2E9), // Sunlit parchment ivory
+                Color(0xFFECE2D2)  // Warm dune sandstone
             )
         )
     }
@@ -137,6 +150,12 @@ val SpaceBackground: Color
 
 val SurfaceCard: Color
     @Composable get() = SovereignTheme.SurfaceCard
+
+val SurfaceInset: Color
+    @Composable get() = SovereignTheme.SurfaceInset
+
+val SurfacePill: Color
+    @Composable get() = SovereignTheme.SurfacePill
 
 val SurfaceCardOutline: Color
     @Composable get() = SovereignTheme.SurfaceCardOutline
@@ -157,7 +176,7 @@ val PassiveGrey: Color
     @Composable get() = SovereignTheme.PassiveGrey
 
 val TextPrimary: Color
-    @Composable get() = if (SovereignTheme.isDark) Color.White else Color(0xFF0F0E17) // Solid carbon obsidian contrasttext for light mode
+    @Composable get() = if (SovereignTheme.isDark) Color.White else Color(0xFF261E16) // Warm espresso-charcoal ink for Sand-Atelier
 
 
 const val RCF_THRESHOLD = 0.95f
@@ -3675,15 +3694,16 @@ fun HeaderSection(
                 )
             }
 
-            // HIGH-GLOSS THEME CHANGER BUTTON ("Kleiner Schatz" Design Accent)
+            // SAND-ATELIER / CYBERPUNK THEME CHANGER BUTTON (V-MAX-12 Node Alpha V2)
             Row(
                 modifier = Modifier
+                    .testTag("theme_toggle_button")
                     .clip(RoundedCornerShape(8.dp))
                     .clickable { SovereignTheme.isDark = !SovereignTheme.isDark }
-                    .background(if (SovereignTheme.isDark) Color(0x3D221A3F) else Color(0xFFF0EBF8))
+                    .background(if (SovereignTheme.isDark) Color(0x3D221A3F) else Color(0xFFEDE4D4))
                     .border(
                         1.dp,
-                        if (SovereignTheme.isDark) Color(0xFF3B2F63) else Color(0x7F8B5CF6),
+                        if (SovereignTheme.isDark) Color(0xFF3B2F63) else Color(0xFFB89F7D),
                         RoundedCornerShape(8.dp)
                     )
                     .padding(horizontal = 8.dp, vertical = 6.dp),
@@ -3693,11 +3713,11 @@ fun HeaderSection(
                 Text(
                     text = if (SovereignTheme.isDark) "✦" else "☀",
                     fontSize = 12.sp,
-                    color = if (SovereignTheme.isDark) NeonCyan else Color(0xFF7C3AED),
+                    color = if (SovereignTheme.isDark) NeonCyan else Color(0xFF9A4B26),
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = if (SovereignTheme.isDark) "Night" else "Light",
+                    text = if (SovereignTheme.isDark) "Night" else "Sand",
                     fontSize = 10.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
@@ -4403,7 +4423,7 @@ fun LcnCrossoverCard(viewModel: SwarmViewModel) {
                     .fillMaxWidth()
                     .height(84.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (SovereignTheme.isDark) Color(0xFF070510) else Color(0xFFF0EDF6))
+                    .background(if (SovereignTheme.isDark) Color(0xFF070510) else Color(0xFFF3EBDD))
                     .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
@@ -4843,17 +4863,17 @@ fun SovereignGeodesicMapSection() {
                     .fillMaxWidth()
                     .height(200.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (SovereignTheme.isDark) Color(0xFF0C091A) else Color(0xFFF0EDF6))
+                    .background(if (SovereignTheme.isDark) Color(0xFF0C091A) else Color(0xFFF3EBDD))
                     .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 // Background grid and topological rings
-                val gridColor = if (SovereignTheme.isDark) Color(0x1600E5FF) else Color(0x0E00E5FF)
-                val strokeColor = if (SovereignTheme.isDark) Color(0x2BFFFFFF) else Color(0x16000000)
+                val gridColor = if (SovereignTheme.isDark) Color(0x1600E5FF) else Color(0x289A7B56)
+                val strokeColor = if (SovereignTheme.isDark) Color(0x2BFFFFFF) else Color(0x22261E16)
                 val nodeColorMunich = NeonPink
                 val nodeColorZurich = NeonCyan
                 val nodeColorVilnius = LuminousGreen
-                val nodeColorBerlin = if (SovereignTheme.isDark) Color.White else Color(0xFF1D1B2D)
+                val nodeColorBerlin = if (SovereignTheme.isDark) Color.White else Color(0xFF261E16)
 
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val w = size.width
@@ -4977,7 +4997,7 @@ fun SovereignGeodesicMapSection() {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(if (SovereignTheme.isDark) Color(0xFF19152C) else Color(0xFFF0EBF8))
+                        .background(if (SovereignTheme.isDark) Color(0xFF19152C) else Color(0xFFEDE4D4))
                         .padding(8.dp)
                 ) {
                     Text(
@@ -5006,7 +5026,7 @@ fun SovereignGeodesicMapSection() {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(if (SovereignTheme.isDark) Color(0xFF19152C) else Color(0xFFF0EBF8))
+                        .background(if (SovereignTheme.isDark) Color(0xFF19152C) else Color(0xFFEDE4D4))
                         .padding(8.dp)
                 ) {
                     Text(
@@ -5038,7 +5058,7 @@ fun SovereignGeodesicMapSection() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (SovereignTheme.isDark) Color(0xFF100C21) else Color(0xFFF5F3FA))
+                    .background(if (SovereignTheme.isDark) Color(0xFF100C21) else Color(0xFFF5EFE4))
                     .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -12445,8 +12465,8 @@ fun OraclePortal(viewModel: SwarmViewModel) {
                 },
                 enabled = promptInput.isNotBlank() && !isQuerying,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = LuminousGreen,
-                    contentColor = Color.Black,
+                    containerColor = SovereignTheme.ActionPrimary,
+                    contentColor = SovereignTheme.OnActionPrimary,
                     disabledContainerColor = SurfaceCardOutline,
                     disabledContentColor = PassiveGrey
                 ),
@@ -12457,7 +12477,7 @@ fun OraclePortal(viewModel: SwarmViewModel) {
                     .testTag("submit_button")
             ) {
                 Icon(
-                    imageVector = Icons.Default.Send,
+                    imageVector = Icons.AutoMirrored.Filled.Send,
                     contentDescription = "Send prompt"
                 )
             }
@@ -12471,7 +12491,7 @@ fun ChatBubble(msg: ChatMessage) {
     val bubbleColor = if (SovereignTheme.isDark) {
         if (isUser) Color(0xFF1E1B3E) else Color(0x2300E5FF)
     } else {
-        if (isUser) Color(0xFFECE9FC) else Color(0xFFE0F2FE)
+        if (isUser) Color(0xFFE7DBC6) else Color(0xFFFCF9F3)
     }
     val align = if (isUser) Alignment.End else Alignment.Start
     val headingColor = if (isUser) NeonCyan else LuminousGreen
@@ -13366,7 +13386,7 @@ fun SovereignManualGuide(viewModel: SwarmViewModel) {
 @Composable
 fun EpistemicPauseHudCard(viewModel: SwarmViewModel) {
     val pauseState by viewModel.epistemicPauseState.collectAsState()
-    val pauseAmber = Color(0xFFFFB300)
+    val pauseAmber = if (SovereignTheme.isDark) Color(0xFFFFB300) else Color(0xFF9A6716)
     val accent = if (pauseState.epistemicPause) pauseAmber else NeonCyan
 
     LaunchedEffect(Unit) {
@@ -13375,7 +13395,11 @@ fun EpistemicPauseHudCard(viewModel: SwarmViewModel) {
 
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (pauseState.epistemicPause) Color(0xFF261D08) else SurfaceCard
+            containerColor = if (pauseState.epistemicPause) {
+                if (SovereignTheme.isDark) Color(0xFF261D08) else Color(0xFFF6E7C8)
+            } else {
+                SurfaceCard
+            }
         ),
         border = BorderStroke(1.dp, if (pauseState.epistemicPause) pauseAmber else SurfaceCardOutline),
         modifier = Modifier.fillMaxWidth().testTag("epistemic_pause_hud_card")
@@ -13431,7 +13455,11 @@ fun EpistemicPauseHudCard(viewModel: SwarmViewModel) {
             Text(
                 text = pauseState.friduMessage,
                 fontSize = 11.sp,
-                color = if (pauseState.epistemicPause) Color(0xFFFFE082) else Color(0xFFB8C7D9),
+                color = if (pauseState.epistemicPause) {
+                    if (SovereignTheme.isDark) Color(0xFFFFE082) else Color(0xFF5C3D0E)
+                } else {
+                    if (SovereignTheme.isDark) Color(0xFFB8C7D9) else TextPrimary
+                },
                 softWrap = true,
                 maxLines = 4,
                 lineHeight = 15.sp
@@ -13446,7 +13474,7 @@ fun EpistemicPauseHudCard(viewModel: SwarmViewModel) {
                 Text(
                     text = "REST: ${pauseState.restingBank} | PASS:${pauseState.passthroughCount} PAUSE:${pauseState.pauseCount}",
                     fontSize = 9.sp,
-                    color = Color(0xFF8FA3B8),
+                    color = if (SovereignTheme.isDark) Color(0xFF8FA3B8) else PassiveGrey,
                     fontFamily = FontFamily.Monospace,
                     softWrap = true,
                     maxLines = 2,

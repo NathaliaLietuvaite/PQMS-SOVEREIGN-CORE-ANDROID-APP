@@ -110,7 +110,7 @@ fun McrDashboard(
     val logs by mcrEngine.logs.collectAsState()
     val scrollState = rememberScrollState()
 
-    val textPrimary = if (SovereignTheme.isDark) Color(0xFFEAE6F8) else Color(0xFF1E1A2E)
+    val textPrimary = if (SovereignTheme.isDark) Color(0xFFEAE6F8) else Color(0xFF261E16)
 
     Column(
         modifier = modifier
@@ -156,9 +156,9 @@ fun McrHeroStatusBanner(
 ) {
     val isPass = eval.sovereignPass
     val bannerBg = if (isPass) {
-        if (SovereignTheme.isDark) Color(0x1F22C55E) else Color(0x2210B981)
+        if (SovereignTheme.isDark) Color(0x1F22C55E) else Color(0x1E2D6A3E)
     } else {
-        if (SovereignTheme.isDark) Color(0x26EF4444) else Color(0x26F43F5E)
+        if (SovereignTheme.isDark) Color(0x26EF4444) else Color(0x1EA63A24)
     }
 
     val bannerBorder = if (isPass) LuminousGreen else NeonPink
@@ -219,7 +219,7 @@ fun McrHeroStatusBanner(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(if (SovereignTheme.isDark) Color(0x3D110C24) else Color(0xFFEDE9F7))
+                        .background(if (SovereignTheme.isDark) Color(0x3D110C24) else Color(0xFFEDE4D4))
                         .border(1.dp, SurfaceCardOutline, RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
@@ -649,7 +649,7 @@ fun McrMetrologyHud(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (SovereignTheme.isDark) Color(0x330A0718) else Color(0xFFF1EEF8))
+                    .background(if (SovereignTheme.isDark) Color(0x330A0718) else Color(0xFFEDE4D4))
                     .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -685,7 +685,7 @@ fun MetricCard(
     Card(
         shape = RoundedCornerShape(10.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (SovereignTheme.isDark) Color(0x4016103A) else Color(0xFFF7F5FC)
+            containerColor = if (SovereignTheme.isDark) Color(0x4016103A) else Color(0xFFF5EFE4)
         ),
         border = BorderStroke(1.dp, color.copy(alpha = 0.4f)),
         modifier = modifier
@@ -794,9 +794,9 @@ fun AppendixP4DistinctionCard(textPrimary: Color) {
                     Card(
                         shape = RoundedCornerShape(8.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (SovereignTheme.isDark) Color(0x33EF4444) else Color(0x1AF43F5E)
+                            containerColor = if (SovereignTheme.isDark) Color(0x33EF4444) else Color(0x18A63A24)
                         ),
-                        border = BorderStroke(1.dp, Color(0x4DEF4444)),
+                        border = BorderStroke(1.dp, if (SovereignTheme.isDark) Color(0x4DEF4444) else Color(0x55A63A24)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -826,9 +826,9 @@ fun AppendixP4DistinctionCard(textPrimary: Color) {
                     Card(
                         shape = RoundedCornerShape(8.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (SovereignTheme.isDark) Color(0x3322C55E) else Color(0x1A10B981)
+                            containerColor = if (SovereignTheme.isDark) Color(0x3322C55E) else Color(0x182D6A3E)
                         ),
-                        border = BorderStroke(1.dp, Color(0x4D22C55E)),
+                        border = BorderStroke(1.dp, if (SovereignTheme.isDark) Color(0x4D22C55E) else Color(0x552D6A3E)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -859,7 +859,7 @@ fun AppendixP4DistinctionCard(textPrimary: Color) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (SovereignTheme.isDark) Color(0x221D173D) else Color(0xFFF3EFFC))
+                            .background(if (SovereignTheme.isDark) Color(0x221D173D) else Color(0xFFEFE6D8))
                             .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                             .padding(10.dp)
                     ) {
@@ -1192,8 +1192,8 @@ fun McrLogSection(
                     .fillMaxWidth()
                     .height(180.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (SovereignTheme.isDark) Color(0xFF070512) else Color(0xFF141026))
-                    .border(1.dp, Color(0x338F82C7), RoundedCornerShape(8.dp))
+                    .background(if (SovereignTheme.isDark) Color(0xFF070512) else Color(0xFFF3EBDD))
+                    .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                     .padding(8.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1236,7 +1236,7 @@ fun McrLogSection(
                                 text = log.detail,
                                 fontSize = 9.sp,
                                 fontFamily = FontFamily.Monospace,
-                                color = Color(0xFFCFCCE3),
+                                color = if (SovereignTheme.isDark) Color(0xFFCFCCE3) else textPrimary,
                                 maxLines = 2
                             )
                         }
@@ -1262,7 +1262,7 @@ fun Mod136McrQuickCard(
 ) {
     val eval by mcrEngine.evaluation.collectAsState()
     val isPass = eval.sovereignPass
-    val textPrimary = if (SovereignTheme.isDark) Color(0xFFEAE6F8) else Color(0xFF1E1A2E)
+    val textPrimary = if (SovereignTheme.isDark) Color(0xFFEAE6F8) else Color(0xFF261E16)
     val accentColor = if (isPass) LuminousGreen else NeonPink
 
     Card(

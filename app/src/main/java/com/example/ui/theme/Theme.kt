@@ -8,33 +8,48 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme =
-  darkColorScheme(primary = Purple80, secondary = PurpleGrey80, tertiary = Pink80)
+  darkColorScheme(
+    primary = Purple80,
+    secondary = PurpleGrey80,
+    tertiary = Pink80,
+    background = Color(0xFF0A0718),
+    surface = Color(0xFF110C24),
+  )
 
+// V-MAX-12 Node Alpha V2 — Sand-Atelier Warm Light Color Scheme
 private val LightColorScheme =
   lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = SandEspresso,
+    onPrimary = SandCard,
+    primaryContainer = SandPill,
+    onPrimaryContainer = SandInk,
+    secondary = SandTerracotta,
+    onSecondary = SandCard,
+    secondaryContainer = SandInset,
+    onSecondaryContainer = SandInk,
+    tertiary = SandSageGreen,
+    onTertiary = SandCard,
+    background = SandCanvas,
+    onBackground = SandInk,
+    surface = SandCard,
+    onSurface = SandInk,
+    surfaceVariant = SandPill,
+    onSurfaceVariant = SandTaupe,
+    outline = SandBorder,
+    outlineVariant = SandBorderStrong,
+    error = SandRustCrimson,
+    onError = SandCard,
   )
 
 @Composable
 fun MyApplicationTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
-  // Dynamic color is available on Android 12+
-  dynamicColor: Boolean = true,
+  // Disabled by default so the intentional Sand-Atelier & Cyberpunk palettes remain crisp on Android 12+
+  dynamicColor: Boolean = false,
   content: @Composable () -> Unit,
 ) {
   val colorScheme =

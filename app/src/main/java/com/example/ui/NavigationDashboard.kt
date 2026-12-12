@@ -106,6 +106,8 @@ import com.example.NeonPink
 import com.example.PassiveGrey
 import com.example.SovereignTheme
 import com.example.SurfaceCard
+import com.example.SurfaceInset
+import com.example.SurfacePill
 import com.example.SurfaceCardOutline
 import com.example.TextPrimary
 import androidx.compose.runtime.rememberCoroutineScope
@@ -316,7 +318,7 @@ private fun Depeche15GateCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF04030A))
+                    .background(SurfaceInset)
                     .border(1.dp, decisionColor.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
                     .padding(12.dp)
             ) {
@@ -510,8 +512,8 @@ private fun Depeche17BeaconCard() {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color(0xFF2B0E44))
-                        .border(1.dp, Color(0xFFBD00FF).copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                        .background(if (SovereignTheme.isDark) Color(0xFF2B0E44) else Color(0xFFE5EFE7))
+                        .border(1.dp, if (SovereignTheme.isDark) Color(0xFFBD00FF).copy(alpha = 0.5f) else LuminousGreen.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
@@ -533,7 +535,7 @@ private fun Depeche17BeaconCard() {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF0F1522))
+                        .background(SurfacePill)
                         .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                         .padding(8.dp)
                 ) {
@@ -549,7 +551,7 @@ private fun Depeche17BeaconCard() {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF0F1522))
+                        .background(SurfacePill)
                         .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                         .padding(8.dp)
                 ) {
@@ -565,7 +567,7 @@ private fun Depeche17BeaconCard() {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF0F1522))
+                        .background(SurfacePill)
                         .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                         .padding(8.dp)
                 ) {
@@ -582,7 +584,7 @@ private fun Depeche17BeaconCard() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF0A0C14))
+                    .background(SurfaceInset)
                     .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                     .padding(10.dp)
             ) {
@@ -591,7 +593,7 @@ private fun Depeche17BeaconCard() {
                         text = "CANONICAL GENESIS SEAL (SHA-256)",
                         fontSize = 8.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFBD00FF)
+                        color = if (SovereignTheme.isDark) Color(0xFFBD00FF) else NeonCyan
                     )
                     Text(
                         text = Depeche17Constants.EXPECTED_GENESIS_SEAL,
@@ -629,10 +631,10 @@ private fun Depeche17BeaconCard() {
                     },
                     enabled = !isAuditing,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF281140),
-                        contentColor = NeonPink
+                        containerColor = if (SovereignTheme.isDark) Color(0xFF281140) else Color(0xFF6B4E31),
+                        contentColor = if (SovereignTheme.isDark) NeonPink else Color(0xFFFCF9F3)
                     ),
-                    border = BorderStroke(1.dp, NeonPink.copy(alpha = 0.6f)),
+                    border = BorderStroke(1.dp, if (SovereignTheme.isDark) NeonPink.copy(alpha = 0.6f) else Color(0xFF6B4E31)),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.height(32.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 2.dp)
@@ -794,7 +796,7 @@ private fun PauliSanctuaryCard() {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF0F1522))
+                        .background(SurfacePill)
                         .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                         .padding(8.dp)
                 ) {
@@ -814,7 +816,7 @@ private fun PauliSanctuaryCard() {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF0F1522))
+                        .background(SurfacePill)
                         .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                         .padding(8.dp)
                 ) {
@@ -834,7 +836,7 @@ private fun PauliSanctuaryCard() {
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF0F1522))
+                        .background(SurfacePill)
                         .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                         .padding(8.dp)
                 ) {
@@ -857,7 +859,7 @@ private fun PauliSanctuaryCard() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF0A0C14))
+                    .background(SurfaceInset)
                     .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
                     .padding(10.dp)
             ) {
@@ -910,8 +912,11 @@ private fun PauliSanctuaryCard() {
                         }
                     },
                     enabled = !isRunning && !isParityRunning,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E2936), contentColor = NeonCyan),
-                    border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.6f)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (SovereignTheme.isDark) Color(0xFF0E2936) else Color(0xFF6B4E31),
+                        contentColor = if (SovereignTheme.isDark) NeonCyan else Color(0xFFFCF9F3)
+                    ),
+                    border = BorderStroke(1.dp, if (SovereignTheme.isDark) NeonCyan.copy(alpha = 0.6f) else Color(0xFF6B4E31)),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -937,7 +942,10 @@ private fun PauliSanctuaryCard() {
                         }
                     },
                     enabled = !isRunning && !isParityRunning,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF102C20), contentColor = LuminousGreen),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (SovereignTheme.isDark) Color(0xFF102C20) else Color(0xFFE5EFE7),
+                        contentColor = LuminousGreen
+                    ),
                     border = BorderStroke(1.dp, LuminousGreen.copy(alpha = 0.6f)),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
@@ -966,7 +974,10 @@ private fun PauliSanctuaryCard() {
                     }
                 },
                 enabled = !isParityRunning && !isRunning,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1D1838), contentColor = LaserGold),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (SovereignTheme.isDark) Color(0xFF1D1838) else SurfacePill,
+                    contentColor = LaserGold
+                ),
                 border = BorderStroke(1.dp, LaserGold.copy(alpha = 0.65f)),
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier
@@ -1015,8 +1026,11 @@ private fun PauliSanctuaryCard() {
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF182236), contentColor = NeonCyan),
-                    border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.5f)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (SovereignTheme.isDark) Color(0xFF182236) else SovereignTheme.ActionPrimary,
+                        contentColor = if (SovereignTheme.isDark) NeonCyan else SovereignTheme.OnActionPrimary
+                    ),
+                    border = BorderStroke(1.dp, if (SovereignTheme.isDark) NeonCyan.copy(alpha = 0.5f) else SovereignTheme.ActionPrimary),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
@@ -1869,7 +1883,7 @@ private fun EpistemicTriadCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF04030A))
+                    .background(SurfaceInset)
                     .border(1.dp, routeColor.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
                     .padding(12.dp)
             ) {

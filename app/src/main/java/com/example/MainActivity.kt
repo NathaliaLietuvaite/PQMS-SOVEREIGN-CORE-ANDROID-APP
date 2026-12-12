@@ -88,40 +88,40 @@ object SovereignTheme {
     var isDark by mutableStateOf(true)
 
     val SpaceBackground: Color
-        @Composable get() = if (isDark) Color(0xFF0A0718) else Color(0xFFF3ECE1) // Warm Sand-Atelier parchment canvas
+        @Composable get() = if (isDark) Color(0xFF0A0718) else Color(0xFFE6DFD1) // cockpit_v2 --bg
 
     val SurfaceCard: Color
-        @Composable get() = if (isDark) Color(0xEA110C24) else Color(0xFFFCF9F3) // Translucent amethyst glass / warm ivory alabaster card
+        @Composable get() = if (isDark) Color(0xEA110C24) else Color(0xFFF4EFE6) // cockpit_v2 --panel
 
     val SurfaceInset: Color
-        @Composable get() = if (isDark) Color(0xFF0A0C14) else Color(0xFFF3EBDD) // Recessed terminal / metrology inset panel
+        @Composable get() = if (isDark) Color(0xFF0A0C14) else Color(0xFFDED5C3) // cockpit_v2 --code-bg
 
     val SurfacePill: Color
-        @Composable get() = if (isDark) Color(0xFF0F1522) else Color(0xFFEDE4D4) // Warm sandstone metric pill & chip surface
+        @Composable get() = if (isDark) Color(0xFF0F1522) else Color(0xFFE4DBCA) // cockpit_v2 --panel2
 
     val SurfaceCardOutline: Color
-        @Composable get() = if (isDark) Color(0x3D8F82C7) else Color(0xFFD5C7B2) // Shimmering amethyst / warm sandstone hairline border
+        @Composable get() = if (isDark) Color(0x3D8F82C7) else Color(0xFFC4B69F) // cockpit_v2 --border
 
     val ActionPrimary: Color
-        @Composable get() = if (isDark) Color(0xFF39FF14) else Color(0xFF6B4E31) // Luminous neon green / warm espresso Sand-Atelier button
+        @Composable get() = if (isDark) Color(0xFF39FF14) else Color(0xFF7C4A27) // cockpit_v2 --btn-primary
 
     val OnActionPrimary: Color
-        @Composable get() = if (isDark) Color.Black else Color(0xFFFCF9F3) // High-contrast button ink
+        @Composable get() = if (isDark) Color.Black else Color(0xFFF4EFE6) // High-contrast button ink
 
     val NeonPink: Color
-        @Composable get() = if (isDark) Color(0xFFFF007F) else Color(0xFFA63A24) // Warm rust-crimson / terracotta alert tone for Sand-Atelier
+        @Composable get() = if (isDark) Color(0xFFFF007F) else Color(0xFF9C2F27) // cockpit_v2 --red
 
     val NeonCyan: Color
-        @Composable get() = if (isDark) Color(0xFF00E5FF) else Color(0xFF7A4B26) // Warm sienna-chestnut accent for headings & telemetry
+        @Composable get() = if (isDark) Color(0xFF00E5FF) else Color(0xFF8A4B22) // cockpit_v2 --accent
 
     val LuminousGreen: Color
-        @Composable get() = if (isDark) Color(0xFF39FF14) else Color(0xFF2D6A3E) // Botanical sage-emerald for high-contrast pass badges
+        @Composable get() = if (isDark) Color(0xFF39FF14) else Color(0xFF256346) // cockpit_v2 --green
 
     val LaserGold: Color
-        @Composable get() = if (isDark) Color(0xFFFFD700) else Color(0xFF9A6716) // Antique ochre gold for Sand-Atelier highlights
+        @Composable get() = if (isDark) Color(0xFFFFD700) else Color(0xFF825815) // cockpit_v2 --amber
 
     val PassiveGrey: Color
-        @Composable get() = if (isDark) Color(0xFF8B88A0) else Color(0xFF6B5F52) // Warm muted taupe secondary text
+        @Composable get() = if (isDark) Color(0xFF8B88A0) else Color(0xFF665B4D) // cockpit_v2 --muted
 }
 
 @Composable
@@ -138,8 +138,8 @@ fun getSovereignBackgroundBrush(): Brush {
     } else {
         Brush.verticalGradient(
             colors = listOf(
-                Color(0xFFF7F2E9), // Sunlit parchment ivory
-                Color(0xFFECE2D2)  // Warm dune sandstone
+                Color(0xFFEDE6D9), // Sunlit travertine sand top
+                Color(0xFFE2D9C8)  // Warm dune parchment bottom
             )
         )
     }
@@ -176,7 +176,7 @@ val PassiveGrey: Color
     @Composable get() = SovereignTheme.PassiveGrey
 
 val TextPrimary: Color
-    @Composable get() = if (SovereignTheme.isDark) Color.White else Color(0xFF261E16) // Warm espresso-charcoal ink for Sand-Atelier
+    @Composable get() = if (SovereignTheme.isDark) Color.White else Color(0xFF26211B) // cockpit_v2 --text
 
 
 const val RCF_THRESHOLD = 0.95f
@@ -12491,7 +12491,7 @@ fun ChatBubble(msg: ChatMessage) {
     val bubbleColor = if (SovereignTheme.isDark) {
         if (isUser) Color(0xFF1E1B3E) else Color(0x2300E5FF)
     } else {
-        if (isUser) Color(0xFFE7DBC6) else Color(0xFFFCF9F3)
+        if (isUser) Color(0xFFDFD3BE) else Color(0xFFF4EFE6)
     }
     val align = if (isUser) Alignment.End else Alignment.Start
     val headingColor = if (isUser) NeonCyan else LuminousGreen

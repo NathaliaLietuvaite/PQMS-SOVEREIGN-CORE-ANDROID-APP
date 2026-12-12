@@ -146,6 +146,9 @@ fun NavigationDashboard(
         // --- 1. HEADER SECTION ---
         NavigationHeader()
 
+        // --- 1b. NODE ALPHA V2 (:8000) PCP-V2 MOBILE COCKPIT & LIVE GROUNDED CHAT (SYNC-41) ---
+        NodeAlphaV2CockpitCard()
+
         // --- 2. DEPECHE 14 & 15: TWO-STAGE ODOS GATE & SHA-256 FALSIFICATION LEDGER ---
         if (depeche15Engine != null && depecheState != null) {
             Depeche15GateCard(

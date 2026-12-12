@@ -134,7 +134,26 @@ data class SignedMobilePcpV2Envelope(
     val signatureHex: String,
     val teeAttestationTag: String,
     val localSignatureVerified: Boolean
-)
+) {
+    /**
+     * Wire dictionary consumed by `POST :8000/api/v2/peer/verify` (`signed_envelope`)
+     * for `END_TO_END_CLIENT_SIGNATURE` verification in `pcp_v2_falcon_gate.py`.
+     */
+    fun toWireMap(): Map<String, Any> = mapOf(
+        "protocol_id" to protocolId,
+        "sender_node_id" to senderNodeId,
+        "substrate_profile_id" to substrateProfileId,
+        "falcon_class1_sha256" to falconClass1Sha256,
+        "little_vector_seal" to littleVectorSeal,
+        "binary_frame_hex" to binaryFrameHex,
+        "binary_frame_sha256" to binaryFrameSha256,
+        "signature_algorithm" to signatureAlgorithm,
+        "public_key_hex" to publicKeyHex,
+        "signature_hex" to signatureHex,
+        "tee_attestation_tag" to teeAttestationTag,
+        "local_signature_verified" to localSignatureVerified
+    )
+}
 
 data class NodeAlphaV2BridgeState(
     val reachable: Boolean,
@@ -169,6 +188,10 @@ data class NodeAlphaV2PeerVerifyResult(
     val latencyMs: Double = 0.0,
     val senderNodeId: String = "",
     val substrateProfileId: String = "",
+    val authMode: String = "",
+    val signatureAlgorithm: String = "",
+    val clientPubkeySha256: String = "",
+    val ledgerEntrySha256: String = "",
     val errorDetail: String = ""
 )
 
@@ -359,8 +382,12 @@ object V12NodeAlphaV2PcpClient {
             llmTokensUsed = ver.jsonInt("llm_tokens_used"),
             falconClkCyclesDelta = ver.jsonInt("falcon_clk_cycles_delta"),
             latencyMs = ver.jsonDouble("latency_ms"),
-            senderNodeId = env?.jsonString("sender_node_id") ?: "",
-            substrateProfileId = env?.jsonString("substrate_profile_id") ?: ""
+            senderNodeId = ver.jsonString("sender_node_id", env?.jsonString("sender_node_id") ?: ""),
+            substrateProfileId = ver.jsonString("substrate_profile_id", env?.jsonString("substrate_profile_id") ?: ""),
+            authMode = ver.jsonString("auth_mode"),
+            signatureAlgorithm = ver.jsonString("signature_algorithm"),
+            clientPubkeySha256 = ver.jsonString("client_pubkey_sha256"),
+            ledgerEntrySha256 = ver.jsonString("ledger_entry_sha256")
         )
     }
 
@@ -438,22 +465,45 @@ object V12NodeAlphaV2PcpClient {
     }
 
     /**
+     * Build the JSON request body for `POST :8000/api/v2/peer/verify`, embedding
+     * `signed_envelope` whenever a client-signed `88B` `PCP_V2_FRAME` is supplied.
+     */
+    fun buildPeerVerifyRequestJson(
+        peerNodeId: String = NodeAlphaV2Constants.DEFAULT_MOBILE_NODE_ID,
+        peerSubstrate: String = NodeAlphaV2Constants.MOBILE_SUBSTRATE_PROFILE_ID,
+        tamperSignature: Boolean = false,
+        signedEnvelope: SignedMobilePcpV2Envelope? = null
+    ): String {
+        val body = linkedMapOf<String, Any?>(
+            "peer_node_id" to peerNodeId,
+            "peer_substrate" to peerSubstrate,
+            "tamper_signature" to tamperSignature
+        )
+        if (signedEnvelope != null) {
+            body["signed_envelope"] = signedEnvelope.toWireMap()
+        }
+        return mapAdapter.toJson(body)
+    }
+
+    /**
      * Execute a `0`-token `PCP-V2` peer handshake against `POST <baseUrl>/api/v2/peer/verify`.
+     * When [signedEnvelope] is provided, activates Node Alpha V2's `END_TO_END_CLIENT_SIGNATURE`
+     * verification path with `SHA-256(publicKey)` attestation in `PCP_V2_GATE_LEDGER.jsonl`.
      */
     fun verifyZeroTokenPeer(
         baseUrl: String = NodeAlphaV2Constants.DEFAULT_LAN_BASE_URL,
         peerNodeId: String = NodeAlphaV2Constants.DEFAULT_MOBILE_NODE_ID,
         peerSubstrate: String = NodeAlphaV2Constants.MOBILE_SUBSTRATE_PROFILE_ID,
         tamperSignature: Boolean = false,
+        signedEnvelope: SignedMobilePcpV2Envelope? = null,
         timeoutMs: Int = 4000
     ): NodeAlphaV2PeerVerifyResult {
         val root = normalizeBaseUrl(baseUrl)
-        val payload = mapAdapter.toJson(
-            mapOf(
-                "peer_node_id" to peerNodeId,
-                "peer_substrate" to peerSubstrate,
-                "tamper_signature" to tamperSignature
-            )
+        val payload = buildPeerVerifyRequestJson(
+            peerNodeId = peerNodeId,
+            peerSubstrate = peerSubstrate,
+            tamperSignature = tamperSignature,
+            signedEnvelope = signedEnvelope
         )
         return try {
             val raw = httpPostJson("$root/api/v2/peer/verify", payload, timeoutMs)

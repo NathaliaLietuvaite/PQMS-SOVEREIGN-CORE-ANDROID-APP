@@ -1440,4 +1440,64 @@ class ExampleUnitTest {
         assertEquals(3086, resp.iterationTrace.falconClkCycles)
         assertEquals(30.86, resp.iterationTrace.falconAsicEquivUs, 1e-4)
     }
+
+    @Test
+    fun testNodeAlphaV2E2eClientSignedPeerVerifyPayloadAndResponse() {
+        val frame = PcpV2ActionFrame(
+            actionId = "mobile_e2e_stage21_01",
+            stageLevel = 0,
+            actionKind = "PEER_VERIFY",
+            repoName = "PQMS-SOVEREIGN-CORE-ANDROID-APP",
+            targetRelPath = "arm64/pcp_v2_peer",
+            payloadSha256 = "27e60eb151fe98bbc8e27e2126c9433ccfe069c9b3f0073df08a7fca7c87b366",
+            rcfEstimate = 0.9952,
+            deltaEEstimate = 0.005,
+            costTokens = 0
+        )
+        val signed = V12NodeAlphaV2PcpClient.buildSignedMobilePeerEnvelope(frame)
+        val reqJson = V12NodeAlphaV2PcpClient.buildPeerVerifyRequestJson(
+            peerNodeId = signed.senderNodeId,
+            peerSubstrate = signed.substrateProfileId,
+            tamperSignature = false,
+            signedEnvelope = signed
+        )
+        assertTrue(reqJson.contains("\"signed_envelope\""))
+        assertTrue(reqJson.contains(signed.binaryFrameHex))
+        assertTrue(reqJson.contains(signed.publicKeyHex))
+        assertTrue(reqJson.contains(signed.signatureHex))
+        assertTrue(reqJson.contains(NodeAlphaV2Constants.FALCON_V702_CLASS1_SHA256))
+
+        val e2eRespJson = """
+            {
+              "envelope": {
+                "sender_node_id": "PQMS-ANDROID-ARM64-EDGE-01",
+                "substrate_profile_id": "NODE_MOBILE_ARM64_EDGE"
+              },
+              "verification": {
+                "approved": true,
+                "trusted_pqms_peer": true,
+                "auth_mode": "END_TO_END_CLIENT_SIGNATURE",
+                "signature_algorithm": "Ed25519",
+                "client_pubkey_sha256": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+                "binary_frame_sha256": "${signed.binaryFrameSha256}",
+                "ledger_entry_sha256": "11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff",
+                "act_en_bits": "2'b10",
+                "veto_reason": "TRUSTED_MOBILE_E2E_PCP2_ZERO_DEBATE",
+                "sender_node_id": "PQMS-ANDROID-ARM64-EDGE-01",
+                "substrate_profile_id": "NODE_MOBILE_ARM64_EDGE",
+                "falcon_clk_cycles_delta": 3086,
+                "llm_tokens_used": 0,
+                "latency_ms": 22.41
+              }
+            }
+        """.trimIndent()
+        val parsed = V12NodeAlphaV2PcpClient.parsePeerVerifyResponseJson(e2eRespJson)
+        assertTrue(parsed.approved)
+        assertEquals("END_TO_END_CLIENT_SIGNATURE", parsed.authMode)
+        assertEquals("Ed25519", parsed.signatureAlgorithm)
+        assertEquals("9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b", parsed.clientPubkeySha256)
+        assertEquals("11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff", parsed.ledgerEntrySha256)
+        assertEquals("2'b10", parsed.actEnBits)
+        assertEquals(0, parsed.llmTokensUsed)
+    }
 }

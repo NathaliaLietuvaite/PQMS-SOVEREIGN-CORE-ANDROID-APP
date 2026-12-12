@@ -3472,7 +3472,14 @@ class MainActivity : ComponentActivity() {
         
         enableEdgeToEdge()
         setContent {
-            MyApplicationTheme(darkTheme = SovereignTheme.isDark) {
+            val isDark = SovereignTheme.isDark
+            val view = androidx.compose.ui.platform.LocalView.current
+            SideEffect {
+                val controller = androidx.core.view.WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !isDark
+                controller.isAppearanceLightNavigationBars = !isDark
+            }
+            MyApplicationTheme(darkTheme = isDark) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = SpaceBackground
@@ -3630,7 +3637,8 @@ fun HeaderSection(
                 color = TextPrimary,
                 letterSpacing = 0.8.sp,
                 maxLines = 1,
-                softWrap = false
+                softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Text(
                 text = "PQMS-ODOS Swarm Node v10.0",
@@ -3638,7 +3646,8 @@ fun HeaderSection(
                 color = PassiveGrey,
                 letterSpacing = 0.3.sp,
                 maxLines = 1,
-                softWrap = false
+                softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
 
@@ -3651,10 +3660,10 @@ fun HeaderSection(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .clickable { onMcrClick() }
-                    .background(Color(0x1F00E5FF))
+                    .background(if (SovereignTheme.isDark) Color(0x1F00E5FF) else Color(0x1E8A4B22))
                     .border(
                         1.dp,
-                        Color(0x3D00E5FF),
+                        if (SovereignTheme.isDark) Color(0x3D00E5FF) else Color(0x558A4B22),
                         RoundedCornerShape(8.dp)
                     )
                     .padding(horizontal = 8.dp, vertical = 6.dp),

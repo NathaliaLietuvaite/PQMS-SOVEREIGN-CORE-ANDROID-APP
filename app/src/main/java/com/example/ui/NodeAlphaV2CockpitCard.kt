@@ -7,8 +7,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -294,14 +296,16 @@ fun NodeAlphaV2CockpitCard() {
                                 baseUrl = hostUrl,
                                 peerNodeId = signed.senderNodeId,
                                 peerSubstrate = signed.substrateProfileId,
-                                tamperSignature = false
+                                tamperSignature = false,
+                                signedEnvelope = signed
                             )
                             withContext(Dispatchers.Main) {
                                 signedEnvelope = signed
                                 peerResult = res
                                 isVerifyingPeer = false
                                 statusMessage = if (res.reachable) {
-                                    "0-Token Peer: ${res.actEnBits} (${res.llmTokensUsed} tok, ${res.falconClkCyclesDelta} clk)"
+                                    val modeTag = if (res.authMode == "END_TO_END_CLIENT_SIGNATURE") "E2E" else "0-Tok"
+                                    "$modeTag Peer: ${res.actEnBits} (${res.llmTokensUsed} tok, ${res.falconClkCyclesDelta} clk)"
                                 } else {
                                     "Local 88B PCP2 Signed (${signed.signatureAlgorithm}, verified=${signed.localSignatureVerified})"
                                 }
@@ -354,8 +358,13 @@ fun NodeAlphaV2CockpitCard() {
                         )
                     }
                     peerResult?.takeIf { it.reachable }?.let { pv ->
+                        val e2eSuffix = if (pv.clientPubkeySha256.isNotEmpty()) {
+                            " | E2E pub:${pv.clientPubkeySha256.take(10)}.."
+                        } else {
+                            ""
+                        }
                         Text(
-                            text = "FALCON-SIL: ACT_EN=${pv.actEnBits} | tokens=${pv.llmTokensUsed} | ${pv.falconClkCyclesDelta} clk | ${String.format(Locale.US, "%.2f", pv.latencyMs)} ms",
+                            text = "FALCON-SIL: ACT_EN=${pv.actEnBits} | tokens=${pv.llmTokensUsed} | ${pv.falconClkCyclesDelta} clk | ${String.format(Locale.US, "%.2f", pv.latencyMs)} ms$e2eSuffix",
                             fontSize = 8.sp,
                             fontFamily = FontFamily.Monospace,
                             color = if (pv.approved) LuminousGreen else NeonPink
@@ -537,11 +546,18 @@ private fun MobileV2ChatTurnBlock(turn: MobileV2ChatTurn) {
                     if (steps.isNotEmpty()) {
                         steps.chunked(2).forEach { pair ->
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Max),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 pair.forEach { step ->
-                                    IterationTile(step = step, modifier = Modifier.weight(1f))
+                                    IterationTile(
+                                        step = step,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                    )
                                 }
                                 if (pair.size == 1) {
                                     Spacer(modifier = Modifier.weight(1f))

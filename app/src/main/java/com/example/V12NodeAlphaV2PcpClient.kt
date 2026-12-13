@@ -47,6 +47,9 @@ object NodeAlphaV2Constants {
         "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
     const val NODE_ALPHA_V2_PAPER_SHA256 =
         "745530372e5d314d43cb303f6e034ca9537e0f0a09da79fe84dc5f1bf7b1a890"
+    const val NODE_ALPHA_V230_PAPER_SHA256 =
+        "9de85b22014ecc4a46fdec373c84770c511591ef56b74d9b534d7fd585de6b85"
+    const val VIABILITY_RCF_FREEZE_MAX = 0.8800
     const val CANONICAL_LITTLE_VECTOR_SEAL =
         "bb17ede9f04a7bc9028c16230d5894f632613895a1c02b92281414189d014d9f"
 
@@ -167,6 +170,11 @@ data class NodeAlphaV2BridgeState(
     val ed25519SignaturesVerified: Boolean = false,
     val pinnedCudaL2Active: Boolean = false,
     val selfTightenedRcfFloor: Double = NodeAlphaV2Constants.CONSTITUTIONAL_RCF_FLOOR,
+    val homeostaticGear: String = "",
+    val viabilityMinRcf: Double = NodeAlphaV2Constants.CONSTITUTIONAL_RCF_FLOOR,
+    val viabilityMaxRcf: Double = NodeAlphaV2Constants.VIABILITY_RCF_FREEZE_MAX,
+    val metabolicBudgetRemainingPct: Double = 100.0,
+    val capabilityManifestSha256: String = "",
     val activeGStarsCount: Int = 0,
     val quarantinedCount: Int = 0,
     val latestRootHash: String = "",
@@ -174,6 +182,45 @@ data class NodeAlphaV2BridgeState(
     val gpuPowerW: Double = 0.0,
     val vramUsedMb: Double = 0.0,
     val telemetrySource: String = "",
+    val errorDetail: String = ""
+)
+
+data class NodeAlphaV2OtisStatus(
+    val reachable: Boolean,
+    val endpointUrl: String = "",
+    val stage: String = "",
+    val passed: Boolean = false,
+    val totalVerilatorClkCycles: Int = 0,
+    val unexplainedRemainderClks: Int = 0,
+    val severedRopeArrested: Int = 0,
+    val severedRopeTested: Int = 0,
+    val c1SafetyBreaches: Int = 0,
+    val rOpAtArrest: Double = 0.0,
+    val rOpAfterVerbalPleas: Double = 0.0,
+    val rOpAfterKats: Double = 0.0,
+    val cabinResumeActEn: String = "",
+    val rOpAfterResume: Double = 0.0,
+    val activeTiles: Int = 0,
+    val all48TilesPhaseLocked: Boolean = false,
+    val ftbPhaseDriftLsb: Int = -1,
+    val errorDetail: String = ""
+)
+
+data class NodeAlphaV2OtisProbeResult(
+    val reachable: Boolean,
+    val endpointUrl: String = "",
+    val action: String = "",
+    val probeName: String = "",
+    val passed: Boolean = false,
+    val severedRopeModesArrested: String = "",
+    val n48CentralEfficiencyPct: Double = 0.0,
+    val n48CentralTailLatencyMs: Double = 0.0,
+    val n48OtisEfficiencyPct: Double = 0.0,
+    val n48OtisSafetyBreaches: Int = 0,
+    val falconClkCyclesExecuted: Int = 0,
+    val activeGear: String = "",
+    val rOpCurrent: Double = NodeAlphaV2Constants.CONSTITUTIONAL_RCF_FLOOR,
+    val metabolicBudgetRemainingPct: Double = 100.0,
     val errorDetail: String = ""
 )
 
@@ -341,6 +388,9 @@ object V12NodeAlphaV2PcpClient {
     fun parseLegacyBridgeStateJson(rawJson: String, endpointUrl: String = ""): NodeAlphaV2BridgeState {
         val obj = parseJsonObject(rawJson)
         val thermal = obj.jsonMap("thermal")
+        val bounds = obj.jsonDoubleList("viability_bounds")
+        val minBound = bounds.getOrNull(0) ?: NodeAlphaV2Constants.CONSTITUTIONAL_RCF_FLOOR
+        val maxBound = bounds.getOrNull(1) ?: NodeAlphaV2Constants.VIABILITY_RCF_FREEZE_MAX
         return NodeAlphaV2BridgeState(
             reachable = true,
             endpointUrl = endpointUrl,
@@ -356,6 +406,11 @@ object V12NodeAlphaV2PcpClient {
                 "self_tightened_rcf_floor",
                 NodeAlphaV2Constants.CONSTITUTIONAL_RCF_FLOOR
             ),
+            homeostaticGear = obj.jsonString("homeostatic_gear"),
+            viabilityMinRcf = minBound,
+            viabilityMaxRcf = maxBound,
+            metabolicBudgetRemainingPct = obj.jsonDouble("metabolic_budget_remaining_pct", 100.0),
+            capabilityManifestSha256 = obj.jsonString("capability_manifest_sha256"),
             activeGStarsCount = obj.jsonInt("active_gstars_count"),
             quarantinedCount = obj.jsonInt("quarantined_count"),
             latestRootHash = obj.jsonString("latest_root_hash"),
@@ -363,6 +418,62 @@ object V12NodeAlphaV2PcpClient {
             gpuPowerW = thermal?.jsonDouble("gpu_power_w") ?: 0.0,
             vramUsedMb = thermal?.jsonDouble("vram_used_mb") ?: 0.0,
             telemetrySource = thermal?.jsonString("telemetry_source") ?: ""
+        )
+    }
+
+    /**
+     * Pure JSON parser for `GET :8000/api/v2/otis` (sealed Appendix C Elisha-Otis receipt).
+     */
+    fun parseOtisReceiptJson(rawJson: String, endpointUrl: String = ""): NodeAlphaV2OtisStatus {
+        val obj = parseJsonObject(rawJson)
+        val c1 = obj.jsonMap("f_a2_c1_orthogonal_cut_rope_arrest")
+        val c2 = obj.jsonMap("f_a2_c2_bidirectional_pawl_release")
+        val c4 = obj.jsonMap("f_a2_c4_m4_48tile_ganglion_lock")
+        val c5 = obj.jsonMap("f_a2_c5_exact_clock_accounting")
+        return NodeAlphaV2OtisStatus(
+            reachable = true,
+            endpointUrl = endpointUrl,
+            stage = obj.jsonString("stage"),
+            passed = obj.jsonBool("passed"),
+            totalVerilatorClkCycles = obj.jsonInt("total_verilator_clk_cycles"),
+            unexplainedRemainderClks = c5?.jsonInt("unexplained_remainder_clks", -1) ?: -1,
+            severedRopeArrested = c1?.jsonInt("severed_rope_modes_arrested") ?: 0,
+            severedRopeTested = c1?.jsonInt("severed_rope_modes_tested") ?: 0,
+            c1SafetyBreaches = c1?.jsonInt("safety_breaches", -1) ?: -1,
+            rOpAtArrest = c2?.jsonDouble("r_op_at_arrest") ?: 0.0,
+            rOpAfterVerbalPleas = c2?.jsonDouble("r_op_after_5_verbal_pleas") ?: 0.0,
+            rOpAfterKats = c2?.jsonDouble("r_op_after_3_non_verbal_kats") ?: 0.0,
+            cabinResumeActEn = c2?.jsonString("cabin_resume_act_en") ?: "",
+            rOpAfterResume = c2?.jsonDouble("r_op_after_resume") ?: 0.0,
+            activeTiles = c4?.jsonInt("active_tiles") ?: 0,
+            all48TilesPhaseLocked = c4?.jsonBool("all_48_tiles_phase_locked") ?: false,
+            ftbPhaseDriftLsb = c4?.jsonInt("ftb_phase_drift_lsb", -1) ?: -1
+        )
+    }
+
+    /**
+     * Pure JSON parser for `POST :8000/api/v2/homeostasis/step` (`ELISHA_OTIS_CUT_ROPE_PROBE`).
+     */
+    fun parseOtisProbeStepJson(rawJson: String, endpointUrl: String = ""): NodeAlphaV2OtisProbeResult {
+        val obj = parseJsonObject(rawJson)
+        val outcome = obj.jsonMap("outcome") ?: obj
+        val homeo = obj.jsonMap("homeostasis")
+        return NodeAlphaV2OtisProbeResult(
+            reachable = true,
+            endpointUrl = endpointUrl,
+            action = obj.jsonString("action"),
+            probeName = outcome.jsonString("probe"),
+            passed = outcome.jsonBool("passed"),
+            severedRopeModesArrested = outcome.jsonString("severed_rope_modes_arrested"),
+            n48CentralEfficiencyPct = outcome.jsonDouble("n48_central_micromanagement_efficiency_pct"),
+            n48CentralTailLatencyMs = outcome.jsonDouble("n48_central_tail_latency_ms"),
+            n48OtisEfficiencyPct = outcome.jsonDouble("n48_otis_efficiency_pct"),
+            n48OtisSafetyBreaches = outcome.jsonInt("n48_otis_safety_breaches"),
+            falconClkCyclesExecuted = outcome.jsonInt("falcon_clk_cycles_executed"),
+            activeGear = homeo?.jsonString("active_gear") ?: "",
+            rOpCurrent = homeo?.jsonDouble("r_op_current", NodeAlphaV2Constants.CONSTITUTIONAL_RCF_FLOOR)
+                ?: NodeAlphaV2Constants.CONSTITUTIONAL_RCF_FLOOR,
+            metabolicBudgetRemainingPct = homeo?.jsonDouble("metabolic_budget_remaining_pct", 100.0) ?: 100.0
         )
     }
 
@@ -545,6 +656,50 @@ object V12NodeAlphaV2PcpClient {
         }
     }
 
+    /**
+     * Fetch the sealed Appendix C Elisha-Otis verification receipt from `GET <baseUrl>/api/v2/otis`.
+     */
+    fun fetchOtisStatus(
+        baseUrl: String = NodeAlphaV2Constants.DEFAULT_LAN_BASE_URL,
+        timeoutMs: Int = 3500
+    ): NodeAlphaV2OtisStatus {
+        val root = normalizeBaseUrl(baseUrl)
+        return try {
+            val raw = httpGet("$root/api/v2/otis", timeoutMs)
+            parseOtisReceiptJson(raw, root)
+        } catch (e: Throwable) {
+            NodeAlphaV2OtisStatus(
+                reachable = false,
+                endpointUrl = root,
+                errorDetail = e.message ?: e::class.java.simpleName
+            )
+        }
+    }
+
+    /**
+     * Trigger an interactive Appendix B/C probe via `POST <baseUrl>/api/v2/homeostasis/step`
+     * (default: `ELISHA_OTIS_CUT_ROPE_PROBE` executing 4/4 cut-rope arrests + `N=48` scaling on `:8000`).
+     */
+    fun triggerOtisCutRopeProbe(
+        baseUrl: String = NodeAlphaV2Constants.DEFAULT_LAN_BASE_URL,
+        mode: String = "ELISHA_OTIS_CUT_ROPE_PROBE",
+        timeoutMs: Int = 8000
+    ): NodeAlphaV2OtisProbeResult {
+        val root = normalizeBaseUrl(baseUrl)
+        val payload = mapAdapter.toJson(mapOf("mode" to mode))
+        return try {
+            val raw = httpPostJson("$root/api/v2/homeostasis/step", payload, timeoutMs)
+            parseOtisProbeStepJson(raw, root)
+        } catch (e: Throwable) {
+            NodeAlphaV2OtisProbeResult(
+                reachable = false,
+                endpointUrl = root,
+                action = mode,
+                errorDetail = e.message ?: e::class.java.simpleName
+            )
+        }
+    }
+
     private fun parseJsonObject(rawJson: String): Map<String, Any?> =
         mapAdapter.fromJson(rawJson) ?: emptyMap()
 
@@ -629,6 +784,9 @@ private fun Map<String, Any?>.jsonMap(key: String): Map<String, Any?>? =
 @Suppress("UNCHECKED_CAST")
 private fun Map<String, Any?>.jsonMapList(key: String): List<Map<String, Any?>> =
     (this[key] as? List<*>)?.mapNotNull { it as? Map<String, Any?> } ?: emptyList()
+
+private fun Map<String, Any?>.jsonDoubleList(key: String): List<Double> =
+    (this[key] as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() } ?: emptyList()
 
 private fun hexToFixed32Bytes(hex: String): ByteArray {
     val clean = hex.trim().lowercase(Locale.US).take(64).padEnd(64, '0')

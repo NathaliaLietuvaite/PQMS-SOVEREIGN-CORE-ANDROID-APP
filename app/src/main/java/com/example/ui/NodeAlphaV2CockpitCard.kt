@@ -52,6 +52,8 @@ import com.example.NodeAlphaV2BridgeState
 import com.example.NodeAlphaV2ChatResponse
 import com.example.NodeAlphaV2Constants
 import com.example.NodeAlphaV2IterationStep
+import com.example.NodeAlphaV2OtisProbeResult
+import com.example.NodeAlphaV2OtisStatus
 import com.example.NodeAlphaV2PeerVerifyResult
 import com.example.PassiveGrey
 import com.example.PcpV2ActionFrame
@@ -89,11 +91,14 @@ fun NodeAlphaV2CockpitCard() {
     var hostUrl by remember { mutableStateOf(NodeAlphaV2Constants.DEFAULT_LAN_BASE_URL) }
     var bridgeState by remember { mutableStateOf<NodeAlphaV2BridgeState?>(null) }
     var peerResult by remember { mutableStateOf<NodeAlphaV2PeerVerifyResult?>(null) }
+    var otisProbeResult by remember { mutableStateOf<NodeAlphaV2OtisProbeResult?>(null) }
+    var otisStatus by remember { mutableStateOf<NodeAlphaV2OtisStatus?>(null) }
     var signedEnvelope by remember { mutableStateOf<SignedMobilePcpV2Envelope?>(null) }
     var chatInput by remember { mutableStateOf("") }
     var chatTurns by remember { mutableStateOf<List<MobileV2ChatTurn>>(emptyList()) }
     var isProbing by remember { mutableStateOf(false) }
     var isVerifyingPeer by remember { mutableStateOf(false) }
+    var isRunningOtisProbe by remember { mutableStateOf(false) }
     var isChatting by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf("Ready for LAN / Tailscale :8000 PCP-V2 link") }
 
@@ -200,13 +205,18 @@ fun NodeAlphaV2CockpitCard() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 V2MetricPill(
-                    title = "RCF FLOOR",
+                    title = "RCF / VIABILITY",
                     value = String.format(
                         Locale.US,
                         "%.2f",
                         bridgeState?.selfTightenedRcfFloor ?: NodeAlphaV2Constants.CONSTITUTIONAL_RCF_FLOOR
                     ),
-                    sub = if (bridgeState?.nodeAlphaV2PcpReady == true) "PCP-V2 LOCKED" else "Const. 0.68",
+                    sub = when {
+                        !bridgeState?.homeostaticGear.isNullOrBlank() ->
+                            bridgeState!!.homeostaticGear.removePrefix("GEAR_").replace('_', ' ')
+                        bridgeState?.nodeAlphaV2PcpReady == true -> "PCP-V2 LOCKED"
+                        else -> "[0.68..0.88]"
+                    },
                     accent = LuminousGreen,
                     modifier = Modifier.weight(1f)
                 )
@@ -332,7 +342,53 @@ fun NodeAlphaV2CockpitCard() {
                 }
             }
 
-            // --- STATUS / 88-BYTE BINARY RECEIPT BOX ---
+            // --- APPENDIX C: LIVE ELISHA-OTIS CUT-ROPE & N=48 SCALING PROBE ---
+            Button(
+                onClick = {
+                    isRunningOtisProbe = true
+                    statusMessage = "Running Appendix C Elisha-Otis Cut-Rope Probe on $hostUrl..."
+                    scope.launch(Dispatchers.IO) {
+                        val probe = V12NodeAlphaV2PcpClient.triggerOtisCutRopeProbe(baseUrl = hostUrl)
+                        val receipt = V12NodeAlphaV2PcpClient.fetchOtisStatus(baseUrl = hostUrl)
+                        withContext(Dispatchers.Main) {
+                            otisProbeResult = probe
+                            if (receipt.reachable) {
+                                otisStatus = receipt
+                            }
+                            isRunningOtisProbe = false
+                            statusMessage = if (probe.reachable) {
+                                "OTIS ${if (probe.passed) "PASS" else "CHECK"}: Cut-Rope ${probe.severedRopeModesArrested} • N=48 ${String.format(Locale.US, "%.1f", probe.n48OtisEfficiencyPct)}% vs ${String.format(Locale.US, "%.1f", probe.n48CentralEfficiencyPct)}% Central"
+                            } else {
+                                "Otis Probe offline (${probe.errorDetail.take(56)})"
+                            }
+                        }
+                    }
+                },
+                enabled = !isRunningOtisProbe,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (SovereignTheme.isDark) Color(0xFF282012) else Color(0xFFEFE8D8),
+                    contentColor = LaserGold
+                ),
+                border = BorderStroke(1.dp, LaserGold.copy(alpha = 0.65f)),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("node_v2_otis_probe_button")
+            ) {
+                Text(
+                    text = if (isRunningOtisProbe) {
+                        "RUNNING ELISHA-OTIS CUT-ROPE PROBE..."
+                    } else {
+                        "APPENDIX C · ELISHA-OTIS CUT-ROPE PROBE (:8000)"
+                    },
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+
+            // --- STATUS / 88-BYTE BINARY & APPENDIX B/C RECEIPT BOX ---
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -349,6 +405,22 @@ fun NodeAlphaV2CockpitCard() {
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
+                    bridgeState?.takeIf { it.reachable && it.homeostaticGear.isNotEmpty() }?.let { st ->
+                        Text(
+                            text = String.format(
+                                Locale.US,
+                                "APPENDIX B: %s | [%.2f..%.2f] | Budget %.1f%% | Manifest %s..",
+                                st.homeostaticGear,
+                                st.viabilityMinRcf,
+                                st.viabilityMaxRcf,
+                                st.metabolicBudgetRemainingPct,
+                                st.capabilityManifestSha256.take(10)
+                            ),
+                            fontSize = 8.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = LaserGold
+                        )
+                    }
                     signedEnvelope?.let { env ->
                         Text(
                             text = "PCP2[88B] SHA: ${env.binaryFrameSha256.take(24)}... | ${env.signatureAlgorithm} OK=${env.localSignatureVerified}",
@@ -368,6 +440,25 @@ fun NodeAlphaV2CockpitCard() {
                             fontSize = 8.sp,
                             fontFamily = FontFamily.Monospace,
                             color = if (pv.approved) LuminousGreen else NeonPink
+                        )
+                    }
+                    otisProbeResult?.takeIf { it.reachable }?.let { otis ->
+                        val tileSuffix = otisStatus?.takeIf { it.reachable && it.activeTiles > 0 }?.let { rec ->
+                            " | ${rec.activeTiles}-Tile ${rec.ftbPhaseDriftLsb}-LSB (${rec.totalVerilatorClkCycles} clk)"
+                        } ?: ""
+                        Text(
+                            text = String.format(
+                                Locale.US,
+                                "APPENDIX C OTIS: Cut-Rope %s | N=48 %.1f%% (0 breach) vs %.1f%% Central | %d clk%s",
+                                otis.severedRopeModesArrested,
+                                otis.n48OtisEfficiencyPct,
+                                otis.n48CentralEfficiencyPct,
+                                otis.falconClkCyclesExecuted,
+                                tileSuffix
+                            ),
+                            fontSize = 8.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = if (otis.passed) LuminousGreen else NeonPink
                         )
                     }
                 }

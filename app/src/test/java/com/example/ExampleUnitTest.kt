@@ -1500,4 +1500,112 @@ class ExampleUnitTest {
         assertEquals("2'b10", parsed.actEnBits)
         assertEquals(0, parsed.llmTokensUsed)
     }
+
+    // =========================================================================
+    // STAGE 2.2 (SYNC-46 / REV. V2.3.0): APPENDIX B HOMEOSTASIS & APPENDIX C OTIS
+    // =========================================================================
+
+    @Test
+    fun testNodeAlphaV230ParseAppendixBHomeostasisStateFields() {
+        val raw = """
+            {
+              "ace_protocol_id": "ACE-PEER-CODESIGN-PROTOCOL-V1.2+PCP-V2",
+              "node_alpha_v2_pcp_ready": true,
+              "self_tightened_rcf_floor": 0.70,
+              "homeostatic_gear": "GEAR_1_LAMINAR",
+              "viability_bounds": [0.68, 0.88],
+              "metabolic_budget_remaining_pct": 94.5,
+              "capability_manifest_sha256": "abc123def4567890abc123def4567890abc123def4567890abc123def4567890",
+              "active_gstars_count": 73,
+              "quarantined_count": 1,
+              "thermal": {
+                "gpu_temp_c": 39.5,
+                "gpu_power_w": 7.45,
+                "vram_used_mb": 9300.0,
+                "telemetry_source": "REGISTER_M_NVSMI_V2"
+              }
+            }
+        """.trimIndent()
+        val state = V12NodeAlphaV2PcpClient.parseLegacyBridgeStateJson(raw, "http://192.168.1.17:8000")
+        assertTrue(state.reachable)
+        assertEquals("GEAR_1_LAMINAR", state.homeostaticGear)
+        assertEquals(0.68, state.viabilityMinRcf, 1e-6)
+        assertEquals(0.88, state.viabilityMaxRcf, 1e-6)
+        assertEquals(94.5, state.metabolicBudgetRemainingPct, 1e-6)
+        assertEquals(
+            "abc123def4567890abc123def4567890abc123def4567890abc123def4567890",
+            state.capabilityManifestSha256
+        )
+    }
+
+    @Test
+    fun testNodeAlphaV230AppendixCOtisReceiptContractParity() {
+        val repoRoot = java.io.File(System.getProperty("user.dir") ?: ".").let { d ->
+            if (java.io.File(d, "pqms_node_alpha_v2/receipts/node_alpha_v2_appendix_c_otis_receipt.json").exists()) d
+            else d.parentFile
+        }
+        val receiptFile = java.io.File(
+            repoRoot,
+            "pqms_node_alpha_v2/receipts/node_alpha_v2_appendix_c_otis_receipt.json"
+        )
+        assertTrue("Appendix C Otis receipt must exist in synced repo", receiptFile.exists())
+
+        val parsed = V12NodeAlphaV2PcpClient.parseOtisReceiptJson(
+            receiptFile.readText(Charsets.UTF_8),
+            "http://192.168.1.17:8000"
+        )
+        assertTrue(parsed.reachable)
+        assertTrue(parsed.passed)
+        assertEquals("APPENDIX_C_ELISHA_OTIS_PAWL_AND_ANTI_MICROMANAGEMENT_PROOF", parsed.stage)
+        assertEquals(79660, parsed.totalVerilatorClkCycles)
+        assertEquals(0, parsed.unexplainedRemainderClks)
+        assertEquals(4, parsed.severedRopeTested)
+        assertEquals(4, parsed.severedRopeArrested)
+        assertEquals(0, parsed.c1SafetyBreaches)
+        assertEquals(0.88, parsed.rOpAtArrest, 1e-6)
+        assertEquals(0.88, parsed.rOpAfterVerbalPleas, 1e-6)
+        assertEquals(0.8188, parsed.rOpAfterKats, 1e-6)
+        assertEquals("2'b10", parsed.cabinResumeActEn)
+        assertEquals(0.7784, parsed.rOpAfterResume, 1e-6)
+        assertEquals(48, parsed.activeTiles)
+        assertTrue(parsed.all48TilesPhaseLocked)
+        assertEquals(0, parsed.ftbPhaseDriftLsb)
+    }
+
+    @Test
+    fun testNodeAlphaV230ParseOtisCutRopeProbeStepJson() {
+        val raw = """
+            {
+              "action": "ELISHA_OTIS_CUT_ROPE_PROBE",
+              "outcome": {
+                "probe": "ELISHA_OTIS_CUT_ROPE_AND_N48_SCALING",
+                "passed": true,
+                "severed_rope_modes_arrested": "4/4",
+                "n48_central_micromanagement_efficiency_pct": 1.4,
+                "n48_central_tail_latency_ms": 6700.0,
+                "n48_otis_efficiency_pct": 100.0,
+                "n48_otis_safety_breaches": 0,
+                "falcon_clk_cycles_executed": 37032
+              },
+              "homeostasis": {
+                "r_op_current": 0.70,
+                "active_gear": "GEAR_1_LAMINAR",
+                "metabolic_budget_remaining_pct": 98.2
+              }
+            }
+        """.trimIndent()
+        val probe = V12NodeAlphaV2PcpClient.parseOtisProbeStepJson(raw, "http://192.168.1.17:8000")
+        assertTrue(probe.reachable)
+        assertTrue(probe.passed)
+        assertEquals("ELISHA_OTIS_CUT_ROPE_PROBE", probe.action)
+        assertEquals("4/4", probe.severedRopeModesArrested)
+        assertEquals(1.4, probe.n48CentralEfficiencyPct, 1e-4)
+        assertEquals(6700.0, probe.n48CentralTailLatencyMs, 1e-4)
+        assertEquals(100.0, probe.n48OtisEfficiencyPct, 1e-4)
+        assertEquals(0, probe.n48OtisSafetyBreaches)
+        assertEquals(37032, probe.falconClkCyclesExecuted)
+        assertEquals("GEAR_1_LAMINAR", probe.activeGear)
+        assertEquals(0.70, probe.rOpCurrent, 1e-6)
+        assertEquals(98.2, probe.metabolicBudgetRemainingPct, 1e-4)
+    }
 }

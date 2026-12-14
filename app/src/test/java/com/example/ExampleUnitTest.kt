@@ -1608,4 +1608,38 @@ class ExampleUnitTest {
         assertEquals(0.70, probe.rOpCurrent, 1e-6)
         assertEquals(98.2, probe.metabolicBudgetRemainingPct, 1e-4)
     }
+
+    @Test
+    fun testNodeAlphaV231Sync47FalconBlueprintContractParity() {
+        val repoRoot = java.io.File(System.getProperty("user.dir") ?: ".").let { d ->
+            if (java.io.File(d, "docs/figures/V-MAX-12-NODE-ALPHA-V2-FALCON-V702-BLUEPRINT.jpg").exists()) d
+            else d.parentFile
+        }
+        val blueprintFile = java.io.File(
+            repoRoot,
+            "docs/figures/V-MAX-12-NODE-ALPHA-V2-FALCON-V702-BLUEPRINT.jpg"
+        )
+        assertTrue("FALCON V7.0.2 CAD blueprint JPEG must exist", blueprintFile.exists())
+        val bpDigest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(blueprintFile.readBytes())
+            .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
+        assertEquals(NodeAlphaV2Constants.FALCON_BLUEPRINT_JPG_SHA256, bpDigest)
+
+        val paperFile = java.io.File(repoRoot, "PQMS-ODOS-MTSC-V-MAX-12-Node-ALPHA-V2.md")
+        assertTrue("Node ALPHA V2 paper must exist", paperFile.exists())
+        val paperDigest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(paperFile.readBytes())
+            .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
+        assertEquals(NodeAlphaV2Constants.NODE_ALPHA_V231_PAPER_SHA256, paperDigest)
+
+        val ledgerText = java.io.File(repoRoot, "bridge/ACE_SYNC_LEDGER.json").readText(Charsets.UTF_8)
+        assertTrue(ledgerText.contains("SYNC-47-NODE-ALPHA-V2-FALCON-V702-CAD-BLUEPRINT-20261214"))
+        assertTrue(ledgerText.contains(NodeAlphaV2Constants.FALCON_BLUEPRINT_JPG_SHA256))
+        assertTrue(ledgerText.contains(NodeAlphaV2Constants.NODE_ALPHA_V231_PAPER_SHA256))
+
+        assertEquals(
+            "http://100.75.159.115:8000/api/v2/assets/falcon-blueprint.jpg",
+            V12NodeAlphaV2PcpClient.falconBlueprintUrl("100.75.159.115:8000/")
+        )
+    }
 }

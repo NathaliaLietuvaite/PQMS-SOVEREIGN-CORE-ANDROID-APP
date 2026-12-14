@@ -49,6 +49,11 @@ object NodeAlphaV2Constants {
         "745530372e5d314d43cb303f6e034ca9537e0f0a09da79fe84dc5f1bf7b1a890"
     const val NODE_ALPHA_V230_PAPER_SHA256 =
         "9de85b22014ecc4a46fdec373c84770c511591ef56b74d9b534d7fd585de6b85"
+    const val NODE_ALPHA_V231_PAPER_SHA256 =
+        "a16c08fb6e7608e99fd572e276672e042180a817c57bd47d49e05d129a79220c"
+    const val FALCON_BLUEPRINT_JPG_SHA256 =
+        "2127d99e2876ba02b912fcd77b75fb9314576b92874179741b0ee5e5323657d9"
+    const val FALCON_BLUEPRINT_ENDPOINT_PATH = "/api/v2/assets/falcon-blueprint.jpg"
     const val VIABILITY_RCF_FREEZE_MAX = 0.8800
     const val CANONICAL_LITTLE_VECTOR_SEAL =
         "bb17ede9f04a7bc9028c16230d5894f632613895a1c02b92281414189d014d9f"
@@ -699,6 +704,12 @@ object V12NodeAlphaV2PcpClient {
             )
         }
     }
+
+    /**
+     * Resolve the live `GET :8000/api/v2/assets/falcon-blueprint.jpg` URL (`Rev. V2.3.1 [SYNC-47]`).
+     */
+    fun falconBlueprintUrl(baseUrl: String = NodeAlphaV2Constants.DEFAULT_LAN_BASE_URL): String =
+        normalizeBaseUrl(baseUrl) + NodeAlphaV2Constants.FALCON_BLUEPRINT_ENDPOINT_PATH
 
     private fun parseJsonObject(rawJson: String): Map<String, Any?> =
         mapAdapter.fromJson(rawJson) ?: emptyMap()

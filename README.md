@@ -10,6 +10,12 @@
 
 **Sovereign Mobile Edge Client (`arm64-v8a` / Kotlin / Jetpack Compose), Node Alpha Core (`x86_64` / `CUDA` / Python / OpenJDK 21), and Synthesizable SystemVerilog RTL Gate Core (`Q2.30` / Verilator / `cocotb` / Yosys) Synchronized via `ACE-PEER-CODESIGN-PROTOCOL-V1.2`**
 
+> ### Quickstart & Forensic Fact Sheet (`0` Cloud-API Keys · Instant CPU / Browser Verification · `100 % MIT` Architecture Seed)
+> 1. **`0` Cloud-API Keys at Runtime (`100 %` Local Execution):** Both the Android Kotlin client (`app/src/`) and the local `Node Alpha` core (`vmax_alpha/`, `pqms_node_alpha_v2/`) execute **entirely locally without any external cloud API key**. *(A `GEMINI_API_KEY` is only ever referenced if you choose the historical Google AI Studio `compile_applet` cloud-IDE builder instead of a standard local `./gradlew assembleDebug` / Android Studio build.)*
+> 2. **Run Immediately Without an RTX GPU (`1-Click Browser / CPU Mode`):** You do **not** need an `RTX 4060 Ti` to verify or replicate the stack — open the 5-cell hardware-truth verifier **[`PQMS-ODOS-MTSC-V-MAX-12.ipynb`](./PQMS-ODOS-MTSC-V-MAX-12.ipynb)** (`[MOD-142]`) directly in Google Colab or run `python -m unittest discover -s vmax_alpha/tests` on any standard CPU laptop.
+> 3. **Standalone Mobile Parity & Open Architecture Seed:** The Android client runs its deterministic $S^{63}$ `PauliBaselineEngine`, `1,000×64 <f32>` parity verifier, and `TwoStageODOSGate` **autonomously offline on-device**, or pairs over LAN/WireGuard with a local `Node Alpha` host — designed as a `100 % MIT` blueprint any developer or coding agent can adapt to their own hardware.
+> 4. **Cryptographic Precision (`FALCON V7.0.2` Silicon $\neq$ NIST `FN-DSA`):** In PQMS nomenclature, **`FALCON V7.0.2`** denotes our **`12`-Tile `100.0 MHz` SystemVerilog/SG13G2 Hardware Safety Spine** (*not* the NIST lattice signature `FN-DSA`). Ledger & peer attestation in *this* repository use **persistent `Ed25519` signatures + `SHA-256` hash chains** (`vmax_alpha/ledger.py`), while **hybrid Post-Quantum Cryptography (`ECDSA-P256 + ML-DSA-65` via `liboqs`)** and the **`Autopoietic Cyber-Physical Actor` (`ACPA` / `ROBOT-GATE-01` / `PQMS-PHYSICS-ORACLE`)** execute live in our coupled sibling repository **[`Quantenfeld-Materie-Kondensator-QMK`](https://github.com/NathaliaLietuvaite/Quantenfeld-Materie-Kondensator-QMK)**.
+
 - **Active Specification Baselines:**
   - **FALCON V7.0.2 (`SYNC-38 Gate 38A` Mode-B `100.0 MHz` Spine Gold-Seal, On-Premises Quantum Supervision & City Brain):** [`PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md`](./PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md) · [`APPENDIX_A_GATE_38A_JEDI_CENTRAL_SPINE.md`](./APPENDIX_A_GATE_38A_JEDI_CENTRAL_SPINE.md) · [`Quantenkommunikation` Mirror](https://github.com/NathaliaLietuvaite/Quantenkommunikation/blob/main/PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md) · [`Oberste-Direktive` `2026/`](https://github.com/NathaliaLietuvaite/Oberste-Direktive/blob/main/2026/PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md) · [`pqms-v100-innovation-generator`](https://github.com/NathaliaLietuvaite/pqms-v100-innovation-generator) · [`quantum-city-brain-nexus`](https://github.com/NathaliaLietuvaite/quantum-city-brain-nexus)
   - Software & Silicon Telemetry: [`PQMS-ODOS-MTSC-V-MAX-12-Node-ALPHA-V1.md` (Revision `V1.8.1` — `WORK-ORDER-AG-16`)](https://github.com/NathaliaLietuvaite/Quantenkommunikation/blob/main/PQMS-ODOS-MTSC-V-MAX-12-Node-ALPHA-V1.md)
@@ -131,12 +137,16 @@ Implements **Stage 1** of the V-MAX-12 silicon roadmap ([`PQMS-ODOS-MTSC-V-MAX-1
 
 ## 4. Verification & Build Instructions
 
-### 4.1 Android / Kotlin Verification Suite (`24 / 24` Tests) & APK Build
+### 4.1 Android / Kotlin Verification Suite (`24 / 24` Tests) & Local `0`-API-Key APK Build
 ```bash
-# Run the complete 24-test JUnit suite (including live ACE_SYNC_LEDGER.json contract check)
+# 1. Run the complete 24-test JUnit suite locally (0 API keys required)
 ./gradlew testDebugUnitTest --tests com.example.ExampleUnitTest
+
+# 2. Build the installable arm64-v8a Debug APK locally via standard Gradle / Android Studio (0 API keys)
+./gradlew assembleDebug
+# -> Output APK: app/build/outputs/apk/debug/
 ```
-In **Google AI Studio Build**, run `compile_applet` to build and deploy the APK directly to your `arm64-v8a` smartphone.
+*(Optional legacy cloud-IDE path: in Google AI Studio Build, `compile_applet` can also build and deploy directly to a USB-connected `arm64-v8a` handset.)*
 
 ### 4.2 Node Alpha Python / CUDA / JVM / RTL Verification Suite (`47 / 47` Tests + `7 / 7` `cocotb`)
 ```bash

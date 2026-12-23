@@ -1,0 +1,184 @@
+{
+  "schema": "PQMS-GATE-38C-CHIP-EC3-CITYBRAIN-ADAPT-SIGNOFF-V1",
+  "date": "2026-12-23",
+  "epistemic_register": "REGISTER_M",
+  "passed": true,
+  "immutable_guards": {
+    "passed": true,
+    "immutable_guard_empty_diff": true,
+    "falcon_v702_class1_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40"
+  },
+  "op02_hygiene": {
+    "passed": true,
+    "modules_audited": 7,
+    "max_cc_observed": 5
+  },
+  "ec3_monolithic_sg13g2_silicon": {
+    "passed": true,
+    "chip_id": "QMK-CITYBRAIN-ADAPT-SOC-V3 (Chip EC3, Gate 38C)",
+    "pdk": "IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS)",
+    "die_um": [
+      1728.0,
+      1280.0
+    ],
+    "die_area_mm2": 2.21184,
+    "total_mapped_cells": 51192,
+    "sram_macros_embedded": 5,
+    "inferred_latches": 0,
+    "typ_83p33mhz_fmax_mhz": 83.48,
+    "typ_83p33mhz_wns_ns": 0.0,
+    "typ_total_power_mw": 33.5322,
+    "orbital_50mhz_125c_fmax_mhz": 52.08,
+    "orbital_50mhz_125c_wns_ns": 0.0,
+    "fast_m40c_hold_slack_ns": 0.006,
+    "klayout_deep_drc_violations": 0,
+    "netgen_lvs_mismatches": 0,
+    "gds_sha256": "7b5c61385204583cdefb359108e4fe64f8a6a52e78b9043a5f25e2e13af91f63",
+    "gds_size_mb": 78.51,
+    "linux_6_6_68_suites_passed": 12,
+    "linux_6_6_68_adapt_leaks": 0,
+    "qfn64_pins": 64,
+    "external_cpld_count": 0,
+    "lean4_gate38c_theorems": 10
+  },
+  "med_relay_38c_crossdomain_project": {
+    "project_id": "MED-RELAY-38C-MULTIMODAL-ORGAN-TRANSPORT",
+    "chip_target": "QMK-CITYBRAIN-ADAPT-SOC-V3 (Chip EC3, Gate 38C) + FALCON V7.0.2 (0 CPLD)",
+    "epistemic_register_split": {
+      "empirical_trajectories_and_silicon_sil": "REGISTER_M",
+      "counterfactual_multimodal_relay_replay": "REGISTER_T"
+    },
+    "passed": true,
+    "monolithic_falcon_link": {
+      "raw_rcf_q30_hex": "0x3FBF0900",
+      "quant_rcf_q15_hex": "0x7F7E",
+      "quant_delta_e_q15_hex": "0x0041",
+      "typ_83p33mhz_refresh_cycles": 328,
+      "typ_83p33mhz_refresh_us": 3.94,
+      "orbital_50mhz_refresh_cycles": 656,
+      "orbital_50mhz_refresh_us": 13.12
+    },
+    "legs": {
+      "leg1_airspace_opensky": {
+        "leg_id": "LEG_1_AIRSPACE_APPROACH",
+        "dataset": "adsb_switzerland_airspace_real.csv",
+        "real_aircraft_rows": 800,
+        "domain_morph": {
+          "admitted": true,
+          "slverr_sigbus": false,
+          "dwell_cycles": 8,
+          "dwell_time_ns_at_83p33mhz": 96.0,
+          "active_domain": 2,
+          "profile_name": "DOM_AIRSPACE_ADSB",
+          "chain_tag_hex": "0x2CDC0863"
+        },
+        "aero_trim_actuation": {
+          "admitted": true,
+          "slverr_sigbus": false,
+          "motor_egress_q13": 2200,
+          "act_en": "2'b10",
+          "active_domain": "DOM_AIRSPACE_ADSB"
+        },
+        "min_3d_separation_to_traffic_m": 18649.77,
+        "ftb_tube_radius_m": 150.0,
+        "separation_breaches": 0
+      },
+      "leg2_arterial_ngsim": {
+        "leg_id": "LEG_2_ARTERIAL_EMERGENCY_GREENWAVE",
+        "dataset": "ngsim_peachtree_arterial_real.csv",
+        "real_vehicle_rows": 864,
+        "emergency_morph": {
+          "admitted": true,
+          "slverr_sigbus": false,
+          "dwell_cycles": 8,
+          "dwell_time_ns_at_83p33mhz": 96.0,
+          "active_domain": 3,
+          "profile_name": "DOM_EMERGENCY_CORRIDOR",
+          "chain_tag_hex": "0x30385B6A"
+        },
+        "emergency_actuation": {
+          "admitted": true,
+          "slverr_sigbus": false,
+          "motor_egress_q13": 2650,
+          "act_en": "2'b10",
+          "active_domain": "DOM_EMERGENCY_CORRIDOR"
+        },
+        "curb_settle_morph": {
+          "admitted": true,
+          "slverr_sigbus": false,
+          "dwell_cycles": 8,
+          "dwell_time_ns_at_83p33mhz": 96.0,
+          "active_domain": 1,
+          "profile_name": "DOM_STREET_ARTERIAL",
+          "chain_tag_hex": "0xD46B526C"
+        },
+        "curb_approach_actuation": {
+          "admitted": true,
+          "slverr_sigbus": false,
+          "motor_egress_q13": 2400,
+          "act_en": "2'b10",
+          "active_domain": "DOM_STREET_ARTERIAL"
+        },
+        "observed_uncoordinated_harsh_brake_frames": 94,
+        "uncoordinated_transit_sec": 325.21,
+        "ec3_greenwave_transit_sec": 34.78,
+        "transit_time_saved_pct": 89.3,
+        "hard_4d_tube_collisions": 0
+      },
+      "leg3_sidewalk_eth_regime3a": {
+        "leg_id": "LEG_3_SIDEWALK_CURB_TO_WARD_REGIME_3A",
+        "dataset": "eth_biwi_sidewalk_real.csv",
+        "epistemic_regime": "REGIME_3A_UNMODIFIED_REAL_HUMANS_0M_DELTA",
+        "real_pedestrian_rows": 1124,
+        "real_human_trajectory_perturbation_m": 0.0,
+        "sidewalk_morph": {
+          "admitted": true,
+          "slverr_sigbus": false,
+          "dwell_cycles": 8,
+          "dwell_time_ns_at_83p33mhz": 96.0,
+          "active_domain": 0,
+          "profile_name": "DOM_SIDEWALK_HUMANOID",
+          "chain_tag_hex": "0x87625465"
+        },
+        "non_adaptive_street_spike_on_sidewalk_blocked": true,
+        "adaptive_gentle_humanoid_cmd_admitted": true,
+        "kinetic_energy_ceiling_reduction_pct": 45.3,
+        "min_human_pedestrian_clearance_m": 1.185,
+        "physical_capsule_collisions": 0
+      }
+    },
+    "pcp_v2_handovers_88b": [
+      {
+        "wire_protocol": "PCP_V2_FRAME_88B_BIG_ENDIAN",
+        "frame_size_bytes": 88,
+        "frame_sha256": "adecf77fc3819d4e68a0a742b3d90371059d1352bfa84259561ca0c5fd73861c",
+        "frame_hex_prefix_32b": "50435032020e02032cdc08632796ab48",
+        "from_domain": "DOM_AIRSPACE_ADSB",
+        "to_domain": "DOM_EMERGENCY_CORRIDOR",
+        "chain_tag_hex": "0x2CDC0863",
+        "rcf_q30": 1069486048,
+        "delta_e_q30": 2129874
+      },
+      {
+        "wire_protocol": "PCP_V2_FRAME_88B_BIG_ENDIAN",
+        "frame_size_bytes": 88,
+        "frame_sha256": "96bfdfadcec61393041fe5d74a5825b857cbfd49cb9a6889c40d7c4e77c64002",
+        "frame_hex_prefix_32b": "50435032020e0100d46b526c2796ab48",
+        "from_domain": "DOM_STREET_ARTERIAL",
+        "to_domain": "DOM_SIDEWALK_HUMANOID",
+        "chain_tag_hex": "0xD46B526C",
+        "rcf_q30": 1069486048,
+        "delta_e_q30": 2129874
+      }
+    ],
+    "adversarial_and_cat3_sto_audit": {
+      "mid_maneuver_morph_spoof_slverr": true,
+      "forged_emergency_token_slverr": true,
+      "cat3_sto_nominal_dual_closed": true,
+      "cat3_sto_single_fault_cut": true,
+      "handovers_admitted_total": 4,
+      "spoof_vetoes_total": 2,
+      "final_hardware_chain_tag_hex": "0x87625465"
+    }
+  }
+}

@@ -131,7 +131,7 @@ def verify_pfad_b_rtl_and_lean4(root: Path) -> Dict[str, object]:
         vvp_out = Path("/tmp/pfad_b_verify_tb.vvp")
         pc = subprocess.run([str(ibin), "-g2012", "-o", str(vvp_out), str(sv_br), str(sv_tb)], capture_output=True, text=True, env=env)
         pr = subprocess.run([str(vvp), str(vvp_out)], capture_output=True, text=True, env=env)
-        tb_ok = (pc.returncode == 0) & (pr.returncode == 0) & ("18/18 HARDWARE CHECKS PASSED" in pr.stdout)
+        tb_ok = (pc.returncode == 0) & (pr.returncode == 0) & ("22/22 HARDWARE CHECKS PASSED" in pr.stdout)
 
     lbin = shutil.which("lean", path=env.get("PATH"))
     l_ok = True
@@ -142,8 +142,8 @@ def verify_pfad_b_rtl_and_lean4(root: Path) -> Dict[str, object]:
     return {
         "passed": all([zero_forbidden, v_ok, tb_ok, l_ok]),
         "verilator_wall_zero_warnings": v_ok,
-        "icarus_18_of_18_passed": tb_ok,
-        "lean4_8_of_8_passed": l_ok,
+        "icarus_22_of_22_passed": tb_ok,
+        "lean4_10_of_10_passed": l_ok,
         "lean4_zero_sorry_axiom_native_decide": zero_forbidden,
     }
 
@@ -178,7 +178,7 @@ def run_pfad_b_verification(write_seals: bool = True) -> Dict[str, object]:
         bool(b3_pins["passed"]),
     ])
     receipt = {
-        "schema": "PQMS-PFAD-B-EC2-FALCON-CITYBRAIN-SIGNOFF-RECEIPT-V1",
+        "schema": "PQMS-PFAD-B-EC2-FALCON-CITYBRAIN-SIGNOFF-RECEIPT-REV-1.1",
         "date": "2026-12-23",
         "epistemic_register": "REGISTER_M",
         "passed": all_ok,

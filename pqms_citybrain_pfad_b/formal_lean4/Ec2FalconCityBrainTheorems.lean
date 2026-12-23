@@ -218,4 +218,59 @@ theorem t7_qfn64_pin_contract_and_realtime_closure :
     209 + (164 + 164 + 164 + 164) < 1000 := by
   omega
 
+/--
+  Theorem T8 (`WERKSTATT-01 P2-1` Multi-Clock CDC Nyquist Margin & Orbital Timing Closure):
+  1. At `EC2 @ 83.33 MHz` (`12 ns` clk) with `12.50 MHz` (`/8`, `80 ns` period, `40 ns` half-period)
+     `Sensor-SPI`: `3 * 12 = 36 <= 40` (`>= 3.33` EC2 clocks per SCK half-period, `6.67x` per bit),
+     and total refresh `209 + 656 = 865` `100 MHz` cycles + `36 ns` (`8690 ns`) `< 10,000 ns` (`1.0 %` of `1 ms`).
+  2. At `EC2 @ 50.00 MHz` (`20 ns` clk, `+125 C / 1.08 V` Orbital Slow-Corner) with `6.25 MHz`
+     (`/16`, `160 ns` period, `80 ns` half-period) `Sensor-SPI`: `4 * 20 = 80` (`4.0` full EC2 clocks
+     per SCK half-period = `8.0x` oversampling per bit, `2x` above 2-FF Nyquist), and total refresh
+     `209 + (164 + 164 + 328 + 328) = 1193` `100 MHz` cycles (`11.93 us` + `0.06 us` = `11,990 ns`)
+     strictly `< 15,000 ns` (`1.5 %` of a `1 kHz` servo period).
+-/
+theorem t8_p2_1_orbital_50mhz_spi_nyquist_and_deadline_closure :
+    3 * 12 ≤ 40 ∧
+    4 * 20 = 80 ∧
+    160 / 20 = 8 ∧
+    209 + (164 + 164 + 328 + 328) = 1193 ∧
+    1193 * 10 + 3 * 20 = 11990 ∧
+    11990 < 15000 := by
+  omega
+
+/-- Physical `IEC 61800-5-2` / `ISO 13849-1 Cat. 3` Dual-Channel PCB Series STO Evaluation. -/
+def evalCat3DualChannelSto
+    (falconActEnP falconActEnN : Bool)
+    (ec2ActBit1 ec2ActBit0 ec2StoRelN ec2CritUnlock : Bool)
+    (robotStoN extVetoN : Bool)
+    (arbitraryU3BridgeCpldHealth : Bool) : Bool × Bool × Bool :=
+  let stoChA := falconActEnP && ec2StoRelN && ec2ActBit1 && robotStoN && extVetoN
+  let stoChB := (!falconActEnN) && (!ec2ActBit0) && ec2CritUnlock &&
+                arbitraryU3BridgeCpldHealth && robotStoN && extVetoN
+  let stageEnergized := stoChA && stoChB
+  (stoChA, stoChB, stageEnergized)
+
+/--
+  Theorem T9 (`WERKSTATT-01 P2-2` Cat. 3 / PL e Dual-Channel STO Zero-CPLD-SPOF Theorem):
+  Even if `U3_BRIDGE_CPLD` suffers an arbitrary catastrophic Byzantine / stuck-good silicon
+  failure (`arbitraryU3BridgeCpldHealth = true` or `false`), the physical actuator power stage
+  (`stageEnergized = stoChA && stoChB`) CANNOT be energized unless BOTH frozen dies
+  independently command actuation (`FALCON = (true, false)` AND `EC2 = 2'b10` with `sto_rel_n = true`
+  and `crit_unlock = true`) AND `ROBOT_STO_N = true`. Moreover, `U3` dropping `bridge_health_ok = false`
+  unconditionally opens `stoChB` and de-energizes the stage (`veto-only supervisor, zero SPOF`).
+-/
+theorem t9_p2_2_cat3_dual_channel_sto_zero_cpld_spof
+    (fP fN eB1 eB0 eSto eCrit rSto eVeto u3Any : Bool) :
+    ((evalCat3DualChannelSto fP fN eB1 eB0 eSto eCrit rSto eVeto u3Any).2.2 = true →
+      fP = true ∧ fN = false ∧ eB1 = true ∧ eB0 = false ∧
+      eSto = true ∧ eCrit = true ∧ rSto = true ∧ eVeto = true) ∧
+    (evalCat3DualChannelSto fP fN eB1 eB0 eSto eCrit rSto eVeto false).2.2 = false := by
+  constructor
+  · intro h
+    simp [evalCat3DualChannelSto] at h
+    rcases h with ⟨⟨⟨⟨⟨hfP, heSto⟩, heB1⟩, hrSto⟩, heVeto⟩, ⟨⟨⟨⟨⟨hfN, heB0⟩, heCrit⟩, _hu3⟩, _⟩, _⟩⟩
+    exact ⟨hfP, hfN, heB1, heB0, heSto, heCrit, hrSto, heVeto⟩
+  · simp [evalCat3DualChannelSto]
+
 end PQMSCityBrainPfadB
+

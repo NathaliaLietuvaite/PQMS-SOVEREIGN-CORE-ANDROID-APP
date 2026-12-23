@@ -1,5 +1,5 @@
 {
-  "schema": "PQMS-PFAD-B-EC2-FALCON-CITYBRAIN-SIGNOFF-RECEIPT-V1",
+  "schema": "PQMS-PFAD-B-EC2-FALCON-CITYBRAIN-SIGNOFF-RECEIPT-REV-1.1",
   "date": "2026-12-23",
   "epistemic_register": "REGISTER_M",
   "passed": true,
@@ -16,8 +16,8 @@
   "b1_rtl_and_lean4": {
     "passed": true,
     "verilator_wall_zero_warnings": true,
-    "icarus_18_of_18_passed": true,
-    "lean4_8_of_8_passed": true,
+    "icarus_22_of_22_passed": true,
+    "lean4_10_of_10_passed": true,
     "lean4_zero_sorry_axiom_native_decide": true
   },
   "b1_dual_soc_verilator_sil": {
@@ -81,6 +81,7 @@
         "agents_evaluated": 13,
         "trajectory_points": 864,
         "empirical_baseline": {
+          "epistemic_register": "REGISTER_M",
           "fragmentation_index": 0.901256,
           "braking_waste_mps": 5.7438,
           "kuramoto_flow_coherence": 0.8203,
@@ -88,6 +89,7 @@
           "pair_timesteps": 525
         },
         "pqms_citybrain_gated": {
+          "epistemic_register": "REGISTER_T_COUNTERFACTUAL_COOPERATIVE_REPLAY",
           "fragmentation_index": 0.002743,
           "braking_waste_mps": 1.2876,
           "kuramoto_flow_coherence": 0.9931,
@@ -111,6 +113,7 @@
         "agents_evaluated": 32,
         "trajectory_points": 800,
         "empirical_baseline": {
+          "epistemic_register": "REGISTER_M",
           "fragmentation_index": 0.004451,
           "trim_velocity_waste_mps": 19.7204,
           "kuramoto_flow_coherence": 0.985,
@@ -118,6 +121,7 @@
           "pair_timesteps": 12400
         },
         "pqms_citybrain_gated": {
+          "epistemic_register": "REGISTER_T_COUNTERFACTUAL_COOPERATIVE_REPLAY",
           "fragmentation_index": 0.000121,
           "trim_velocity_waste_mps": 5.8108,
           "kuramoto_flow_coherence": 0.9856,
@@ -143,6 +147,7 @@
         "agents_evaluated": 49,
         "trajectory_points": 1117,
         "empirical_baseline": {
+          "epistemic_register": "REGISTER_M",
           "fragmentation_index": 0.064107,
           "hesitation_braking_waste_mps": 1.7746,
           "kuramoto_flow_coherence": 0.6813,
@@ -150,6 +155,7 @@
           "pair_timesteps": 10800
         },
         "pqms_citybrain_gated": {
+          "epistemic_register": "REGISTER_T_COUNTERFACTUAL_COOPERATIVE_REPLAY",
           "fragmentation_index": 0.004077,
           "hesitation_braking_waste_mps": 0.2961,
           "kuramoto_flow_coherence": 0.9929,
@@ -157,6 +163,18 @@
           "physical_capsule_collisions": 0,
           "membrane_harm_vb_joules": 0.0,
           "total_safety_collision_free_pct": 100.0
+        },
+        "regime_3a_unmodified_humans_reactive_humanoids": {
+          "epistemic_register": "REGISTER_M_HUMANS_UNMODIFIED_PLUS_REGISTER_T_HUMANOID_CBF",
+          "human_trajectories_modified": false,
+          "max_human_coord_perturbation_m": 0.0,
+          "humanoid_to_human_pair_checks": 4496,
+          "humanoid_to_human_encroachments_lt_0p95m": 0,
+          "humanoid_to_human_collisions_lt_0p52m": 0,
+          "membrane_harm_vb_joules": 0.0,
+          "myopic_reactive_robot_frag_index": 0.626788,
+          "pqms_cbf_humanoid_frag_index": 0.008925,
+          "humanoid_cbf_defragmentation_vs_myopic_x": 70.23
         },
         "defragmentation_magnitude_x": 15.73,
         "defragmentation_magnitude_db": 11.97,
@@ -198,6 +216,14 @@
       "total_pins": 64,
       "unmultiplexed_direct_safety_pins": 13
     },
+    "carrier_bridge_host_and_cat3_sto_p2_2": {
+      "physical_bridge_host_gate38b": "U3_BRIDGE_CPLD (Lattice iCE40UP5K-SG48 Carrier Supervisor CPLD, 3.3V CMOS I/O)",
+      "monolithic_sip_roadmap_gate38c": "Co-packaged inside future Chip EC3 / Dual-Die QFN-SiP without altering frozen EC2 or FALCON dies",
+      "sto_architecture_standard": "IEC 61800-5-2 / ISO 13849-1 Cat. 3 PL e True Dual-Channel Series Wired-AND (Zero-SPOF)",
+      "sto_channel_a_high_side": "FALCON.ACT_EN_P (Pin 35) & EC2.pad_robot_sto_release_no & EC2.pad_act_en_ec2_o[1] & ROBOT_STO_N (Zero U3 CPLD logic in positive authorization path!)",
+      "sto_channel_b_low_side": "!FALCON.ACT_EN_N (Pin 36) & !EC2.pad_act_en_ec2_o[0] & EC2.pad_critical_unlock_o & U3_BRIDGE_CPLD.bridge_health_ok_o & ROBOT_STO_N (Veto-only U3 watchdog)",
+      "u3_cpld_single_point_of_failure_eliminated": true
+    },
     "timing_and_bandwidth_closure_100mhz": {
       "falcon_12tile_eval_cycles": 209,
       "falcon_12tile_eval_us": 2.09,
@@ -205,6 +231,13 @@
       "dual_spi_bridge_us": 6.56,
       "end_to_end_verdict_refresh_cycles": 865,
       "end_to_end_verdict_refresh_us": 8.65,
+      "ec2_nominal_83p33mhz_cdc_clks_per_spi_bit": 6.67,
+      "ec2_nominal_83p33mhz_total_refresh_us": 8.69,
+      "ec2_orbital_50mhz_6p25mhz_spi_bridge_cycles": 984,
+      "ec2_orbital_50mhz_cdc_clks_per_spi_bit": 8.0,
+      "ec2_orbital_50mhz_total_refresh_cycles_100m": 1193,
+      "ec2_orbital_50mhz_total_refresh_us": 11.99,
+      "ec2_orbital_1khz_servo_budget_fraction_pct": 1.199,
       "servo_1khz_budget_fraction_pct": 0.865,
       "act_safe_hardware_clamp_cycles": 0,
       "driver_contention_conflicts": 0,

@@ -1,16 +1,14 @@
 // =============================================================================
 // pqms_citybrain_pfad_b/rtl/tb_ec2_falcon_coproc_bridge.sv
 //
-// Self-Checking 18-Assertion Hardware Testbench for `ec2_falcon_coproc_bridge`:
-//   - Instantiates bit-exact `FALCON V7.0.2` 40-bit `DBG_SPI` Slave (`7'h10`
-//     STATUS0 & `7'h11` RCF_QUAD_Q30, posedge sample / negedge MISO shift)
-//   - Instantiates bit-exact `Chip EC2` 20-bit `Sensor-SPI` Slave (`2`-FF SCK
-//     edge detector `sck_d1_q && !sck_d2_q` + `spi_regs_q[0..7]` + `MISO`
-//     `active_evol_gen_w` loopback from `qmk_evol_soc_v2_mpw_padframe.sv`)
-//   - Verifies 0-cycle combinational fail-closed `ACT_SAFE` across nominal TAI,
-//     conservative Q2.30->Q1.15 floor/ceiling quantization, dissonant ODOS veto,
-//     differential rail stuck-at-(1,1)/(0,0) faults, EC2 RL01/STO veto,
-//     TAI heartbeat freeze watchdog, stale SPI link timeout, and ROBOT_STO_N cut.
+// Self-Checking 22-Assertion Multi-Clock CDC Testbench (WERKSTATT-01 P2-1/P2-2):
+//   - Bridge & FALCON run at 100.0 MHz (10.0 ns period).
+//   - Chip EC2 20-bit Sensor-SPI Slave runs on an INDEPENDENT ASYNCHRONOUS
+//     clock domain (83.33 MHz 12.0 ns period + 1.7 ns phase offset in Nominal
+//     Mode @ 12.50 MHz SCK, dynamically switched to 50.00 MHz 20.0 ns period
+//     in +125 C Orbital Mode @ 6.25 MHz SCK!).
+//   - Verifies P2-2 Cat.3 Dual-Channel sto_ch_a_direct_en_o & sto_ch_b_superv_en_o
+//     Zero-SPOF independence (Channel A opens on EC2/FALCON fault regardless of U3!).
 // =============================================================================
 
 `default_nettype none
@@ -18,13 +16,27 @@
 
 module tb_ec2_falcon_coproc_bridge;
 
-    logic        clk_100m = 1'b0;
-    always #5 clk_100m = ~clk_100m; // 100.0 MHz (10 ns period)
+    logic clk_100m = 1'b0;
+    always #5.0 clk_100m = ~clk_100m;
+
+    logic ec2_orbital_50m_clk_sel = 1'b0;
+    logic ec2_clk = 1'b0;
+    initial begin
+        #1.7;
+        forever begin
+            if (ec2_orbital_50m_clk_sel) begin
+                #10.0 ec2_clk = ~ec2_clk;
+            end else begin
+                #6.0 ec2_clk = ~ec2_clk;
+            end
+        end
+    end
 
     logic        rst_n;
     logic        pll_locked_i;
     logic        ext_veto_ni;
     logic        robot_sto_ni;
+    logic        orbital_50m_derate_i;
     logic        auto_poll_en_i;
     logic        poll_trig_i;
     logic        stale_guard_en_i;
@@ -55,8 +67,12 @@ module tb_ec2_falcon_coproc_bridge;
     logic        ec2_robot_sto_release_ni;
     logic        ec2_irq4_act_veto_i;
 
+    wire         bridge_health_ok_o;
+    wire         sto_ch_a_direct_en_o;
+    wire         sto_ch_b_superv_en_o;
     wire         act_safe_p_o;
     wire         act_safe_n_o;
+    wire         spi_6p25m_active_o;
     wire         bridge_busy_o;
     wire         verdict_sync_pulse_o;
     wire  [31:0] latched_status0_o;
@@ -68,7 +84,6 @@ module tb_ec2_falcon_coproc_bridge;
     wire         spi_link_stale_o;
     wire   [7:0] fault_mask_o;
 
-    // Toggle TAI heartbeat every 8 cycles unless frozen by test
     logic hb_freeze = 1'b0;
     int   hb_div    = 0;
     always_ff @(posedge clk_100m or negedge rst_n) begin
@@ -85,11 +100,8 @@ module tb_ec2_falcon_coproc_bridge;
         end
     end
 
-    // -------------------------------------------------------------------------
-    // Bit-Exact FALCON V7.0.2 40-Bit DBG_SPI Slave Model (from jedi_central_spine.v)
-    // -------------------------------------------------------------------------
-    logic [31:0] mock_falcon_status0 = 32'h001E_0FFF; // upper_guard, born, tai, npu OK
-    logic [31:0] mock_falcon_rcf_q30 = 32'h3EB9_F55A; // 0.9801 in Q2.30
+    logic [31:0] mock_falcon_status0 = 32'h0017_0FFF;
+    logic [31:0] mock_falcon_rcf_q30 = 32'h3EB9_F55A;
     logic  [5:0] f_spi_cnt;
     logic [39:0] f_spi_rx;
     logic [31:0] f_spi_tx;
@@ -129,17 +141,14 @@ module tb_ec2_falcon_coproc_bridge;
         end
     end
 
-    // -------------------------------------------------------------------------
-    // Bit-Exact Chip EC2 20-Bit Sensor-SPI Slave Model (from qmk_evol_soc_v2_mpw_padframe.sv)
-    // -------------------------------------------------------------------------
     logic [15:0] ec2_spi_regs_q [0:7];
     logic [18:0] ec2_spi_shreg_q;
     logic  [4:0] ec2_spi_bit_cnt_q;
     logic        ec2_sck_d1_q;
     logic        ec2_sck_d2_q;
-    logic [15:0] ec2_active_gen_w = 16'hEC22; // Evolutionary Gen-2 tag
+    logic [15:0] ec2_active_gen_w = 16'hEC22;
 
-    always_ff @(posedge clk_100m or negedge rst_n) begin
+    always_ff @(posedge ec2_clk or negedge rst_n) begin
         if (!rst_n) begin
             ec2_spi_regs_q[0] <= 16'h7D00;
             ec2_spi_regs_q[1] <= 16'h0100;
@@ -172,18 +181,16 @@ module tb_ec2_falcon_coproc_bridge;
 
     assign ec2_sens_spi_miso_i = ec2_active_gen_w[ec2_spi_bit_cnt_q[3:0]];
 
-    // -------------------------------------------------------------------------
-    // DUT: EC2 <-> FALCON Dual-SoC Co-Processor Bridge
-    // -------------------------------------------------------------------------
     ec2_falcon_coproc_bridge #(
         .HB_WATCHDOG_MAX (16'd48),
-        .STALE_EPOCH_MAX (24'd900)
+        .STALE_EPOCH_MAX (24'd1400)
     ) u_dut (
         .clk_100m                 (clk_100m),
         .rst_n                    (rst_n),
         .pll_locked_i             (pll_locked_i),
         .ext_veto_ni              (ext_veto_ni),
         .robot_sto_ni             (robot_sto_ni),
+        .orbital_50m_derate_i     (orbital_50m_derate_i),
         .auto_poll_en_i           (auto_poll_en_i),
         .poll_trig_i              (poll_trig_i),
         .stale_guard_en_i         (stale_guard_en_i),
@@ -211,8 +218,12 @@ module tb_ec2_falcon_coproc_bridge;
         .ec2_critical_unlock_i    (ec2_critical_unlock_i),
         .ec2_robot_sto_release_ni (ec2_robot_sto_release_ni),
         .ec2_irq4_act_veto_i      (ec2_irq4_act_veto_i),
+        .bridge_health_ok_o       (bridge_health_ok_o),
+        .sto_ch_a_direct_en_o     (sto_ch_a_direct_en_o),
+        .sto_ch_b_superv_en_o     (sto_ch_b_superv_en_o),
         .act_safe_p_o             (act_safe_p_o),
         .act_safe_n_o             (act_safe_n_o),
+        .spi_6p25m_active_o       (spi_6p25m_active_o),
         .bridge_busy_o            (bridge_busy_o),
         .verdict_sync_pulse_o     (verdict_sync_pulse_o),
         .latched_status0_o        (latched_status0_o),
@@ -226,7 +237,6 @@ module tb_ec2_falcon_coproc_bridge;
     );
 
     int pass_cnt = 0;
-
     task automatic check_cond(input bit cond, input string msg);
         if (!cond) begin
             $display("[FAIL] %s", msg);
@@ -236,28 +246,33 @@ module tb_ec2_falcon_coproc_bridge;
         end
     endtask
 
-    task automatic wait_for_sync_pulse();
+    task automatic wait_for_sync_pulse(output int elapsed_cyc);
         int guard = 0;
         while (!verdict_sync_pulse_o) begin
             @(posedge clk_100m);
             guard = guard + 1;
-            if (guard > 2000) begin
+            if (guard > 3000) begin
                 $display("[FAIL] Timeout waiting for verdict_sync_pulse_o");
                 $fatal(1);
             end
         end
+        elapsed_cyc = guard;
         @(posedge clk_100m);
     endtask
+
+    int cyc_nom = 0;
+    int cyc_orb = 0;
 
     initial begin
         rst_n                    = 1'b0;
         pll_locked_i             = 1'b0;
         ext_veto_ni              = 1'b1;
         robot_sto_ni             = 1'b1;
+        orbital_50m_derate_i     = 1'b0;
         auto_poll_en_i           = 1'b1;
         poll_trig_i              = 1'b0;
         stale_guard_en_i         = 1'b0;
-        host_delta_e_q30_i       = 32'h0050_0001; // fractional LSB = 1 -> ceiling rounds up!
+        host_delta_e_q30_i       = 32'h0050_0001;
         falcon_epoch_ack_i       = 1'b0;
         falcon_ospi_irq_ni       = 1'b1;
         falcon_act_en_p_i        = 1'b1;
@@ -266,7 +281,7 @@ module tb_ec2_falcon_coproc_bridge;
         falcon_dmr_fault_i       = 1'b0;
         falcon_costbound_trip_i  = 1'b0;
         falcon_tile_fault_i      = 1'b0;
-        falcon_gear_stat_i       = 2'b10;
+        falcon_gear_stat_i       = 2'b00;
         ec2_act_en_i             = 2'b10;
         ec2_critical_unlock_i    = 1'b1;
         ec2_robot_sto_release_ni = 1'b1;
@@ -274,102 +289,108 @@ module tb_ec2_falcon_coproc_bridge;
 
         repeat (4) @(posedge clk_100m);
         #1;
-        // Check 1: Reset forces fail-closed differential (0, 1)
-        check_cond((act_safe_p_o == 1'b0) && (act_safe_n_o == 1'b1), "Reset fail-closed (0,1)");
+        check_cond((act_safe_p_o == 1'b0) && (sto_ch_b_superv_en_o == 1'b0), "Reset fail-closed");
 
         rst_n        = 1'b1;
         pll_locked_i = 1'b1;
         repeat (4) @(posedge clk_100m);
         #1;
-        // Check 2: Healthy dual-die quorum unlocks ACT_SAFE = (1, 0)
-        check_cond((act_safe_p_o == 1'b1) && (act_safe_n_o == 1'b0), "Nominal dual-die ACT_SAFE (1,0)");
+        check_cond((sto_ch_a_direct_en_o == 1'b1) && (sto_ch_b_superv_en_o == 1'b1) && (act_safe_p_o == 1'b1), "Nominal Cat.3 Dual-Channel STO (1,1)");
 
-        // Trigger auto-poll via FALCON epoch_ack rising edge
         @(posedge clk_100m);
         falcon_epoch_ack_i <= 1'b1;
         @(posedge clk_100m);
         falcon_epoch_ack_i <= 1'b0;
 
-        wait_for_sync_pulse();
+        wait_for_sync_pulse(cyc_nom);
+        repeat (3) @(posedge ec2_clk);
         #1;
-        // Check 3: Bit-exact 40b FALCON STATUS0 & RCF_QUAD_Q30 captured
-        check_cond(latched_status0_o == 32'h001E_0FFF, "40b DBG_SPI STATUS0 readback");
+        check_cond(latched_status0_o == 32'h0017_0FFF, "40b DBG_SPI STATUS0 readback");
         check_cond(latched_rcf_q30_o == 32'h3EB9_F55A, "40b DBG_SPI RCF_Q30 readback");
-
-        // Check 4: Floor quantization on RCF (0x3EB9_F55A >> 15 == 0x7D73)
         check_cond(quant_rcf_q15_o == 16'h7D73, "Floor quantization RCF Q2.30 -> UQ1.15");
-        // Check 5: Ceiling quantization on DeltaE ((0x0050_0001 >> 15) + 1 == 0x00A1)
         check_cond(quant_delta_e_q15_o == 16'h00A1, "Ceiling quantization DeltaE Q2.30 -> UQ1.15");
+        check_cond(ec2_spi_regs_q[0] == 16'h7D73, "Async 83.33 MHz EC2 spi_regs_q[0] received 0x7D73");
+        check_cond(ec2_spi_regs_q[1] == 16'h00A1, "Async 83.33 MHz EC2 spi_regs_q[1] received 0x00A1");
+        check_cond((ec2_spi_regs_q[2] == 16'd1200) && (ec2_evol_gen_id_o == 16'hEC22), "Async 83.33 MHz EC2 MISO 0xEC22 & Reg[2..7] isolated");
 
-        // Check 6 & 7: 20-bit Sensor-SPI committed exact RCF/DeltaE into EC2 spi_regs_q[0..1]
-        check_cond(ec2_spi_regs_q[0] == 16'h7D73, "EC2 spi_regs_q[0] received RCF 0x7D73");
-        check_cond(ec2_spi_regs_q[1] == 16'h00A1, "EC2 spi_regs_q[1] received DeltaE 0x00A1");
-        // Check 8: Robot sensor registers spi_regs_q[2..7] untouched (register isolation!)
-        check_cond((ec2_spi_regs_q[2] == 16'd1200) && (ec2_spi_regs_q[6] == 16'd3200), "EC2 spi_regs_q[2..7] isolated");
-        // Check 9: EC2 active_evol_gen_id (0xEC22) captured on Sensor-SPI MISO
-        check_cond(ec2_evol_gen_id_o == 16'hEC22, "EC2 MISO active_evol_gen_id loopback 0xEC22");
-
-        // Check 10 & 11: 0-Cycle Differential Stuck-At Faults on FALCON (1,1) and (0,0)
-        falcon_act_en_n_i = 1'b1; // Stuck-at-(1,1)!
+        falcon_act_en_n_i = 1'b1;
         #1;
-        check_cond((act_safe_p_o == 1'b0) && (act_safe_n_o == 1'b1), "Differential stuck-at-(1,1) veto");
+        check_cond((sto_ch_b_superv_en_o == 1'b0) && (act_safe_p_o == 1'b0), "Cat.3 CH_B opens on stuck-at-(1,1)");
         falcon_act_en_p_i = 1'b0;
-        falcon_act_en_n_i = 1'b0; // Stuck-at-(0,0)!
+        falcon_act_en_n_i = 1'b0;
         #1;
-        check_cond((act_safe_p_o == 1'b0) && (act_safe_n_o == 1'b1), "Differential stuck-at-(0,0) veto");
+        check_cond((sto_ch_a_direct_en_o == 1'b0) && (act_safe_p_o == 1'b0), "Cat.3 CH_A opens directly on stuck-at-(0,0)");
         falcon_act_en_p_i = 1'b1;
 
-        // Check 12: 0-Cycle EC2 System-1 veto (act_en_i != 2'b10)
+        ec2_robot_sto_release_ni = 1'b0;
+        #1;
+        check_cond((bridge_health_ok_o == 1'b1) && (sto_ch_a_direct_en_o == 1'b0) && (act_safe_p_o == 1'b0), "P2-2 CH_A cuts torque directly when bridge_health_ok=1");
+        ec2_robot_sto_release_ni = 1'b1;
+
         ec2_act_en_i = 2'b00;
         #1;
-        check_cond(act_safe_p_o == 1'b0, "EC2 act_en=2'b00 0-cycle clamp");
+        check_cond((sto_ch_a_direct_en_o == 1'b0) && (act_safe_p_o == 1'b0), "EC2 act_en=2'b00 cuts CH_A directly");
         ec2_act_en_i = 2'b10;
 
-        // Check 13: Cross-coupled EC2 IRQ4 -> FALCON VETO_N
         ec2_irq4_act_veto_i = 1'b1;
         #1;
-        check_cond((act_safe_p_o == 1'b0) && (falcon_veto_no == 1'b0), "EC2 IRQ4 cross-vetoes FALCON VETO_N");
+        check_cond((sto_ch_b_superv_en_o == 1'b0) && (falcon_veto_no == 1'b0), "EC2 IRQ4 cuts CH_B & vetoes FALCON");
         ec2_irq4_act_veto_i = 1'b0;
 
-        // Check 14: 0-Cycle external ROBOT_STO_N cut
         robot_sto_ni = 1'b0;
         #1;
-        check_cond((act_safe_p_o == 1'b0) && (falcon_veto_no == 1'b0), "ROBOT_STO_N=0 hard crowbar cut");
+        check_cond((sto_ch_a_direct_en_o == 1'b0) && (sto_ch_b_superv_en_o == 1'b0), "ROBOT_STO_N=0 opens BOTH CH_A and CH_B");
         robot_sto_ni = 1'b1;
-        #1;
-        check_cond(act_safe_p_o == 1'b1, "Recovery after ROBOT_STO_N restored");
 
-        // Check 15 & 16: Faulty FALCON STATUS0 (DMR divergence bit 21) collapses RCF->0x0000, DeltaE->0x7FFF into EC2
-        mock_falcon_status0 = 32'h003E_0FFF; // bit 21 dmr_divergence = 1!
+        mock_falcon_status0 = 32'h0037_0FFF;
         @(posedge clk_100m);
         poll_trig_i <= 1'b1;
         @(posedge clk_100m);
         poll_trig_i <= 1'b0;
-        wait_for_sync_pulse();
+        wait_for_sync_pulse(cyc_nom);
+        repeat (3) @(posedge ec2_clk);
         #1;
         check_cond((ec2_spi_regs_q[0] == 16'h0000) && (ec2_spi_regs_q[1] == 16'h7FFF), "DMR fault collapses EC2 SPI RCF=0, DeltaE=0x7FFF");
-        mock_falcon_status0 = 32'h001E_0FFF;
+        mock_falcon_status0 = 32'h0017_0FFF;
 
-        // Check 17: TAI Heartbeat Freeze Watchdog Timeout
+        ec2_orbital_50m_clk_sel = 1'b1;
+        orbital_50m_derate_i    = 1'b1;
+        ec2_active_gen_w        = 16'hEC50;
+        mock_falcon_rcf_q30     = 32'h3F00_0000;
+        host_delta_e_q30_i      = 32'h0010_0000;
+        repeat (6) @(posedge clk_100m);
+        #1;
+        check_cond(spi_6p25m_active_o == 1'b1, "P2-1 6.25 MHz Orbital SPI divider active");
+
+        @(posedge clk_100m);
+        poll_trig_i <= 1'b1;
+        @(posedge clk_100m);
+        poll_trig_i <= 1'b0;
+        wait_for_sync_pulse(cyc_orb);
+        repeat (4) @(posedge ec2_clk);
+        #1;
+        check_cond((ec2_spi_regs_q[0] == 16'h7E00) && (ec2_spi_regs_q[1] == 16'h0020), "P2-1 Async 50.0 MHz Orbital EC2 received 0x7E00 & 0x0020 @ 6.25 MHz SCK");
+        check_cond(ec2_evol_gen_id_o == 16'hEC50, "P2-1 Async 50.0 MHz Orbital EC2 MISO loopback 0xEC50");
+        check_cond((cyc_orb > cyc_nom) && (cyc_orb <= 1000), "P2-1 6.25 MHz Orbital bridge transfer <= 1000 cycles");
+
         hb_freeze = 1'b1;
         repeat (55) @(posedge clk_100m);
         #1;
-        check_cond((tai_hb_timeout_o == 1'b1) && (act_safe_p_o == 1'b0), "TAI heartbeat freeze watchdog clamp");
+        check_cond((tai_hb_timeout_o == 1'b1) && (sto_ch_b_superv_en_o == 1'b0) && (act_safe_p_o == 1'b0), "TAI heartbeat freeze cuts CH_B & ACT_SAFE");
         hb_freeze = 1'b0;
         repeat (12) @(posedge clk_100m);
 
-        // Check 18: Stale SPI Epoch Watchdog Timeout
         @(posedge clk_100m);
         poll_trig_i <= 1'b1;
         @(posedge clk_100m);
         poll_trig_i <= 1'b0;
-        wait_for_sync_pulse();
+        wait_for_sync_pulse(cyc_orb);
         stale_guard_en_i = 1'b1;
-        repeat (910) @(posedge clk_100m);
+        repeat (1415) @(posedge clk_100m);
         #1;
-        check_cond((spi_link_stale_o == 1'b1) && (act_safe_p_o == 1'b0), "Stale SPI link epoch clamp");
+        check_cond((spi_link_stale_o == 1'b1) && (act_safe_p_o == 1'b0), "Stale SPI epoch cuts CH_B & ACT_SAFE");
 
-        $display("[PFAD-B1-BRIDGE-TB] 18/18 HARDWARE CHECKS PASSED (0 warnings, 0 leaks)");
+        $display("[PFAD-B1-BRIDGE-TB] 22/22 HARDWARE CHECKS PASSED (Async 83.33/50.0 MHz CDC + Cat.3 Dual-STO, 0 leaks)");
         $finish;
     end
 

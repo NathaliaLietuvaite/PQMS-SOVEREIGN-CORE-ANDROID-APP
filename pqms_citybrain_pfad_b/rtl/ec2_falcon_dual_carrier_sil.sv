@@ -124,6 +124,10 @@ module ec2_falcon_dual_carrier_sil (
     wire [31:0] br_stat0_unused_w;
     wire [31:0] br_rcf30_unused_w;
     wire       br_stale_unused_w;
+    wire       br_hlth_unused_w;
+    wire       br_cha_unused_w;
+    wire       br_chb_unused_w;
+    wire       br_6p25_unused_w;
 
     ec2_falcon_coproc_bridge #(
         .HB_WATCHDOG_MAX (16'd64),
@@ -134,6 +138,7 @@ module ec2_falcon_dual_carrier_sil (
         .pll_locked_i             (pll_locked_i),
         .ext_veto_ni              (ext_veto_ni),
         .robot_sto_ni             (robot_sto_ni),
+        .orbital_50m_derate_i     (1'b0),
         .auto_poll_en_i           (1'b1),
         .poll_trig_i              (1'b0),
         .stale_guard_en_i         (1'b0),
@@ -161,7 +166,11 @@ module ec2_falcon_dual_carrier_sil (
         .ec2_critical_unlock_i    (ec2_pad_critical_unlock_o),
         .ec2_robot_sto_release_ni (ec2_pad_robot_sto_release_no),
         .ec2_irq4_act_veto_i      (ec2_irq4_veto_w),
+        .bridge_health_ok_o       (br_hlth_unused_w),
+        .sto_ch_a_direct_en_o     (br_cha_unused_w),
+        .sto_ch_b_superv_en_o     (br_chb_unused_w),
         .act_safe_p_o             (act_safe_p_o),
+        .spi_6p25m_active_o       (br_6p25_unused_w),
         .act_safe_n_o             (act_safe_n_o),
         .bridge_busy_o            (br_busy_unused_w),
         .verdict_sync_pulse_o     (verdict_sync_pulse_o),
@@ -214,7 +223,11 @@ module ec2_falcon_dual_carrier_sil (
         br_busy_unused_w,
         br_stat0_unused_w,
         br_rcf30_unused_w,
-        br_stale_unused_w
+        br_stale_unused_w,
+        br_hlth_unused_w,
+        br_cha_unused_w,
+        br_chb_unused_w,
+        br_6p25_unused_w
     };
 
 endmodule

@@ -80,6 +80,10 @@ def test_05_b2_multidomain_real_traffic_defragmentation_and_totalsicherheit() ->
     assert summary["total_4d_safety_tube_collisions"] == 0
     assert summary["near_total_safety_rate"] == 1.0
     assert summary["geometric_mean_defragmentation_magnitude_x"] >= 15.0
+    r3a = res["domains"]["sidewalk_humanoid"]["regime_3a_unmodified_humans_reactive_humanoids"]
+    assert r3a["human_trajectories_modified"] is False
+    assert r3a["humanoid_to_human_collisions_lt_0p52m"] == 0
+    assert r3a["humanoid_to_human_encroachments_lt_0p95m"] == 0
 
 
 def test_06_b3_falcon_qfn64_ec2_pin_contract() -> None:
@@ -89,6 +93,8 @@ def test_06_b3_falcon_qfn64_ec2_pin_contract() -> None:
     assert res["falcon_qfn64"]["total_pins"] == 64
     assert res["ec2_qfn64"]["total_pins"] == 64
     assert res["timing_and_bandwidth_closure_100mhz"]["end_to_end_verdict_refresh_cycles"] == 865
+    assert res["timing_and_bandwidth_closure_100mhz"]["ec2_orbital_50mhz_total_refresh_cycles_100m"] == 1193
+    assert res["carrier_bridge_host_and_cat3_sto_p2_2"]["u3_cpld_single_point_of_failure_eliminated"] is True
 
 
 def test_07_op02_and_sha256sums_manifest_seal() -> None:

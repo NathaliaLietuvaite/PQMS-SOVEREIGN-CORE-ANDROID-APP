@@ -1260,7 +1260,7 @@ class ExampleUnitTest {
             actionKind = "CHAT_QUERY",
             repoName = "PQMS-SOVEREIGN-CORE-ANDROID-APP",
             targetRelPath = "cockpit/chat_stream",
-            specHash = NodeAlphaV2Constants.FALCON_V702_CLASS1_SHA256,
+            specHash = NodeAlphaV2Constants.FALCON_V702_PRE_SYNC50_ROM_SHA256,
             payloadSha256 = payloadSha,
             rcfEstimate = 0.9952,
             deltaEEstimate = 0.005,
@@ -1279,7 +1279,7 @@ class ExampleUnitTest {
         assertEquals(10, unpacked.actionKindLen)
         assertEquals(0xd086, unpacked.repoCrc16)
         assertEquals(0x3dc5e9e9L, unpacked.actionCrc32)
-        assertEquals(NodeAlphaV2Constants.FALCON_V702_CLASS1_SHA256, unpacked.specHashHex)
+        assertEquals(NodeAlphaV2Constants.FALCON_V702_PRE_SYNC50_ROM_SHA256, unpacked.specHashHex)
         assertEquals(payloadSha, unpacked.payloadSha256Hex)
         assertEquals(1068587863, unpacked.rcfQ30)
         assertEquals(5368709, unpacked.deltaEQ30)
@@ -1641,5 +1641,78 @@ class ExampleUnitTest {
             "http://100.75.159.115:8000/api/v2/assets/falcon-blueprint.jpg",
             V12NodeAlphaV2PcpClient.falconBlueprintUrl("100.75.159.115:8000/")
         )
+    }
+
+    // =========================================================================
+    // GATE 38C CHIP EC3 (SYNC-54): FALCON-LINK-01 & MED-RELAY-38C 88B PARITY
+    // =========================================================================
+
+    @Test
+    fun testGate38cEc3FalconQuantizerAndMedRelay88ByteHandoverBitExactParity() {
+        // 1. FALCON-LINK-01 conservative Q2.30 -> UQ1.15 parity with EC3_GATE38C_CITYBRAIN_RECEIPT.json
+        val (rcfQ15, deQ15) = V12NodeAlphaV2PcpClient.quantizeFalconQ30ToEc3Q15(0x3FBF0900, 0x0020)
+        assertEquals(0x7F7E, rcfQ15)
+        assertEquals(0x0041, deQ15)
+
+        // 2. MED-RELAY-38C Handover 1: Airspace (2) -> Emergency Corridor (3), chain_tag 0x2CDC0863
+        val h1Bytes = V12NodeAlphaV2PcpClient.packEc3HandoverBinaryFrame(
+            relayId = "MED-RELAY-38C-H1",
+            fromDomain = 2,
+            toDomain = 3,
+            chainTag = 0x2CDC0863L,
+            rcfFloat = 0.9960365,
+            deltaEFloat = 0.0019836
+        )
+        assertEquals(NodeAlphaV2Constants.PCP_V2_FRAME_SIZE_BYTES, h1Bytes.size)
+        assertEquals(
+            "adecf77fc3819d4e68a0a742b3d90371059d1352bfa84259561ca0c5fd73861c",
+            V12NodeAlphaV2PcpClient.sha256HexOfBytes(h1Bytes)
+        )
+        val h1Unpacked = V12NodeAlphaV2PcpClient.unpackBinaryFrame(h1Bytes)
+        assertEquals("PCP2", h1Unpacked.magic)
+        assertEquals(0x0203, h1Unpacked.repoCrc16)
+        assertEquals(0x2CDC0863L, h1Unpacked.actionCrc32)
+        assertEquals(NodeAlphaV2Constants.FALCON_V702_CLASS1_SHA256, h1Unpacked.specHashHex)
+        assertEquals(1069486048, h1Unpacked.rcfQ30)
+        assertEquals(2129874, h1Unpacked.deltaEQ30)
+
+        // 3. MED-RELAY-38C Handover 2: Street Arterial (1) -> Sidewalk Humanoid (0), chain_tag 0xD46B526C
+        val h2Bytes = V12NodeAlphaV2PcpClient.packEc3HandoverBinaryFrame(
+            relayId = "MED-RELAY-38C-H2",
+            fromDomain = 1,
+            toDomain = 0,
+            chainTag = 0xD46B526CL,
+            rcfFloat = 0.9960365,
+            deltaEFloat = 0.0019836
+        )
+        assertEquals(
+            "96bfdfadcec61393041fe5d74a5825b857cbfd49cb9a6889c40d7c4e77c64002",
+            V12NodeAlphaV2PcpClient.sha256HexOfBytes(h2Bytes)
+        )
+        val h2Unpacked = V12NodeAlphaV2PcpClient.unpackBinaryFrame(h2Bytes)
+        assertEquals(0x0100, h2Unpacked.repoCrc16)
+        assertEquals(0xD46B526CL, h2Unpacked.actionCrc32)
+    }
+
+    @Test
+    fun testSync54Ec3Gate38cReceiptAndLedgerParity() {
+        val repoRoot = java.io.File(System.getProperty("user.dir") ?: ".").let { d ->
+            if (java.io.File(d, "pqms_ec3_gate38c/receipts/EC3_GATE38C_CITYBRAIN_RECEIPT.json").exists()) d
+            else d.parentFile
+        }
+        val receiptFile = java.io.File(repoRoot, "pqms_ec3_gate38c/receipts/EC3_GATE38C_CITYBRAIN_RECEIPT.json")
+        assertTrue("Gate 38C EC3 receipt must exist", receiptFile.exists())
+        val receiptText = receiptFile.readText(Charsets.UTF_8)
+        assertTrue(receiptText.contains(NodeAlphaV2Constants.EC3_GATE38C_GDS_SHA256))
+        assertTrue(receiptText.contains(NodeAlphaV2Constants.FALCON_V702_CLASS1_SHA256))
+        assertTrue(receiptText.contains("adecf77fc3819d4e68a0a742b3d90371059d1352bfa84259561ca0c5fd73861c"))
+        assertTrue(receiptText.contains("96bfdfadcec61393041fe5d74a5825b857cbfd49cb9a6889c40d7c4e77c64002"))
+
+        val paperFile = java.io.File(repoRoot, "Quantum-City-Brain-Gate-38c-Chip-EC3.md")
+        assertTrue("Gate 38C paper must exist", paperFile.exists())
+        val paperDigest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(paperFile.readBytes())
+            .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
+        assertEquals(NodeAlphaV2Constants.EC3_GATE38C_PAPER_SHA256, paperDigest)
     }
 }

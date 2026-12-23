@@ -40,9 +40,15 @@ object NodeAlphaV2Constants {
     const val Q30_SCALE = 1L shl 30 // 1,073,741,824
     const val CONSTITUTIONAL_RCF_FLOOR = 0.6800
 
-    // Immutable Class-1 & Class-2 Cryptographic Paper Anchors (verified SYNC-41)
+    // Immutable Class-1 & Class-2 Cryptographic Paper Anchors (verified SYNC-41..SYNC-54)
     const val FALCON_V702_CLASS1_SHA256 =
         "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40"
+    const val FALCON_V702_PRE_SYNC50_ROM_SHA256 =
+        "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e"
+    const val EC3_GATE38C_PAPER_SHA256 =
+        "fb349ff4e3ff4ad2a82c6ef14af711b49f9333d50884af3e16a9d57681b077ef"
+    const val EC3_GATE38C_GDS_SHA256 =
+        "b3597d4a03da923c0e2889a1f0f3bf79824b4714a19e4c6f03e7c6a5df877f33"
     const val WORM_V3_PAPER_SHA256 =
         "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
     const val NODE_ALPHA_V2_PAPER_SHA256 =
@@ -710,6 +716,59 @@ object V12NodeAlphaV2PcpClient {
      */
     fun falconBlueprintUrl(baseUrl: String = NodeAlphaV2Constants.DEFAULT_LAN_BASE_URL): String =
         normalizeBaseUrl(baseUrl) + NodeAlphaV2Constants.FALCON_BLUEPRINT_ENDPOINT_PATH
+
+    /**
+     * Bit-exact conservative `FALCON-LINK-01` (`Gate 38C Chip EC3`) `Q2.30 -> UQ1.15` quantizer:
+     * floors `RCF` (never inflates coherence) and ceils `DeltaE` (fail-closed).
+     */
+    fun quantizeFalconQ30ToEc3Q15(rcfQ30: Int, hostDeHintQ15: Int = 0x0020): Pair<Int, Int> {
+        val q30One = 0x40000000L
+        val clamped = rcfQ30.toLong().coerceAtLeast(0L)
+        val rcfQ15 = if (clamped >= q30One) 0x7FFF else ((clamped ushr 15) and 0x7FFFL).toInt()
+        val remQ30 = if (clamped >= q30One) 0L else (q30One - (clamped and 0x7FFFFFFFL))
+        val ceilBit = if ((remQ30 and 0xFFFFL) != 0L) 1 else 0
+        val deBase = (((remQ30 ushr 16) and 0x7FFFL).toInt()) + ceilBit
+        val deQ15 = maxOf(minOf(0x7FFF, deBase), hostDeHintQ15 and 0x7FFF)
+        return rcfQ15 to deQ15
+    }
+
+    /**
+     * Pack a `Gate 38C Chip EC3` (`ADAPT-GATE-01`) `88`-byte big-endian `PCP_V2_FRAME`
+     * cross-domain handover envelope matching `pqms_ec3_gate38c/ec3_adapt_hardware_api.py`.
+     */
+    fun packEc3HandoverBinaryFrame(
+        relayId: String,
+        fromDomain: Int,
+        toDomain: Int,
+        chainTag: Long,
+        rcfFloat: Double,
+        deltaEFloat: Double,
+        specHashHex: String = NodeAlphaV2Constants.FALCON_V702_CLASS1_SHA256
+    ): ByteArray {
+        val tagHex = String.format(Locale.US, "0x%08X", chainTag and 0xFFFFFFFFL)
+        val payloadStr = "$relayId:$fromDomain->$toDomain:$tagHex"
+        val payloadSha = MessageDigest.getInstance("SHA-256").digest(payloadStr.toByteArray(Charsets.UTF_8))
+        val specBytes = hexToFixed32Bytes(specHashHex)
+        val rcfQ30 = round(rcfFloat.coerceIn(0.0, 1.0) * NodeAlphaV2Constants.Q30_SCALE).toInt()
+        val deQ30 = round(deltaEFloat.coerceIn(0.0, 1.0) * NodeAlphaV2Constants.Q30_SCALE).toInt()
+        val domCrc = ((fromDomain and 0xFF) shl 8) or (toDomain and 0xFF)
+
+        val buf = ByteBuffer.allocate(NodeAlphaV2Constants.PCP_V2_FRAME_SIZE_BYTES)
+            .order(ByteOrder.BIG_ENDIAN)
+        buf.put(NodeAlphaV2Constants.PCP_V2_MAGIC.toByteArray(Charsets.US_ASCII)) // 4s
+        buf.put(2.toByte())                                                      // B (stage 2)
+        buf.put(14.toByte())                                                     // B (action_kind_len)
+        buf.putShort((domCrc and 0xFFFF).toShort())                              // H (from<<8 | to)
+        buf.putInt((chainTag and 0xFFFFFFFFL).toInt())                           // I (hardware chain_tag)
+        buf.put(specBytes)                                                       // 32s
+        buf.put(payloadSha)                                                      // 32s
+        buf.putInt(rcfQ30)                                                       // i
+        buf.putInt(deQ30)                                                        // i
+        buf.putInt(256)                                                          // I (cost_tokens)
+        return buf.array()
+    }
+
+    fun sha256HexOfBytes(bytes: ByteArray): String = sha256Hex(bytes)
 
     private fun parseJsonObject(rawJson: String): Map<String, Any?> =
         mapAdapter.fromJson(rawJson) ?: emptyMap()

@@ -1,0 +1,54 @@
+{
+  "schema": "PQMS-CITYBRAIN-PFAD-B-EMPIRICAL-DATASET-PROVENANCE-V1",
+  "date": "2026-12-23",
+  "epistemic_register": "REGISTER_M",
+  "zero_api_key_offline_reproducible": true,
+  "domains": {
+    "street_ngsim_peachtree": {
+      "title": "US DOT FHWA NGSIM Peachtree Street Urban Arterial Vehicle Trajectories (Atlanta, GA)",
+      "upstream_url": "https://data.transportation.gov/resource/8ect-6jqj.json",
+      "license": "US Federal Government Public Domain (FHWA NGSIM Open Data)",
+      "file": "ngsim_peachtree_arterial_real.csv",
+      "sha256": "903fdb1302a4d43795fb7e0b36d6f11164df0de05bbd6ca3698c1a0829f4a61e",
+      "bytes": 41251,
+      "rows": 864,
+      "unique_agents": 13,
+      "frame_window": [
+        50,
+        500
+      ]
+    },
+    "avionics_opensky_switzerland_adsb": {
+      "title": "OpenSky Network Multi-Aircraft 4D ADS-B Airspace State Vectors (Swiss Sector)",
+      "upstream_url": "https://raw.githubusercontent.com/xoolive/traffic/master/src/traffic/data/samples/collections/switzerland.json.gz",
+      "citation": "Olive, X. (2019), traffic: a toolbox for processing and analysing air traffic data, JOSS 4(39), MIT License / OpenSky Network",
+      "license": "MIT License (xoolive/traffic sample archive from OpenSky Network)",
+      "upstream_archive_sha256": "ff5be108224b2a96892a697faf2a7492bf530e64d145d9675eb927c4ed97d4c3",
+      "file": "adsb_switzerland_airspace_real.csv",
+      "sha256": "5f18534ea67cbac39c1f5674ec8262a96c50dc2317a3f6c73f99da66859247e9",
+      "bytes": 63353,
+      "rows": 800,
+      "unique_agents": 32,
+      "minute_window_utc_index": [
+        25552060,
+        25552064
+      ]
+    },
+    "sidewalk_eth_biwi_pedestrians": {
+      "title": "ETH Zurich BIWI Walking Pedestrians Metric Sidewalk Trajectories (seq_eth)",
+      "upstream_url": "https://raw.githubusercontent.com/crowdbotp/OpenTraj/master/datasets/ETH/seq_eth/obsmat.txt",
+      "citation": "Pellegrini et al. (ICCV 2009) You'll Never Walk Alone / Amirian et al. OpenTraj (MIT License)",
+      "license": "MIT License (OpenTraj benchmark distribution of ETH BIWI seq_eth)",
+      "upstream_obsmat_sha256": "d452ae2185ecb1164c2fdf31e75f6236f4c2ffc02c751a6b2ae921740cbc60d1",
+      "file": "eth_biwi_sidewalk_real.csv",
+      "sha256": "4e5ca636046fe644ed27c953cc79db5b66ca4958ae0849986274b8e9ee1e6407",
+      "bytes": 57653,
+      "rows": 1124,
+      "unique_agents": 48,
+      "frame_window": [
+        10140,
+        10620
+      ]
+    }
+  }
+}

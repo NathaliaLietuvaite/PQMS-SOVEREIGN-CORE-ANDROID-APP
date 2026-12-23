@@ -1,0 +1,244 @@
+{
+  "schema": "PQMS-PFAD-B-EC2-FALCON-CITYBRAIN-SIGNOFF-RECEIPT-V1",
+  "date": "2026-12-23",
+  "epistemic_register": "REGISTER_M",
+  "passed": true,
+  "immutable_guards": {
+    "passed": true,
+    "immutable_guard_empty_diff": true,
+    "falcon_v702_class1_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40"
+  },
+  "op02_hygiene": {
+    "passed": true,
+    "modules_audited": 6,
+    "max_cc_observed": 5
+  },
+  "b1_rtl_and_lean4": {
+    "passed": true,
+    "verilator_wall_zero_warnings": true,
+    "icarus_18_of_18_passed": true,
+    "lean4_8_of_8_passed": true,
+    "lean4_zero_sorry_axiom_native_decide": true
+  },
+  "b1_dual_soc_verilator_sil": {
+    "passed": true,
+    "execution_mode": "COUPLED_VERILATOR_C_ABI_DUAL_SOC_SIL",
+    "scenarios_passed": 8,
+    "scenarios_total": 8,
+    "zero_lsb_quantizer_parity": true,
+    "ec2_cold_boot_perm4_s_mode_unlocked": true,
+    "falcon_eval_wall_cycles": 477,
+    "carrier_total_cycles": 5849,
+    "nominal_tai": {
+      "falcon_rcf_quad_q30": 1065169064,
+      "falcon_rcf_float": 0.992016,
+      "quant_rcf_q15": 32506,
+      "quant_delta_e_q15": 65,
+      "ec2_evol_gen_id": 1,
+      "ec2_ram_banks_active": 15,
+      "act_safe": [
+        1,
+        0
+      ]
+    },
+    "dissonant_veto_act_safe": [
+      0,
+      1
+    ],
+    "diff_stuck_at_11_act_safe": [
+      0,
+      1
+    ],
+    "ec2_thermal_sto_act_safe": [
+      0,
+      1
+    ],
+    "tai_heartbeat_timeout_act_safe": [
+      0,
+      1
+    ],
+    "robot_sto_crowbar_act_safe": [
+      0,
+      1
+    ],
+    "post_fault_recovery_act_safe": [
+      1,
+      0
+    ]
+  },
+  "b2_multidomain_real_traffic_citybrain": {
+    "passed": true,
+    "provenance_verified": true,
+    "nct_v1_phase_depot_guard": {
+      "nominal_depot_sync_ok": true,
+      "jammer_fail_safe_decoupled": true,
+      "s_signed_nominal": 2.815
+    },
+    "domains": {
+      "street_ngsim": {
+        "domain_id": "street_ngsim_peachtree",
+        "dataset_sha256": "903fdb1302a4d43795fb7e0b36d6f11164df0de05bbd6ca3698c1a0829f4a61e",
+        "agents_evaluated": 13,
+        "trajectory_points": 864,
+        "empirical_baseline": {
+          "fragmentation_index": 0.901256,
+          "braking_waste_mps": 5.7438,
+          "kuramoto_flow_coherence": 0.8203,
+          "near_miss_headway_conflicts": 428,
+          "pair_timesteps": 525
+        },
+        "pqms_citybrain_gated": {
+          "fragmentation_index": 0.002743,
+          "braking_waste_mps": 1.2876,
+          "kuramoto_flow_coherence": 0.9931,
+          "near_miss_headway_conflicts": 0,
+          "hard_4d_tube_collisions": 0,
+          "total_safety_collision_free_pct": 100.0
+        },
+        "defragmentation_magnitude_x": 328.53,
+        "defragmentation_magnitude_db": 25.17,
+        "braking_energy_saved_pct": 77.58,
+        "pcp_v2_attestation": {
+          "pcp_v2_wire_bytes": 88,
+          "pcp_v2_magic_ok": true,
+          "binary_frame_sha256": "8b8e36e12d247613c2f54fea3f178a37e9f2ba42d5ddb0659fa91f41e4b38936",
+          "ed25519_envelope_verified": true
+        }
+      },
+      "avionics_adsb": {
+        "domain_id": "avionics_opensky_switzerland_adsb",
+        "dataset_sha256": "5f18534ea67cbac39c1f5674ec8262a96c50dc2317a3f6c73f99da66859247e9",
+        "agents_evaluated": 32,
+        "trajectory_points": 800,
+        "empirical_baseline": {
+          "fragmentation_index": 0.004451,
+          "trim_velocity_waste_mps": 19.7204,
+          "kuramoto_flow_coherence": 0.985,
+          "tactical_separation_alerts": 52,
+          "pair_timesteps": 12400
+        },
+        "pqms_citybrain_gated": {
+          "fragmentation_index": 0.000121,
+          "trim_velocity_waste_mps": 5.8108,
+          "kuramoto_flow_coherence": 0.9856,
+          "tactical_separation_alerts": 0,
+          "icao_4d_loss_of_separation": 0,
+          "total_safety_collision_free_pct": 100.0
+        },
+        "defragmentation_magnitude_x": 36.77,
+        "defragmentation_magnitude_db": 15.66,
+        "trim_energy_saved_pct": 70.53,
+        "pcp_v2_attestation": {
+          "pcp_v2_wire_bytes": 88,
+          "pcp_v2_magic_ok": true,
+          "binary_frame_sha256": "d06e9cdb1d0f8d6bef7b0eb54330d59af812abf2792e71a121379734156bd178",
+          "ed25519_envelope_verified": true
+        }
+      },
+      "sidewalk_humanoid": {
+        "domain_id": "sidewalk_eth_biwi_pedestrians_humanoids",
+        "dataset_sha256": "4e5ca636046fe644ed27c953cc79db5b66ca4958ae0849986274b8e9ee1e6407",
+        "empirical_pedestrians": 45,
+        "conavigating_ec2_falcon_humanoids": 4,
+        "agents_evaluated": 49,
+        "trajectory_points": 1117,
+        "empirical_baseline": {
+          "fragmentation_index": 0.064107,
+          "hesitation_braking_waste_mps": 1.7746,
+          "kuramoto_flow_coherence": 0.6813,
+          "personal_space_encroachments": 437,
+          "pair_timesteps": 10800
+        },
+        "pqms_citybrain_gated": {
+          "fragmentation_index": 0.004077,
+          "hesitation_braking_waste_mps": 0.2961,
+          "kuramoto_flow_coherence": 0.9929,
+          "personal_space_encroachments": 0,
+          "physical_capsule_collisions": 0,
+          "membrane_harm_vb_joules": 0.0,
+          "total_safety_collision_free_pct": 100.0
+        },
+        "defragmentation_magnitude_x": 15.73,
+        "defragmentation_magnitude_db": 11.97,
+        "hesitation_waste_saved_pct": 83.32,
+        "pcp_v2_attestation": {
+          "pcp_v2_wire_bytes": 88,
+          "pcp_v2_magic_ok": true,
+          "binary_frame_sha256": "0bfd01685c97f85d100218c6fc850641d01dec618a72df5f69bfe9b9d415670d",
+          "ed25519_envelope_verified": true
+        }
+      }
+    },
+    "cross_domain_summary": {
+      "geometric_mean_defragmentation_magnitude_x": 57.49,
+      "geometric_mean_defragmentation_magnitude_db": 17.6,
+      "total_evaluated_pair_interactions": 23725,
+      "total_4d_safety_tube_collisions": 0,
+      "near_total_safety_rate": 1.0,
+      "rogue_actuator_frames_leaked": 0
+    }
+  },
+  "b3_falcon_qfn64_pin_contract": {
+    "contract_id": "PQMS-GATE38B-FALCON-EC2-QFN64-PIN-CONTRACT-V1",
+    "passed": true,
+    "falcon_qfn64": {
+      "package": "QFN-64 (9.0 x 9.0 mm, 0.50 mm pitch, IHP SG13G2 sg13g2_io 3.3V/1.2V)",
+      "signal_pads": 40,
+      "parsed_rtl_signal_ports": 40,
+      "power_ground_pads": 24,
+      "total_pins": 64,
+      "pads_per_side": 16,
+      "safety_island_16ma_aggressor_adjacencies": 0
+    },
+    "ec2_qfn64": {
+      "package": "QFN-64 (9.0 x 9.0 mm, 0.50 mm pitch, IHP SG13G2 MPW 2.50 x 2.10 mm die)",
+      "signal_pads": 44,
+      "parsed_rtl_signal_ports": 44,
+      "power_ground_pads": 20,
+      "total_pins": 64,
+      "unmultiplexed_direct_safety_pins": 13
+    },
+    "timing_and_bandwidth_closure_100mhz": {
+      "falcon_12tile_eval_cycles": 209,
+      "falcon_12tile_eval_us": 2.09,
+      "dual_spi_bridge_cycles": 656,
+      "dual_spi_bridge_us": 6.56,
+      "end_to_end_verdict_refresh_cycles": 865,
+      "end_to_end_verdict_refresh_us": 8.65,
+      "servo_1khz_budget_fraction_pct": 0.865,
+      "act_safe_hardware_clamp_cycles": 0,
+      "driver_contention_conflicts": 0,
+      "floating_safety_inputs": 0
+    },
+    "inter_chip_bridge_nets": [
+      {
+        "net": "BRIDGE_DBG_SPI_4WIRE",
+        "falcon_pins": "Pins 19..22 (DBG_CS_N_I, DBG_SCK_I, DBG_MOSI_I, DBG_MISO_O)",
+        "bridge_role": "40-bit 25.0 MHz STATUS0/RCF_Q30 Master -> Floor/Ceil Q1.15 Quantizer",
+        "ec2_pins": "pad_sens_spi_{cs_ni, sck_i, mosi_i, miso_o} (20-bit 12.5 MHz spi_regs_q[0..1])",
+        "direction_ok": "TRUE"
+      },
+      {
+        "net": "DUAL_DIE_ACT_SAFE_VOTER",
+        "falcon_pins": "Pins 35..36 (ACT_EN_P, ACT_EN_N) + Pins 38,41,42,44,61",
+        "bridge_role": "0-Cycle Combinational Differential AND Voter + ROBOT_STO_N Crowbar",
+        "ec2_pins": "pad_act_en_ec2_o[1:0] + pad_critical_unlock_o + pad_robot_sto_release_no",
+        "direction_ok": "TRUE"
+      },
+      {
+        "net": "CROSS_COUPLED_VETO_RETURN",
+        "falcon_pins": "Pin 39 (VETO_N Safety Island Input)",
+        "bridge_role": "ext_veto_ni && robot_sto_ni && (!ec2_irq4_act_veto_i)",
+        "ec2_pins": "pad_irq4_act_veto_o (ACT-PORT-01 SLVERR / RL01 Spike Veto)",
+        "direction_ok": "TRUE"
+      },
+      {
+        "net": "EPOCH_AUTO_POLL_TRIGGER",
+        "falcon_pins": "Pin 43 (EPOCH_ACK_O) & Pin 16 (OSPI_IRQ_N_O)",
+        "bridge_role": "Edge-triggered automatic 656-cycle Dual-SPI refresh",
+        "ec2_pins": "Updates falcon_rcf_q15_i & falcon_delta_e_q15_i in < 8.65 us total",
+        "direction_ok": "TRUE"
+      }
+    ]
+  }
+}

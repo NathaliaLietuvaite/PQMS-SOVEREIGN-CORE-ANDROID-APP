@@ -106,11 +106,15 @@ def _extract_qmk_ec3_silicon_summary(root: Path) -> Dict[str, object]:
         "total_mapped_cells": int(st2["total_cells"]),
         "sram_macros_embedded": int(st2["total_sram_macros"]),
         "inferred_latches": int(st2["inferred_latches"]),
-        "typ_83p33mhz_fmax_mhz": float(st5["typ_1p20V_25C_83p33mhz_signoff"]["fmax_mhz"]),
-        "typ_83p33mhz_wns_ns": float(st5["typ_1p20V_25C_83p33mhz_signoff"]["wns_ns"]),
-        "typ_total_power_mw": float(st5["typ_1p20V_25C_83p33mhz_signoff"]["power_vcd"]["total_power_mw"]),
+        "typ_80mhz_fmax_mhz": float(st5["typ_1p20V_25C_80mhz_mpw_signoff"]["fmax_mhz"]),
+        "typ_80mhz_wns_ns": float(st5["typ_1p20V_25C_80mhz_mpw_signoff"]["wns_ns"]),
+        "typ_80mhz_setup_slack_ns": float(st5["typ_1p20V_25C_80mhz_mpw_signoff"]["setup_slack_ns"]),
+        "typ_80mhz_hold_slack_ns": float(st5["typ_1p20V_25C_80mhz_mpw_signoff"]["hold_slack_ns"]),
+        "typ_total_power_mw": float(st5["typ_1p20V_25C_80mhz_mpw_signoff"]["power_vcd"]["total_power_mw"]),
         "orbital_50mhz_125c_fmax_mhz": float(st5["slow_1p08V_125C_50mhz_orbital"]["fmax_mhz"]),
         "orbital_50mhz_125c_wns_ns": float(st5["slow_1p08V_125C_50mhz_orbital"]["wns_ns"]),
+        "orbital_50mhz_125c_setup_slack_ns": float(st5["slow_1p08V_125C_50mhz_orbital"]["setup_slack_ns"]),
+        "orbital_50mhz_125c_hold_slack_ns": float(st5["slow_1p08V_125C_50mhz_orbital"]["hold_slack_ns"]),
         "fast_m40c_hold_slack_ns": float(st5["fast_1p32V_m40C_hold_signoff"]["hold_slack_ns"]),
         "klayout_deep_drc_violations": int(asic["klayout_sg13g2_drc"]["feol_beol_antenna_drc_violations"]),
         "netgen_lvs_mismatches": int(asic["netgen_transistor_lvs"]["lvs_mismatches"]),
@@ -171,5 +175,5 @@ def run_ec3_gate38c_verification(write_seals: bool = True) -> Dict[str, object]:
 
 if __name__ == "__main__":
     rep = run_ec3_gate38c_verification(write_seals=True)
-    print(f"[EC3-GATE38C-VERIFY] passed={rep['passed']} fmax={rep['ec3_monolithic_sg13g2_silicon']['typ_83p33mhz_fmax_mhz']} MHz")
+    print(f"[EC3-GATE38C-VERIFY] passed={rep['passed']} fmax={rep['ec3_monolithic_sg13g2_silicon']['typ_80mhz_fmax_mhz']} MHz")
     sys.exit(0 if rep["passed"] else 1)

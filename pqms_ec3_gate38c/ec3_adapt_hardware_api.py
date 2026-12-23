@@ -161,7 +161,7 @@ class Ec3AdaptGateTwin:
             "admitted": True,
             "slverr_sigbus": False,
             "dwell_cycles": 8,
-            "dwell_time_ns_at_83p33mhz": 96.0,
+            "dwell_time_ns_at_80mhz": 100.0,
             "active_domain": self.active_domain,
             "profile_name": target.name,
             "chain_tag_hex": f"0x{self.chain_tag:08X}",

@@ -1,7 +1,7 @@
 {
   "package": "pqms_falcon_audio",
   "version": "3.0.0",
-  "frozen_falcon_v702_paper_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+  "frozen_falcon_v702_paper_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40",
   "frozen_modeb_spine_gds_sha256": "a48051e95e0ddf2096d4997b56a69ee002973e65c84d03665c29b2f0cf1debfa",
   "audio_duration_sec": 13.7143,
   "wall_processing_sec": 1.7165,

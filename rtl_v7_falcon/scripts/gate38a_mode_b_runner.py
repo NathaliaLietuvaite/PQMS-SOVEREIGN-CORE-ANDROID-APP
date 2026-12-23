@@ -76,7 +76,7 @@ GOLD_TILE_TYP_LOG = (
 )
 LINUX_GOLD_DST = Path("/home/nathalia/vmax_workspace/gold_archives/jedi_central_spine_modeB_100mhz_20261208")
 WIN_GOLD_DST = Path(
-    "/mnt/c/Users/Uwe/.gemini/antigravity/scratch/vmax_gold_archives/jedi_central_spine_modeB_100mhz_20261208"
+    "/mnt/c/vmax_gold_archives/jedi_central_spine_modeB_100mhz_20261208"
 )
 
 

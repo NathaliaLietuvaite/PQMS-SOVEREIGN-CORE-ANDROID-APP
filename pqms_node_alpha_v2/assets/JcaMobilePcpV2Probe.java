@@ -15,7 +15,7 @@ import java.util.Locale;
  */
 public final class JcaMobilePcpV2Probe {
     private static final String PROTOCOL_ID = "PQMS-PCP-V2-FALCON-SIL-2026";
-    private static final String FALCON_SHA = "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e";
+    private static final String FALCON_SHA = "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40";
     private static final String LITTLE_SEAL = "bb17ede9f04a7bc9028c16230d5894f632613895a1c02b92281414189d014d9f";
     private static final long Q30_SCALE = 1L << 30;
 

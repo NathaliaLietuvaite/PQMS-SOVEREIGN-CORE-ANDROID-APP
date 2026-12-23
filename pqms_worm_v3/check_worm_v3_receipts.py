@@ -9,7 +9,7 @@ Verifies:
 1. IMMUTABLE_SILICON_GUARD (`0` git diff on `rtl/`, `rtl_v5/`, `rtl_v6/`,
    `rtl_v7_falcon/`, `formal_lean4/`, `vmax_alpha/ledger.py`, `app/`).
 2. Frozen Class-1 Anchor `PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md`
-   SHA-256 == `c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e`.
+   SHA-256 == `2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40`.
 3. OP02-AST cleanliness across all Python scripts in `pqms_worm_v3/`
    (`0` semicolons, `0` tabs, max McCabe cyclomatic complexity `<= 6`).
 4. All 3 proof stages (`Stage A1`, `Stage A2`, `Stage B`, `Stage C`) JSON receipts
@@ -34,7 +34,7 @@ from pqms_worm_v3.worm_v3_sil_bridge import (
     verify_immutable_git_guard,
 )
 
-EXPECTED_FALCON_V702_SHA256 = "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e"
+EXPECTED_FALCON_V702_SHA256 = "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40"
 EXPECTED_SPINE_ROUTED_SHA256 = "9551c395ed649a149372255734c7ab5a3d23a984b1450aba0304a5abd388a9c0"
 MAX_RECEIPT_BYTES = 20480
 

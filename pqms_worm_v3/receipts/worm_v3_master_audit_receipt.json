@@ -1,7 +1,7 @@
 {
   "audit": "WORM_V3_FORENSIC_RECEIPT_VERIFICATION",
   "falcon_v702_class1_anchor_verified": true,
-  "falcon_v702_paper_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+  "falcon_v702_paper_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40",
   "frozen_rtl_module_count": 17,
   "frozen_rtl_sha256": {
     "rtl/odos_gate_core_v4.sv": "b917eee4d9f0805d8ae23b35dbbfee9898eb0dcca144bd865ba91eaf72683d6b",

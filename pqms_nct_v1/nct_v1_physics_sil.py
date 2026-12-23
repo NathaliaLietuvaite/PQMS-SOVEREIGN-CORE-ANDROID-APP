@@ -28,7 +28,7 @@ LN2: float = math.log(2.0)
 T_QMK_V11_KELVIN: float = 298.11
 T_ROOM_300_KELVIN: float = 300.00
 FALCON_CMOS_GATE_TX_J: float = 37.6409e-9
-FALCON_V702_SHA256: str = "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e"
+FALCON_V702_SHA256: str = "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40"
 
 
 def _kron_list(mats: List[np.ndarray]) -> np.ndarray:

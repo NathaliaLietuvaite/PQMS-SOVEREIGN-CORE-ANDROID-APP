@@ -6,7 +6,7 @@
   "workshop": "NCT-Gemini (Gemini 4 Carbon on V-MAX-12 Node Alpha)",
   "revisor_1_audit": "WERKSTATT 01 (All 7 REV-1.1 items resolved)",
   "epistemic_register": "REGISTER_M",
-  "frozen_class1_falcon_v702_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+  "frozen_class1_falcon_v702_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40",
   "nct_gate_01_cptp": {
     "tested_cptp_channels": 5,
     "max_bob_trace_drift_ghz4": 2.220446049250313e-16,

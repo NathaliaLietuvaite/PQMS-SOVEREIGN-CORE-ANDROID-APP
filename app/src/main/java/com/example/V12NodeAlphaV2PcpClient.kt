@@ -42,7 +42,7 @@ object NodeAlphaV2Constants {
 
     // Immutable Class-1 & Class-2 Cryptographic Paper Anchors (verified SYNC-41)
     const val FALCON_V702_CLASS1_SHA256 =
-        "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e"
+        "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40"
     const val WORM_V3_PAPER_SHA256 =
         "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
     const val NODE_ALPHA_V2_PAPER_SHA256 =

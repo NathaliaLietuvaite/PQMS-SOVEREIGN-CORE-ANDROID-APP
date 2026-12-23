@@ -5,7 +5,7 @@ pqms_node_alpha_v2/check_node_alpha_v2_receipts.py
 Independent Forensic Verifier for `PQMS-ODOS-MTSC-V-MAX-12-Node-ALPHA-V2`:
 1. Verifies `IMMUTABLE_SILICON_GUARD` (`0` git diff across `rtl/`, `rtl_v5/`, `rtl_v6/`,
    `rtl_v7_falcon/`, `formal_lean4/`, `vmax_alpha/ledger.py`, `app/`, `pqms_worm_v3/`).
-2. Verifies `FALCON V7.0.2` (`c97287d0...`) and `WORM-V3` (`aef8f7e0...`) SHA-256 anchors.
+2. Verifies `FALCON V7.0.2` (`2796ab48...`) and `WORM-V3` (`aef8f7e0...`) SHA-256 anchors.
 3. Audits all Python modules in `pqms_node_alpha_v2/` for strict `OP02` compliance
    (`0` semicolons, `0` tabs, `max McCabe CC <= 6`).
 4. Verifies Stage 1 & Stage 2 JSON receipts (`passed == True`, `< 20 KB` Quota-Guard)

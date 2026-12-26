@@ -55,7 +55,7 @@ object NodeAlphaV2Constants {
     const val GATE40_EC4_GDS_SHA256 =
         "804cfb158d7bc21a8eac14819645630619dc4d41e4f4a446af60abc0e4f21f2c"
     const val GATE40_V2_PAPER_SHA256 =
-        "7d1220d29b1db5696577589cad785bd0892dd61cc25d87c649481b5c1fc891e2"
+        "d13f29f9c5732d474c181480be068c4a8f9d3c0b2346a523c2ac941da6ba9d15"
     const val WORM_V3_PAPER_SHA256 =
         "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
     const val NODE_ALPHA_V2_PAPER_SHA256 =

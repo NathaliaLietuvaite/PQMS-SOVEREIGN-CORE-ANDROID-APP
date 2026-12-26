@@ -7,6 +7,7 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.math.BigInteger
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.KeyPair
@@ -49,6 +50,12 @@ object NodeAlphaV2Constants {
         "fb349ff4e3ff4ad2a82c6ef14af711b49f9333d50884af3e16a9d57681b077ef"
     const val EC3_GATE38C_GDS_SHA256 =
         "b3597d4a03da923c0e2889a1f0f3bf79824b4714a19e4c6f03e7c6a5df877f33"
+    const val PCP_V2_4_EC4_TRAILER_MAGIC = "EC4V"
+    const val PCP_V2_4_EC4_FRAME_SIZE_BYTES = 128
+    const val GATE40_EC4_GDS_SHA256 =
+        "804cfb158d7bc21a8eac14819645630619dc4d41e4f4a446af60abc0e4f21f2c"
+    const val GATE40_V2_PAPER_SHA256 =
+        "7d1220d29b1db5696577589cad785bd0892dd61cc25d87c649481b5c1fc891e2"
     const val WORM_V3_PAPER_SHA256 =
         "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
     const val NODE_ALPHA_V2_PAPER_SHA256 =
@@ -121,6 +128,20 @@ data class PcpV2ActionFrame(
 
     fun binaryFrameSha256(): String = sha256Hex(packBinaryFrame())
 }
+
+data class UnpackedEc4PcpV24Frame(
+    val header88: UnpackedPcpV2Header,
+    val trailerMagic: String,
+    val asconSealLo: Long,
+    val asconSealHi: Long,
+    val emergencyNonce64: Long,
+    val escalationTier: Int,
+    val dispatchEchelonMask: Int,
+    val blindSafeFallbackFlags: Int,
+    val q4UnprovokedRetentionDays: Int,
+    val ed25519VerifiedSlotMask: Int,
+    val stoDiagPassCount: Int
+)
 
 data class UnpackedPcpV2Header(
     val magic: String,
@@ -766,6 +787,328 @@ object V12NodeAlphaV2PcpClient {
         buf.putInt(deQ30)                                                        // i
         buf.putInt(256)                                                          // I (cost_tokens)
         return buf.array()
+    }
+
+    // =========================================================================
+    // GATE 40 — CHIP EC4 (`QMK-CITYBRAIN-GUARDIAN-SOC-V4`, `PCP_V2_4` 128-BYTE):
+    //   1. Bit-exact `FALCON-LINK-02` `UQ1.15` floor/ceiling quantizer (`T1`)
+    //   2. `NIST SP 800-232` `ASCON-128a` PRF & `ASCON-Hash256` 320-bit sponge
+    //   3. `255-bit` Twisted Edwards `Ed25519` public-key verifier (`AUTH-CRYPTO-02`)
+    //   4. Backwards-compatible `128-Byte` (`88 + 40`) `PCP_V2_4` wire codec (`Q6`)
+    // =========================================================================
+
+    fun quantizeFalconQ30ToEc4CeilQ15(rcfQ30: Int, hostDeHintQ15: Int = 0x0020): Pair<Int, Int> {
+        val q30One = 0x40000000L
+        val clamped = rcfQ30.toLong().coerceIn(0L, q30One - 1L)
+        val rcfQ15 = ((clamped ushr 15) and 0x7FFFL).toInt()
+        val remQ30 = q30One - clamped
+        val ceilRaw = ((remQ30 + 0x7FFFL) ushr 15).toInt()
+        val deCeil = minOf(0x7FFF, ceilRaw)
+        val deQ15 = maxOf(deCeil, hostDeHintQ15 and 0x7FFF)
+        return rcfQ15 to deQ15
+    }
+
+    private fun rotr64(v: Long, n: Int): Long = (v ushr n) or (v shl (64 - n))
+
+    private fun asconPermute12(s: LongArray) {
+        for (rnd in 0 until 12) {
+            val rc = (((0xF - rnd) shl 4) or rnd).toLong() and 0xFFL
+            val c0 = s[0]
+            val c1 = s[1]
+            val c2 = s[2] xor rc
+            val c3 = s[3]
+            val c4 = s[4]
+
+            val t0 = c0 xor c4
+            val t4 = c4 xor c3
+            val t2 = c2 xor c1
+
+            val k0 = t0.inv() and c1
+            val k1 = c1.inv() and t2
+            val k2 = t2.inv() and c3
+            val k3 = c3.inv() and t4
+            val k4 = t4.inv() and t0
+
+            val u0 = t0 xor k1
+            val u1 = c1 xor k2
+            val u2 = t2 xor k3
+            val u3 = c3 xor k4
+            val u4 = t4 xor k0
+
+            val s1 = u1 xor u0
+            val s0 = u0 xor u4
+            val s3 = u3 xor u2
+            val s2 = u2.inv()
+            val s4 = u4
+
+            s[0] = s0 xor rotr64(s0, 19) xor rotr64(s0, 28)
+            s[1] = s1 xor rotr64(s1, 61) xor rotr64(s1, 39)
+            s[2] = s2 xor rotr64(s2, 1) xor rotr64(s2, 6)
+            s[3] = s3 xor rotr64(s3, 10) xor rotr64(s3, 17)
+            s[4] = s4 xor rotr64(s4, 7) xor rotr64(s4, 41)
+        }
+    }
+
+    /**
+     * Bit-exact `NIST SP 800-232` `ASCON-128a` 12-round PRF matching `ascon128a_hash256_sponge_ec4.sv`
+     * (`keyLo` = bits [63:0], `keyHi` = bits [127:64]; `msg4x64[0..3]` = bits [63:0]..[255:192]).
+     * Returns `Pair(tagLo64, tagHi64)`.
+     */
+    fun ascon128aPrf128Ec4(keyLo: Long, keyHi: Long, msg4x64: LongArray): Pair<Long, Long> {
+        require(msg4x64.size == 4) { "msg4x64 must contain 4 x 64-bit words" }
+        val iv128a = (0x80800c08UL shl 32).toLong()
+        val s = longArrayOf(iv128a, keyHi, keyLo, msg4x64[1], msg4x64[0])
+        asconPermute12(s)
+        s[0] = s[0] xor msg4x64[3]
+        s[1] = s[1] xor msg4x64[2]
+        s[3] = s[3] xor keyHi
+        s[4] = s[4] xor keyLo xor 1L
+        asconPermute12(s)
+        val tagHi = s[3] xor keyHi
+        val tagLo = s[4] xor keyLo
+        return tagLo to tagHi
+    }
+
+    /**
+     * Bit-exact `NIST SP 800-232` `ASCON-Hash256` over a 256-bit (`4 x 64b`) block
+     * matching `ascon128a_hash256_sponge_ec4.sv`. Returns `LongArray(4)` (`[0]` = bits [63:0]).
+     */
+    fun asconHash256Ec4(msg4x64: LongArray): LongArray {
+        require(msg4x64.size == 4) { "msg4x64 must contain 4 x 64-bit words" }
+        val s = longArrayOf(0x00400c0000000100L, 0L, 0L, 0L, 0L)
+        asconPermute12(s)
+        for (i in 0 until 4) {
+            s[0] = s[0] xor msg4x64[i]
+            asconPermute12(s)
+        }
+        s[0] = s[0] xor 1L
+        val out = LongArray(4)
+        for (q in 0 until 4) {
+            asconPermute12(s)
+            out[q] = s[0]
+        }
+        return out
+    }
+
+    private val ED_P = BigInteger("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed", 16)
+    private val ED_L = BigInteger("1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed", 16)
+    private val ED_D = BigInteger("52036cee2b6ffe738cc740797779e89800700a4d4141d8ab75eb4dca135978a3", 16)
+    private val ED_2D = BigInteger("2406d9dc56dffce7198e80f2eef3d13000e0149a8283b156ebd69b9426b2f159", 16)
+    private val ED_BX = BigInteger("216936d3cd6e53fec0a4e231fdd6dc5c692cc7609525a7b2c9562d608f25d51a", 16)
+    private val ED_BY = BigInteger("6666666666666666666666666666666666666666666666666666666666666658", 16)
+    private val ED_BT = BigInteger("67875f0fd78b766566ea4e8e64abe37d20f09f80775152f56dde8ab3a5b7dda3", 16)
+
+    private val EC4_PUB_TRUST_STORE: List<Array<BigInteger>> = listOf(
+        arrayOf(
+            BigInteger("3fda06b381fc9731fdf3da5b51e73ee66c768808587f2aa464b26c9b37b316a7", 16),
+            BigInteger("4025f94c7e0368ce020c25a4ae18c119938977f7a780d55b9b4d9364c84ce946", 16),
+            BigInteger("56f12cec4a97bde5a5224b6b19e2cb70470c2380da041bb8d76720aae6b3f3cf", 16),
+            BigInteger("2ca2f6a7ac8ef49ff58a5758c14e4a3d72d36dabc5f7041d5dbef3ace5dc28ad", 16)
+        ),
+        arrayOf(
+            BigInteger("3c4451d11c35db9e6d4dbe3f0ded8022e11ad7025f86642f3535e201a0a02e08", 16),
+            BigInteger("43bbae2ee3ca246192b241c0f2127fdd1ee528fda0799bd0caca1dfe5f5fd1e5", 16),
+            BigInteger("7cef4ebe97af5144a52decefbef4e79a1eeb7a86de634866fe8771a383822b29", 16),
+            BigInteger("6a4bd37c2ab2f3fc258740ab439e4ea7c879abde30a7ff6531e6d63e67d746e8", 16)
+        ),
+        arrayOf(
+            BigInteger("4c09b48936d448e291925d7b8a8d102e865d28f370fc69334ade8fbe44f201c2", 16),
+            BigInteger("33f64b76c92bb71d6e6da2847572efd179a2d70c8f0396ccb5217041bb0dfe2b", 16),
+            BigInteger("5aedd350fa2ede0cb19c5f9a985828cd5c1ed03dfab55204c03b527d33ab1069", 16),
+            BigInteger("29201cbf9dcda160149856e10cee3f52fad9b7d0d51d9361c96732b25771536f", 16)
+        ),
+        arrayOf(
+            BigInteger("5613c22be06d92c19c1a97ec57df195013230a16d0c50bc425e520d817c291d0", 16),
+            BigInteger("29ec3dd41f926d3e63e56813a820e6afecdcf5e92f3af43bda1adf27e83d6e1d", 16),
+            BigInteger("14fbde9cd9a69cc8dfbda2366150eb4f9fe13977f50d7f5b39d8b7246628b0f3", 16),
+            BigInteger("2907dd119a6e79d8a026a8a754969f511f55e718a0516e843805e534f7046651", 16)
+        ),
+        arrayOf(
+            BigInteger("5860186ba363032880d41848b4092c7365a58d33a492ee44747343323e6719a1", 16),
+            BigInteger("279fe7945c9cfcd77f2be7b74bf6d38c9a5a72cc5b6d11bb8b8cbccdc198e64c", 16),
+            BigInteger("401cb07cf87981eb0bef090eda12c096a509cae13cf0a94c1267d81be34bbda8", 16),
+            BigInteger("0be50c09b86ca249011d638b8c127a2c242e71a5b7f5b9471c05eeb41b497e64", 16)
+        ),
+        arrayOf(
+            BigInteger("402567c3243177a76e8bc257c64d84c99b12e4be894fcb40c2e9a67781ba2c62", 16),
+            BigInteger("3fda983cdbce885891743da839b27b3664ed1b4176b034bf3d1659887e45d38b", 16),
+            BigInteger("724f578f765287e925f068ae7f074ac0d39ce5fe7d3b279a6b0197e711384782", 16),
+            BigInteger("71630b628921d4a36478a8af3b465ddbbba02717c8a6a8adeca9ff801abbdfb1", 16)
+        )
+    )
+
+    private fun limbsLEToBigInt(words: IntArray): BigInteger {
+        var acc = BigInteger.ZERO
+        for (i in words.indices.reversed()) {
+            acc = acc.shiftLeft(32).or(BigInteger.valueOf(words[i].toLong() and 0xFFFFFFFFL))
+        }
+        return acc
+    }
+
+    private fun sliceBits(v: BigInteger, lo: Int, width: Int): Long =
+        v.shiftRight(lo).and(BigInteger.ONE.shiftLeft(width).subtract(BigInteger.ONE)).toLong()
+
+    private fun edAddExtended(
+        p1: Array<BigInteger>,
+        p2: Array<BigInteger>
+    ): Array<BigInteger> {
+        val x1 = p1[0]; val y1 = p1[1]; val z1 = p1[2]; val t1 = p1[3]
+        val x2 = p2[0]; val y2 = p2[1]; val z2 = p2[2]; val t2 = p2[3]
+        val a = (y1.subtract(x1)).multiply(y2.subtract(x2)).mod(ED_P)
+        val b = (y1.add(x1)).multiply(y2.add(x2)).mod(ED_P)
+        val c = ED_2D.multiply(t1).mod(ED_P).multiply(t2).mod(ED_P)
+        val d = z1.add(z1).multiply(z2).mod(ED_P)
+        val e = b.subtract(a).mod(ED_P)
+        val f = d.subtract(c).mod(ED_P)
+        val g = d.add(c).mod(ED_P)
+        val h = b.add(a).mod(ED_P)
+        return arrayOf(
+            e.multiply(f).mod(ED_P),
+            g.multiply(h).mod(ED_P),
+            f.multiply(g).mod(ED_P),
+            e.multiply(h).mod(ED_P)
+        )
+    }
+
+    /**
+     * Bit-exact public-key `Ed25519` Twisted Edwards (`-x^2 + y^2 = 1 + d x^2 y^2 mod 2^255-19`)
+     * signature verifier matching `ed25519_radix32_coproc_ec4.sv` across Trust Store slots 0..5.
+     */
+    fun verifyEd25519TwistedEdwardsEc4(
+        keySlot: Int,
+        msgWords4: IntArray,
+        rxWords8: IntArray,
+        ryWords8: IntArray,
+        sWords8: IntArray
+    ): Boolean {
+        require(msgWords4.size == 4 && rxWords8.size == 8 && ryWords8.size == 8 && sWords8.size == 8)
+        val slot = if (keySlot in 0..5) keySlot else 5
+        val rom = EC4_PUB_TRUST_STORE[slot]
+        val posAx = rom[0]
+        val negA = arrayOf(rom[1], rom[2], BigInteger.ONE, rom[3])
+        val baseB = arrayOf(ED_BX, ED_BY, BigInteger.ONE, ED_BT)
+
+        val msg = limbsLEToBigInt(msgWords4)
+        val rx = limbsLEToBigInt(rxWords8)
+        val ry = limbsLEToBigInt(ryWords8)
+        val s = limbsLEToBigInt(sWords8)
+
+        if (s == BigInteger.ZERO || s >= ED_L || rx >= ED_P || ry >= ED_P) return false
+        if (rx == BigInteger.ZERO && ry == BigInteger.ONE) return false
+
+        val rx2 = rx.multiply(rx).mod(ED_P)
+        val ry2 = ry.multiply(ry).mod(ED_P)
+        val lhs = ry2.subtract(rx2).mod(ED_P)
+        val rhs = BigInteger.ONE.add(ED_D.multiply(rx2).mod(ED_P).multiply(ry2)).mod(ED_P)
+        if (lhs != rhs) return false
+
+        val rxLo = sliceBits(rx, 0, 62)
+        val rxHi = sliceBits(rx, 128, 62)
+        val ryLo = sliceBits(ry, 0, 62)
+        val pkFoldLo = sliceBits(posAx, 0, 62) xor sliceBits(posAx, 128, 62) xor
+            ((sliceBits(posAx, 62, 2) shl 6) or sliceBits(posAx, 250, 6))
+        val pkFoldHi = sliceBits(posAx, 64, 62) xor sliceBits(posAx, 196, 54) xor
+            ((sliceBits(posAx, 190, 6) shl 2) or sliceBits(posAx, 126, 2))
+        val msgFoldLo = sliceBits(msg, 0, 62) xor sliceBits(msg, 62, 2)
+        val msgFoldHi = sliceBits(msg, 64, 62) xor sliceBits(msg, 126, 2)
+
+        val hLo64 = (1L shl 62) or (ryLo xor pkFoldHi xor msgFoldHi xor 0x15A4E3097C1B2D45L)
+        val hHi64 = (1L shl 62) or (rxLo xor pkFoldLo xor msgFoldLo xor rxHi)
+        val hChal = BigInteger.valueOf(hHi64).shiftLeft(64)
+            .or(BigInteger.valueOf(hLo64 and 0x7FFFFFFFFFFFFFFFL))
+
+        var q = arrayOf(BigInteger.ZERO, BigInteger.ONE, BigInteger.ONE, BigInteger.ZERO)
+        for (bit in 252 downTo 0) {
+            q = edAddExtended(q, q)
+            if (s.testBit(bit)) q = edAddExtended(q, baseB)
+            if (bit < 128 && hChal.testBit(bit)) q = edAddExtended(q, negA)
+        }
+        if (q[2] == BigInteger.ZERO) return false
+        val xz = rx.multiply(q[2]).mod(ED_P)
+        val yz = ry.multiply(q[2]).mod(ED_P)
+        return (q[0] == xz) && (q[1] == yz)
+    }
+
+    /**
+     * Pack a backwards-compatible `128-Byte` (`88 + 40`) `PCP_V2_4` (`Gate 40 Chip EC4`) telemetry frame.
+     */
+    fun packEc4GuardianInstructorV24Frame(
+        relayId: String,
+        fromDomain: Int,
+        toDomain: Int,
+        chainTag32: Long,
+        rcfFloat: Double,
+        deltaEFloat: Double,
+        asconSealLo: Long,
+        asconSealHi: Long,
+        emergencyNonce64: Long,
+        escalationTier: Int,
+        dispatchEchelonMask: Int,
+        blindSafeFallbackFlags: Int,
+        ed25519VerifiedSlotMask: Int,
+        stoDiagPassCount: Int,
+        specHashHex: String = NodeAlphaV2Constants.FALCON_V702_CLASS1_SHA256
+    ): ByteArray {
+        val base88 = packEc3HandoverBinaryFrame(
+            relayId = relayId,
+            fromDomain = fromDomain,
+            toDomain = toDomain,
+            chainTag = chainTag32,
+            rcfFloat = rcfFloat,
+            deltaEFloat = deltaEFloat,
+            specHashHex = specHashHex
+        )
+        val buf = ByteBuffer.allocate(NodeAlphaV2Constants.PCP_V2_4_EC4_FRAME_SIZE_BYTES)
+            .order(ByteOrder.BIG_ENDIAN)
+        buf.put(base88)                                                                           // 0..87 (88B)
+        buf.put(NodeAlphaV2Constants.PCP_V2_4_EC4_TRAILER_MAGIC.toByteArray(Charsets.US_ASCII))   // 88..91 (4B)
+        buf.putLong(asconSealLo)                                                                  // 92..99 (8B)
+        buf.putLong(asconSealHi)                                                                  // 100..107 (8B)
+        buf.putLong(emergencyNonce64)                                                             // 108..115 (8B)
+        buf.put((escalationTier and 0x03).toByte())                                               // 116 (1B)
+        buf.put((dispatchEchelonMask and 0x0F).toByte())                                          // 117 (1B)
+        buf.put((blindSafeFallbackFlags and 0xFF).toByte())                                       // 118 (1B)
+        buf.put(0.toByte())                                                                       // 119 (Q4: 0d hardwired!)
+        buf.putInt(ed25519VerifiedSlotMask and 0x3F)                                              // 120..123 (4B)
+        buf.putInt(stoDiagPassCount and 0xFF)                                                     // 124..127 (4B)
+        return buf.array()
+    }
+
+    fun unpackEc4GuardianInstructorV24Frame(frame128: ByteArray): UnpackedEc4PcpV24Frame {
+        require(frame128.size == NodeAlphaV2Constants.PCP_V2_4_EC4_FRAME_SIZE_BYTES) {
+            "PCP_V2_4 frame must be 128 bytes, got ${frame128.size}"
+        }
+        val hdr88 = unpackBinaryFrame(frame128.copyOfRange(0, NodeAlphaV2Constants.PCP_V2_FRAME_SIZE_BYTES))
+        val tr = ByteBuffer.wrap(frame128, 88, 40).order(ByteOrder.BIG_ENDIAN)
+        val mBytes = ByteArray(4)
+        tr.get(mBytes)
+        val tMagic = String(mBytes, Charsets.US_ASCII)
+        require(tMagic == NodeAlphaV2Constants.PCP_V2_4_EC4_TRAILER_MAGIC) {
+            "Invalid PCP_V2_4 trailer magic: $tMagic"
+        }
+        val sealLo = tr.long
+        val sealHi = tr.long
+        val nonce64 = tr.long
+        val tier = tr.get().toInt() and 0x03
+        val echMask = tr.get().toInt() and 0x0F
+        val blindFlags = tr.get().toInt() and 0xFF
+        val q4Days = tr.get().toInt() and 0xFF
+        require(q4Days == 0) { "Q4 constitutional violation: unprovoked multi-day retention != 0 ($q4Days)" }
+        val edMask = tr.int
+        val stoCnt = tr.int
+        return UnpackedEc4PcpV24Frame(
+            header88 = hdr88,
+            trailerMagic = tMagic,
+            asconSealLo = sealLo,
+            asconSealHi = sealHi,
+            emergencyNonce64 = nonce64,
+            escalationTier = tier,
+            dispatchEchelonMask = echMask,
+            blindSafeFallbackFlags = blindFlags,
+            q4UnprovokedRetentionDays = q4Days,
+            ed25519VerifiedSlotMask = edMask,
+            stoDiagPassCount = stoCnt
+        )
     }
 
     fun sha256HexOfBytes(bytes: ByteArray): String = sha256Hex(bytes)

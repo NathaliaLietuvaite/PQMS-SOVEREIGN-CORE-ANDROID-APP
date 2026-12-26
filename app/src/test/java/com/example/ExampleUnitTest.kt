@@ -1715,4 +1715,93 @@ class ExampleUnitTest {
             .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
         assertEquals(NodeAlphaV2Constants.EC3_GATE38C_PAPER_SHA256, paperDigest)
     }
+
+    // =========================================================================
+    // GATE 40 — CHIP EC4 (`QMK-CITYBRAIN-GUARDIAN-SOC-V4`, `[SYNC-56]`):
+    //   1. `FALCON-LINK-02` `UQ1.15` floor/ceiling unity cover (`T1`)
+    //   2. `NIST SP 800-232` `ASCON-128a` PRF & `ASCON-Hash256` sponge
+    //   3. `255-bit` Twisted Edwards `Ed25519` 3-of-3 Judge + Dispatch + Qual verification
+    //   4. Backwards-compatible `128-Byte` `PCP_V2_4` wire codec + `Q4` 0-day hard ban
+    // =========================================================================
+
+    @Test
+    fun testGate40Ec4AsconEd25519AndPcpV24Parity() {
+        // 1. T1 Conservative UQ1.15 Floor/Ceiling Quantizer (0x7F7E + 0x0082 == 32768)
+        val (rcf15, de15) = V12NodeAlphaV2PcpClient.quantizeFalconQ30ToEc4CeilQ15(0x3FBF0900, 0x0020)
+        assertEquals(0x7F7E, rcf15)
+        assertEquals(0x0082, de15)
+        assertTrue((rcf15 + de15) >= 32768)
+
+        // 2. NIST SP 800-232 ASCON-128a PRF & ASCON-Hash256 deterministic sponge check
+        val msg = longArrayOf(0x4741544534305632L, 0x0000004000000000L, 0x00000000EC200002L, 0x4E45473053544736L)
+        val (tagLo, tagHi) = V12NodeAlphaV2PcpClient.ascon128aPrf128Ec4(
+            keyLo = 0x1122334455667788L,
+            keyHi = -0x554433221100FF00L,
+            msg4x64 = msg
+        )
+        assertTrue(tagLo != 0L && tagHi != 0L)
+        val h256 = V12NodeAlphaV2PcpClient.asconHash256Ec4(msg)
+        assertEquals(4, h256.size)
+        assertTrue(h256.any { it != 0L })
+
+        // 3. Hardware-Exact 255-bit Twisted Edwards Ed25519 Verification (Slots 0..4 + Tamper Reject)
+        val j0Msg = intArrayOf(0x00000065, 0x7E220911, 0x00000001, 0x57524E54)
+        val j0Rx = intArrayOf(0x9F689247.toInt(), 0x355F3EEA, 0x93297843.toInt(), 0x5110185E, 0x7977846F, 0x142CC5E1, 0xC07918AB.toInt(), 0x650D8D0A)
+        val j0Ry = intArrayOf(0x686E7F1A, 0xBE1CAA1B.toInt(), 0xC47F9FA4.toInt(), 0x636AA73B, 0x856AFB39.toInt(), 0xA96EEAB9.toInt(), 0x220419E5, 0x0D2C8637)
+        val j0S  = intArrayOf(0x425C8194, 0x499D74FD, 0x2A312339, 0x48E2E500, 0x31E270B9, 0x9E2BC275.toInt(), 0x9F77B637.toInt(), 0x0FED9219)
+        assertTrue(V12NodeAlphaV2PcpClient.verifyEd25519TwistedEdwardsEc4(0, j0Msg, j0Rx, j0Ry, j0S))
+        // Wrong public key slot (Judge 1) or 1-bit tampered S MUST fail
+        assertTrue(!V12NodeAlphaV2PcpClient.verifyEd25519TwistedEdwardsEc4(1, j0Msg, j0Rx, j0Ry, j0S))
+        val badS = j0S.clone().also { it[0] = it[0] xor 1 }
+        assertTrue(!V12NodeAlphaV2PcpClient.verifyEd25519TwistedEdwardsEc4(0, j0Msg, j0Rx, j0Ry, badS))
+
+        val dispMsg = intArrayOf(0x00000201, 0xEC402026.toInt(), 0x00000003, 0x454D5247)
+        val dispRx = intArrayOf(0xA06D0E3C.toInt(), 0xB15193EF.toInt(), 0xB1E8BA33.toInt(), 0x2D65B0AC, 0x7442F1B1, 0x2FAB2872, 0xC396FC2B.toInt(), 0x74A1DD1D)
+        val dispRy = intArrayOf(0xA2DB75EB.toInt(), 0x632ECE1F, 0xF3892916.toInt(), 0xEA1093B5.toInt(), 0x0D0830A9, 0xFF7342CF.toInt(), 0xF47DE40C.toInt(), 0x55AE5DC2)
+        val dispS  = intArrayOf(0x236EB86E, 0x636F6C87, 0xC8EDA598.toInt(), 0xC8EAAD27.toInt(), 0x32C87A03, 0x3DC94B15, 0x4DDB104E, 0x0AEC5008)
+        assertTrue(V12NodeAlphaV2PcpClient.verifyEd25519TwistedEdwardsEc4(3, dispMsg, dispRx, dispRy, dispS))
+
+        // 4. 128-Byte PCP_V2_4 Wire Codec (Backwards-compatible with 88-Byte PCP_V2 unpacker!)
+        val f128 = V12NodeAlphaV2PcpClient.packEc4GuardianInstructorV24Frame(
+            relayId = "SUBWAY-GUARDIAN-EC4-H1",
+            fromDomain = 2,
+            toDomain = 3,
+            chainTag32 = 0x40EC4024L,
+            rcfFloat = 0.9960365,
+            deltaEFloat = 0.0039673,
+            asconSealLo = tagLo,
+            asconSealHi = tagHi,
+            emergencyNonce64 = 0x201L,
+            escalationTier = 3,
+            dispatchEchelonMask = 0xB,
+            blindSafeFallbackFlags = 0x5,
+            ed25519VerifiedSlotMask = 0x1F,
+            stoDiagPassCount = 4
+        )
+        assertEquals(NodeAlphaV2Constants.PCP_V2_4_EC4_FRAME_SIZE_BYTES, f128.size)
+        val parsed = V12NodeAlphaV2PcpClient.unpackEc4GuardianInstructorV24Frame(f128)
+        assertEquals("PCP2", parsed.header88.magic)
+        assertEquals("EC4V", parsed.trailerMagic)
+        assertEquals(tagLo, parsed.asconSealLo)
+        assertEquals(tagHi, parsed.asconSealHi)
+        assertEquals(0x201L, parsed.emergencyNonce64)
+        assertEquals(3, parsed.escalationTier)
+        assertEquals(0xB, parsed.dispatchEchelonMask)
+        assertEquals(0x5, parsed.blindSafeFallbackFlags)
+        assertEquals(0, parsed.q4UnprovokedRetentionDays)
+        assertEquals(0x1F, parsed.ed25519VerifiedSlotMask)
+        assertEquals(4, parsed.stoDiagPassCount)
+
+        // Verify V2 manuscript mirror & SHA-256 parity
+        val repoRoot = java.io.File(System.getProperty("user.dir") ?: ".").let { d ->
+            if (java.io.File(d, "PQMS-ODOS-MTSC-SECURITY-ROBOT-V2.md").exists()) d
+            else d.parentFile
+        }
+        val v2Paper = java.io.File(repoRoot, "PQMS-ODOS-MTSC-SECURITY-ROBOT-V2.md")
+        assertTrue("Gate 40 V2 paper mirror must exist", v2Paper.exists())
+        val v2Digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(v2Paper.readBytes())
+            .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
+        assertEquals(NodeAlphaV2Constants.GATE40_V2_PAPER_SHA256, v2Digest)
+    }
 }

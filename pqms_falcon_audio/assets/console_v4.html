@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="sand">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PQMS FALCON AUDIO V4.0 — Sovereign Neural Song &amp; 8-Track Studio</title>
+<style>
+  :root, html[data-theme="dark"] {
+    --bg: #0b1017;
+    --bg-grad: radial-gradient(circle at 15% 10%, #16103a 0%, #0b1017 55%, #06090e 100%);
+    --panel: #121a26;
+    --panel2: #172233;
+    --code-bg: #080c12;
+    --border: #26364d;
+    --text: #e6eef8;
+    --muted: #8ea3be;
+    --accent: #38bdf8;
+    --amber: #f59e0b;
+    --green: #22c55e;
+    --red: #ef4444;
+    --btn-primary: #0284c7;
+    --btn-primary-fg: #ffffff;
+    --chip0: #38bdf8;
+    --chip1: #a78bfa;
+    --chip2: #f472b6;
+    --chip3: #22c55e;
+  }
+  html[data-theme="sand"] {
+    --bg: #e6dfd1;
+    --bg-grad: linear-gradient(180deg, #ede6d9 0%, #e2d9c8 100%);
+    --panel: #f4efe6;
+    --panel2: #e4dbca;
+    --code-bg: #ded5c3;
+    --border: #c4b69f;
+    --text: #26211b;
+    --muted: #665b4d;
+    --accent: #8a4b22;
+    --amber: #825815;
+    --green: #256346;
+    --red: #9c2f27;
+    --btn-primary: #7c4a27;
+    --btn-primary-fg: #f4efe6;
+    --chip0: #1d5b79;
+    --chip1: #6b3fa0;
+    --chip2: #9c2f27;
+    --chip3: #256346;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; background: var(--bg-grad); background-color: var(--bg); color: var(--text); min-height: 100vh; }
+  header { padding: 14px 22px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+  .brand h1 { margin: 0; font-size: 17px; color: var(--accent); letter-spacing: 0.4px; }
+  .brand .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .hdr-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .mode-pill { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; font-family: monospace; border: 1px solid var(--border); }
+  .mode-pill.master { border-color: var(--green); color: var(--green); background: rgba(34, 197, 94, 0.12); }
+  .mode-pill.live { border-color: var(--amber); color: var(--amber); background: rgba(245, 158, 11, 0.14); }
+  .nav-tabs { max-width: 1380px; margin: 14px auto 0; padding: 0 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button, .btn-link { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px 13px; cursor: pointer; font-size: 12.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.12s; }
+  button:disabled { opacity: 0.55; cursor: wait; }
+  button.primary, .btn-link.primary { background: var(--btn-primary); color: var(--btn-primary-fg); border-color: var(--accent); }
+  button.tab-active { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent); }
+  button.warn { border-color: var(--amber); color: var(--amber); }
+  button.good { border-color: var(--green); color: var(--green); }
+  button.mute-on { background: var(--red); color: #fff; border-color: var(--red); }
+  button.solo-on { background: var(--amber); color: #fff; border-color: var(--amber); }
+  main { max-width: 1380px; margin: 14px auto 32px; padding: 0 18px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 16px; margin-bottom: 16px; }
+  .grid-create { display: grid; grid-template-columns: 1.15fr 1.1fr; gap: 18px; }
+  textarea, input[type=text], input[type=number], select { width: 100%; background: var(--code-bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px; font-size: 13px; font-family: inherit; }
+  textarea.lyrics { height: 465px; font-family: "JetBrains Mono", "Consolas", monospace; line-height: 1.5; resize: vertical; }
+  label.lbl { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
+  .genre-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .genre-card { background: var(--panel2); border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; text-align: left; display: block; width: 100%; }
+  .genre-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--code-bg); }
+  .genre-card .gt { font-size: 12px; font-weight: 700; color: var(--text); }
+  .genre-card .gs { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .voice-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; margin-top: 10px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+  .v-pill { padding: 5px 10px; font-size: 12px; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); cursor: pointer; }
+  .v-pill.active { background: var(--btn-primary); color: var(--btn-primary-fg); border-color: var(--accent); }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .dropzone { border: 1.5px dashed var(--border); border-radius: 8px; padding: 11px; font-size: 12px; color: var(--muted); margin-top: 10px; background: var(--code-bg); }
+  .progress-banner { background: var(--panel2); border: 1.5px solid var(--amber); border-radius: 9px; padding: 12px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .neural-badge { background: var(--panel2); border: 1px solid var(--green); border-radius: 8px; padding: 9px 13px; margin-top: 10px; font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin: 12px 0; }
+  .sec-block { background: var(--panel2); border: 1.5px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer; transition: transform 0.1s; }
+  .sec-block:hover { transform: translateY(-1px); }
+  .sec-block.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .sec-block.amber { border-color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+  .sec-title { font-size: 12.5px; font-weight: 700; }
+  .sec-meta { font-size: 11px; color: var(--muted); font-family: monospace; margin-top: 4px; }
+  .eco-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--code-bg); border: 1px solid var(--border); margin-bottom: 14px; }
+  .console-layout { display: grid; grid-template-columns: 3.1fr 1fr; gap: 14px; }
+  .strips-grid { display: grid; grid-template-columns: repeat(8, minmax(92px, 1fr)); gap: 8px; overflow-x: auto; }
+  .strip { background: var(--panel2); border: 1px solid var(--border); border-top: 3.5px solid var(--chip0); border-radius: 8px; padding: 9px 7px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+  .strip.chip1 { border-top-color: var(--chip1); }
+  .strip.chip2 { border-top-color: var(--chip2); }
+  .strip.chip3 { border-top-color: var(--chip3); }
+  .strip-name { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip-chip { font-size: 10px; color: var(--muted); font-family: monospace; }
+  .ms-row { display: flex; gap: 4px; justify-content: center; }
+  .ms-row button { padding: 3px 8px; font-size: 11px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .val-mono { font-family: monospace; font-size: 11px; color: var(--muted); }
+  .macros-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .footer-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+  .ampel { font-family: monospace; font-size: 12.5px; font-weight: 700; color: var(--green); }
+  .expert-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+  .exp-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 7px; padding: 9px; font-size: 11.5px; }
+  pre.telem { background: var(--code-bg); border: 1px solid var(--border); border-radius: 7px; padding: 10px; font-size: 11.5px; max-height: 250px; overflow: auto; color: var(--accent); margin: 0; }
+  .hidden { display: none !important; }
+  @media (max-width: 1060px) {
+    .grid-create, .console-layout { grid-template-columns: 1fr; }
+    .genre-grid { grid-template-columns: repeat(2, 1fr); }
+    .expert-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>PQMS FALCON AUDIO V4.0 — SOVEREIGN SONG &amp; 8-TRACK STUDIO</h1>
+    <div class="sub">ACE-Step 1.5 Neural Singer/Band (RTX 4060 Ti) → htdemucs_6s 8-Stem Split → 4x FALCON V7.0.2 Mastering (Ryzen 9 5950X)</div>
+  </div>
+  <div class="hdr-right">
+    <span id="listenModePill" class="mode-pill master">✓ 4-CHIP FALCON MASTER (-14.0 LUFS)</span>
+    <button id="themeToggleBtn" onclick="toggleTheme()">🌙 Cyberpunk Dark</button>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button id="tabBtnCreate" onclick="showTab('create')">1. Erstellen (Text &amp; Stimme → Echtes Lied)</button>
+  <button id="tabBtnTune" class="tab-active" onclick="showTab('tune')">2. Tunen (8-Spur FALCON Producer-Deck)</button>
+  <button id="tabBtnExpert" onclick="toggleExpert()">⚙ Experten-Rack</button>
+</div>
+
+<main>
+  <div id="progressBanner" class="progress-banner hidden">
+    <div>
+      <strong id="busyStageTitle" style="color:var(--amber);font-size:13.5px;">KI-Studio produziert...</strong>
+      <div id="busyLabel" style="font-size:12px;color:var(--muted);margin-top:3px;"></div>
+    </div>
+    <div id="busyClock" style="font-family:monospace;font-size:16px;font-weight:700;color:var(--accent);">00:00</div>
+  </div>
+
+  <section id="viewCreate" class="card hidden">
+    <div class="grid-create">
+      <div>
+        <div class="row-2" style="margin-bottom:6px;">
+          <div>
+            <label class="lbl" style="margin-top:0;">Song-Titel</label>
+            <input type="text" id="inTitle" value="The Truth Just Has To Be True" />
+          </div>
+          <div>
+            <label class="lbl" style="margin-top:0;">Gesangs-Sprache</label>
+            <select id="inLang">
+              <option value="auto" selected>Auto-Erkennung (EN / DE)</option>
+              <option value="en">Englisch (English)</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </div>
+        </div>
+        <label class="lbl">Liedtext — einfach mit (Verse 1), (Chorus), (Bridge), (Outro)</label>
+        <textarea id="inLyrics" class="lyrics"></textarea>
+      </div>
+
+      <div>
+        <label class="lbl" style="margin-top:0;">1. Musikstil / Genre wählen (1-Klick Vorlage)</label>
+        <div class="genre-grid" id="genreCardsGrid">
+          <button type="button" class="genre-card active" data-genre="dark_americana_blues" onclick="pickGenre('dark_americana_blues', 78, 'F#m', 'Slow Gravitational Blues-Rock / Dark Americana, Röhrenwärme, leerer Raum in der Bridge')">
+            <div class="gt">🎸 Dark Americana Blues</div>
+            <div class="gs">Röhrengitarre, Orgel, tiefer Bass (78 BPM)</div>
+          </button>
+          <button type="button" class="genre-card" data-genre="acoustic_folk" onclick="pickGenre('acoustic_folk', 84, 'Am', 'Intime Akustik-Folk-Ballade, gezupfte Gitarre, warmes Cello, ehrliches Storytelling')">
+            <div class="gt">🪕 Acoustic Folk Ballade</div>
+            <div class="gs">Akustikgitarre, Kontrabass, Cello (84 BPM)</div>
+          </button>
+          <button type="button" class="genre-card" data-genre="classic_rock" onclick="pickGenre('classic_rock', 110, 'Em', 'Kraftvoller Classic Rock, treibende Drums, warme Crunch-Gitarren &amp; Melodie-Solo')">
+            <div class="gt">⚡ Classic Rock Anthem</div>
+            <div class="gs">Live-Drums, Röhren-Crunch &amp; Solo (110 BPM)</div>
+          </button>
+          <button type="button" class="genre-card" data-genre="country_story" onclick="pickGenre('country_story', 92, 'D', 'Authentischer Outlaw Country, Akustik-Strumming, Pedal Steel &amp; Telecaster')">
+            <div class="gt">🤠 Country / Outlaw</div>
+            <div class="gs">Akustik, Pedal Steel &amp; Telecaster (92 BPM)</div>
+          </button>
+          <button type="button" class="genre-card" data-genre="soul_gospel" onclick="pickGenre('soul_gospel', 82, 'Gm', 'Warmer Analog-Soul &amp; Gospel-Groove, Fender Rhodes, Hammond B3 &amp; tiefer Bass')">
+            <div class="gt">🎹 Warm Soul / Gospel</div>
+            <div class="gs">Rhodes, Hammond-Orgel &amp; Groove (82 BPM)</div>
+          </button>
+          <button type="button" class="genre-card" data-genre="cinematic_synth" onclick="pickGenre('cinematic_synth', 94, 'Cm', 'Atmosphärisches Cinematic-Drama, tiefer Sub-Bass, Streicher &amp; weiter Raum')">
+            <div class="gt">🌌 Cinematic / Synth</div>
+            <div class="gs">Sub-Bass, Streicher &amp; Weite (94 BPM)</div>
+          </button>
+        </div>
+
+        <label class="lbl">2. Eigene Song-Idee &amp; Stimmung (Freitext-Verfeinerung)</label>
+        <input type="text" id="inStyle" value="Slow Gravitational Blues-Rock / Dark Americana, Röhrenwärme, leerer Raum in der Bridge" />
+
+        <div class="voice-box">
+          <label class="lbl" style="margin-top:0;">3. Stimmen-Auswahl (Besetzung × Stimmlage × Klangfarbe)</label>
+          <div class="pill-row" id="pillsEnsemble">
+            <button type="button" class="v-pill active" data-val="female" onclick="pickPill('pillsEnsemble','female')">Frau (Solo)</button>
+            <button type="button" class="v-pill" data-val="male" onclick="pickPill('pillsEnsemble','male')">Mann (Solo)</button>
+            <button type="button" class="v-pill" data-val="duet" onclick="pickPill('pillsEnsemble','duet')">Duett (M + W)</button>
+            <button type="button" class="v-pill" data-val="choir" onclick="pickPill('pillsEnsemble','choir')">Chor / Ensemble</button>
+          </div>
+          <div class="pill-row" id="pillsRange">
+            <button type="button" class="v-pill active" data-val="low" onclick="pickPill('pillsRange','low')">Tief (Alt / Bariton)</button>
+            <button type="button" class="v-pill" data-val="mid" onclick="pickPill('pillsRange','mid')">Mittel (Mezzo / Tenor)</button>
+            <button type="button" class="v-pill" data-val="high" onclick="pickPill('pillsRange','high')">Hoch (Sopran / Tenor+)</button>
+          </div>
+          <div class="pill-row" id="pillsChar" style="margin-bottom:0;">
+            <button type="button" class="v-pill active" data-val="raspy_blues" onclick="pickPill('pillsChar','raspy_blues')">Rau &amp; Bluesig</button>
+            <button type="button" class="v-pill" data-val="warm_soul" onclick="pickPill('pillsChar','warm_soul')">Warm &amp; Soulful</button>
+            <button type="button" class="v-pill" data-val="clear_intimate" onclick="pickPill('pillsChar','clear_intimate')">Klar &amp; Intim</button>
+            <button type="button" class="v-pill" data-val="powerful_epic" onclick="pickPill('pillsChar','powerful_epic')">Kraftvoll &amp; Episch</button>
+          </div>
+        </div>
+
+        <div class="row-3">
+          <div>
+            <label class="lbl">Tonart</label>
+            <select id="inKey">
+              <option value="AUTO">Auto (Genre-Ideal)</option>
+              <option value="F#m" selected>F#-Moll (46.25 Hz)</option>
+              <option value="Dm">D-Moll</option>
+              <option value="Am">A-Moll</option>
+              <option value="Em">E-Moll</option>
+              <option value="Gm">G-Moll</option>
+              <option value="Cm">C-Moll</option>
+              <option value="Bm">H-Moll (Bm)</option>
+              <option value="D">D-Dur</option>
+              <option value="G">G-Dur</option>
+              <option value="A">A-Dur</option>
+              <option value="C">C-Dur</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Tempo (<label style="display:inline;font-weight:400;"><input type="checkbox" id="inAutoBpm" onchange="toggleAutoBpm()" /> Auto</label>)</label>
+            <input type="number" id="inBpm" value="78" min="48" max="185" />
+          </div>
+          <div>
+            <label class="lbl">KI-Qualitätsstufe</label>
+            <select id="inQuality">
+              <option value="sft" selected>Studio SFT (Beste Stimme)</option>
+              <option value="turbo">Turbo Draft (Schnell ~22s)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;display:flex;align-items:center;gap:14px;font-size:12.5px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="inReprise" /> + Refrain-Wiederholung nach Verse 2 einfügen
+          </label>
+        </div>
+
+        <div class="dropzone">
+          <div><strong>Optional: Vorbild-/Demo-Audio reinziehen (.wav, .mp3, .flac, .m4a — z.B. alte Riffusion-Aufnahme)</strong></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:7px;">
+            <input type="file" id="inGuideWav" accept=".wav,.mp3,.flac,.m4a,.ogg,audio/*" style="font-size:12px;max-width:250px;" />
+            <select id="inUploadMode" style="width:auto;font-size:12px;padding:6px 8px;">
+              <option value="cover" selected>✨ AI Studio-Cover / Remaster (neu einsingen &amp; einspielen)</option>
+              <option value="demucs_only">🎚️ Nur 6→8 Stem-Trennung (Original behalten)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1.45fr;gap:10px;">
+          <button id="btnHookPreview" class="warn" style="justify-content:center;padding:12px;font-size:13px;" onclick="createSong(true)">⚡ 25s Hook-Schnelltest</button>
+          <button id="btnFullCreate" class="primary" style="justify-content:center;padding:12px;font-size:13.5px;" onclick="createSong(false)">▶ Kompletten Song erzeugen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewTune" class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <strong id="songTitleHdr" style="font-size:15px;">The Truth Just Has To Be True</strong>
+        <button class="primary" id="playBtn" onclick="togglePlayback()">▶ Play</button>
+        <button onclick="stopPlayback()">⏹ Stop</button>
+        <button id="abBtn" onclick="toggleAB()">A/B: Aktuelles Tuning (-14 LUFS)</button>
+        <button onclick="switchListenEngine()">Vorhör-Modus (0ms Fader / 4-Chip Master)</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:11.5px;color:var(--muted);">Mix-Snapshots:</span>
+        <span id="snapPills" style="display:flex;gap:4px;"></span>
+        <button onclick="undoSnapshot()">↶ Undo</button>
+      </div>
+    </div>
+
+    <div id="neuralInfoBox" class="neural-badge hidden">
+      <span id="neuralEngineText" style="font-weight:700;color:var(--green);"></span>
+      <span id="neuralWhisperText" style="color:var(--muted);font-family:monospace;font-size:11.5px;"></span>
+    </div>
+
+    <audio id="masterAudio" controls style="width:100%;margin-top:10px;height:38px;"></audio>
+    <div id="timelineBlocks" class="timeline"></div>
+
+    <div class="eco-bar">
+      <span style="font-size:12px;font-weight:700;">VL-4 Takt-Nachbesserung:</span>
+      <span id="ecoRangeLbl" style="font-family:monospace;font-size:12px;color:var(--accent);">Takte 1–8</span>
+      <select id="ecoTrack" style="width:235px;"></select>
+      <input type="text" id="ecoVibe" placeholder="Wunsch für diese Takte: z.B. 'rauer singen', 'ruhiger Akustik-Break', 'Gitarrensolo'..." style="width:310px;" />
+      <button id="btnBarEco" class="warn" onclick="runBarEco()">↻ Nur diese Takte neu (ACE-Step Repaint)</button>
+      <button id="amberApproveBtn" class="good hidden" onclick="approveAmber()">✓ Klingt richtig — freigeben</button>
+    </div>
+
+    <div class="console-layout">
+      <div id="stripsContainer" class="strips-grid"></div>
+      <div class="macros-box">
+        <strong style="font-size:12.5px;">4 Globale Studio-Makros</strong>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Wärme (Tube)</span><span id="mValWarmth" class="val-mono">0.56</span></div>
+          <input type="range" id="macroWarmth" min="0" max="1" step="0.01" value="0.56" oninput="onMacroInput()" />
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Raumtiefe (Aux Room)</span><span id="mValRoom" class="val-mono">0.44</span></div>
+          <input type="range" id="macroRoom" min="0" max="1" step="0.01" value="0.44" oninput="onMacroInput()" />
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Stimme nach vorn (VL-2)</span><span id="mValVocal" class="val-mono">0.94</span></div>
+          <input type="range" id="macroVocal" min="0" max="1" step="0.01" value="0.94" oninput="onMacroInput()" />
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Dynamik / Bus-Glue</span><span id="mValGlue" class="val-mono">0.48</span></div>
+          <input type="range" id="macroGlue" min="0" max="1" step="0.01" value="0.48" oninput="onMacroInput()" />
+        </div>
+        <button class="primary" style="justify-content:center;margin-top:4px;" onclick="bake4ChipMaster()">⚡ 4-Chip Master aktualisieren (&lt;= 8s)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card footer-bar">
+    <div id="ampelText" class="ampel">✓ Studio-Check: -14.0 LUFS | -1.0 dBTP | PLR 13.0 dB | LRA 7.5 LU | 0 Clips | 0 MiB GPU</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn-link primary" href="/api/v4/master.wav" download="The_Truth_Just_Has_To_Be_True_24bit_Master.wav">⬇ Master WAV (24-bit / 48 kHz)</a>
+      <a class="btn-link" href="/api/v4/stems.zip" download="FALCON_AudioV4_8Stems_24bit.zip">⬇ Alle 8 Einzelspuren (ZIP)</a>
+    </div>
+  </section>
+
+  <section id="viewExpert" class="card hidden">
+    <h3 style="margin:0 0 10px;font-size:14px;color:var(--accent);">⚙ EXPERTEN-RACK (Stereo-Panning, AUX_STUDIO_ROOM Sends, SongBlueprint V4 YAML &amp; 5950X / Whisper Telemetrie)</h3>
+    <div id="expertPanGrid" class="expert-grid"></div>
+    <div class="grid-create">
+      <div>
+        <label class="lbl">SongBlueprint V4 (YAML — live editierbar)</label>
+        <textarea id="yamlEditor" class="lyrics" style="height:220px;"></textarea>
+        <button style="margin-top:8px;" onclick="applyExpertYaml()">YAML übernehmen &amp; 4-Chip Master rechnen</button>
+      </div>
+      <div>
+        <label class="lbl">5950X 4x4 Core-Pinning, ACE-Step / Whisper &amp; EBU R128 Telemetrie</label>
+        <pre id="telemetryPre" class="telem"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const TRACK_LABELS = {
+  DRUMS: ["1. Drums", "Punch", "chip0", "Chip 0 (0-7)"],
+  BASS: ["2. Bass", "Sub-Growl", "chip0", "Chip 0 (0-7)"],
+  KEYS: ["3. Keys/Organ", "Rotary", "chip1", "Chip 1 (8-15)"],
+  RHYTHM_GTR: ["4. Rhythm Gtr", "Tube Body", "chip1", "Chip 1 (8-15)"],
+  LEAD_GTR: ["5. Lead Gtr", "Tube Bite", "chip2", "Chip 2 (16-23)"],
+  BRASS_STRINGS: ["6. Strings/Other", "Warmth", "chip2", "Chip 2 (16-23)"],
+  LEAD_VOCAL: ["7. Lead Vocal", "Präsenz", "chip3", "Chip 3 (24-31)"],
+  BACKING_RESONANCE: ["8. Choir/Width", "Stereo Air", "chip3", "Chip 3 (24-31)"]
+};
+
+let appState = null;
+let selectedSecIdx = 0;
+let ecoStartBar = 1;
+let ecoEndBar = 8;
+let abOriginal = false;
+let listenMode = "MASTER";
+let bakeTimer = null;
+let busyTimer = null;
+let selectedGenre = "dark_americana_blues";
+let voiceEnsemble = "female";
+let voiceRange = "low";
+let voiceCharacter = "raspy_blues";
+let hasInitialBooted = false;
+
+let audioCtx = null;
+let stemBuffers = {};
+let stemSources = [];
+let stemGainNodes = {};
+let loadedStemRev = -1;
+let webAudioPlaying = false;
+
+function initTheme() {
+  const saved = localStorage.getItem("falcon_audio_v4_theme") || "sand";
+  document.documentElement.setAttribute("data-theme", saved);
+  updateThemeBtn(saved);
+}
+function updateThemeBtn(theme) {
+  const btn = document.getElementById("themeToggleBtn");
+  btn.textContent = (theme === "dark") ? "☀ Sand-Atelier" : "🌙 Cyberpunk Dark";
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") || "sand";
+  const next = (cur === "dark") ? "sand" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("falcon_audio_v4_theme", next);
+  updateThemeBtn(next);
+}
+function pickGenre(gid, defBpm, defKey, ideaText) {
+  selectedGenre = gid;
+  document.querySelectorAll(".genre-card").forEach((el) => {
+    el.classList.toggle("active", el.getAttribute("data-genre") === gid);
+  });
+  if (!document.getElementById("inAutoBpm").checked) {
+    document.getElementById("inBpm").value = defBpm;
+  }
+  document.getElementById("inKey").value = defKey;
+  document.getElementById("inStyle").value = ideaText;
+}
+function pickPill(groupId, val) {
+  const box = document.getElementById(groupId);
+  box.querySelectorAll(".v-pill").forEach((b) => {
+    b.classList.toggle("active", b.getAttribute("data-val") === val);
+  });
+  if (groupId === "pillsEnsemble") voiceEnsemble = val;
+  if (groupId === "pillsRange") voiceRange = val;
+  if (groupId === "pillsChar") voiceCharacter = val;
+}
+function toggleAutoBpm() {
+  const isAuto = document.getElementById("inAutoBpm").checked;
+  document.getElementById("inBpm").disabled = isAuto;
+}
+function showTab(which) {
+  document.getElementById("viewCreate").classList.toggle("hidden", which !== "create");
+  document.getElementById("viewTune").classList.toggle("hidden", which !== "tune");
+  document.getElementById("tabBtnCreate").classList.toggle("tab-active", which === "create");
+  document.getElementById("tabBtnTune").classList.toggle("tab-active", which === "tune");
+}
+function toggleExpert() {
+  const el = document.getElementById("viewExpert");
+  el.classList.toggle("hidden");
+  document.getElementById("tabBtnExpert").classList.toggle("tab-active", !el.classList.contains("hidden"));
+}
+function setListenPill(mode) {
+  listenMode = mode;
+  const pill = document.getElementById("listenModePill");
+  if (mode === "LIVE") {
+    pill.className = "mode-pill live";
+    pill.textContent = "⚡ LIVE-PREVIEW (0 ms Web Audio — Pre-Room)";
+  } else {
+    const lufs = appState?.telemetry?.mastering_metrics?.lufs_integrated ?? -14.0;
+    pill.className = "mode-pill master";
+    pill.textContent = `✓ 4-CHIP FALCON MASTER (${lufs} LUFS)`;
+  }
+}
+async function ensureWebAudioStemsLoaded(rev) {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (loadedStemRev === rev && Object.keys(stemBuffers).length === 8) return;
+  const names = Object.keys(TRACK_LABELS);
+  await Promise.all(names.map(async (name) => {
+    const resp = await fetch(`/api/v4/preview_stem/${name.toLowerCase()}?rev=${rev}`);
+    const arr = await resp.arrayBuffer();
+    stemBuffers[name] = await audioCtx.decodeAudioData(arr);
+  }));
+  loadedStemRev = rev;
+}
+function computeEffectiveLiveGain(track) {
+  const bp = appState.blueprint;
+  const anySolo = Object.values(bp.track_solos).some(Boolean);
+  if (anySolo && !bp.track_solos[track]) return 0.0;
+  if (!anySolo && bp.track_mutes[track]) return 0.0;
+  return Number(bp.track_gains[track] ?? 0.85) * 0.45;
+}
+function updateLiveWebAudioGains() {
+  if (!webAudioPlaying || !audioCtx) return;
+  Object.keys(TRACK_LABELS).forEach((t) => {
+    if (stemGainNodes[t]) {
+      stemGainNodes[t].gain.setTargetAtTime(computeEffectiveLiveGain(t), audioCtx.currentTime, 0.015);
+    }
+  });
+}
+async function startLiveWebAudio(offsetSec = 0) {
+  stopLiveWebAudio();
+  await ensureWebAudioStemsLoaded(appState.rev);
+  if (audioCtx.state === "suspended") await audioCtx.resume();
+  stemSources = [];
+  stemGainNodes = {};
+  Object.keys(TRACK_LABELS).forEach((t) => {
+    const src = audioCtx.createBufferSource();
+    src.buffer = stemBuffers[t];
+    const g = audioCtx.createGain();
+    g.gain.value = computeEffectiveLiveGain(t);
+    src.connect(g).connect(audioCtx.destination);
+    src.start(0, Math.max(0, offsetSec));
+    stemSources.push(src);
+    stemGainNodes[t] = g;
+  });
+  webAudioPlaying = true;
+  setListenPill("LIVE");
+  document.getElementById("playBtn").textContent = "⏸ Pause (Live 0ms)";
+}
+function stopLiveWebAudio() {
+  stemSources.forEach((s) => { try { s.stop(); } catch (_) {} });
+  stemSources = [];
+  webAudioPlaying = false;
+}
+function togglePlayback() {
+  const ma = document.getElementById("masterAudio");
+  if (listenMode === "LIVE") {
+    if (webAudioPlaying) {
+      stopLiveWebAudio();
+      document.getElementById("playBtn").textContent = "▶ Play";
+    } else {
+      startLiveWebAudio(ma.currentTime || 0);
+    }
+    return;
+  }
+  if (ma.paused) {
+    ma.play();
+    document.getElementById("playBtn").textContent = "⏸ Pause";
+  } else {
+    ma.pause();
+    document.getElementById("playBtn").textContent = "▶ Play";
+  }
+}
+function stopPlayback() {
+  const ma = document.getElementById("masterAudio");
+  ma.pause();
+  ma.currentTime = 0;
+  stopLiveWebAudio();
+  document.getElementById("playBtn").textContent = "▶ Play";
+}
+function switchListenEngine() {
+  const ma = document.getElementById("masterAudio");
+  if (listenMode === "MASTER") {
+    const pos = ma.currentTime || 0;
+    ma.pause();
+    startLiveWebAudio(pos);
+  } else {
+    stopLiveWebAudio();
+    setListenPill("MASTER");
+    document.getElementById("playBtn").textContent = "▶ Play";
+  }
+}
+function toggleAB() {
+  abOriginal = !abOriginal;
+  const ma = document.getElementById("masterAudio");
+  const pos = ma.currentTime || 0;
+  const wasPlaying = !ma.paused;
+  stopLiveWebAudio();
+  setListenPill("MASTER");
+  ma.src = abOriginal
+    ? `/api/v4/master_orig_preview.wav?rev=${appState.rev}&t=${Date.now()}`
+    : `/api/v4/master_preview.wav?rev=${appState.rev}&t=${Date.now()}`;
+  ma.currentTime = pos;
+  if (wasPlaying) ma.play();
+  document.getElementById("abBtn").textContent = abOriginal
+    ? "A/B: Original v1 (-14 LUFS)"
+    : "A/B: Aktuelles Tuning (-14 LUFS)";
+}
+function scheduleDebouncedBake() {
+  if (bakeTimer) clearTimeout(bakeTimer);
+  bakeTimer = setTimeout(() => bake4ChipMaster(), 900);
+}
+function onFaderInput(track, val) {
+  appState.blueprint.track_gains[track] = Number(val);
+  document.getElementById(`gVal_${track}`).textContent = Number(val).toFixed(2);
+  if (webAudioPlaying) {
+    updateLiveWebAudioGains();
+  } else {
+    setListenPill("LIVE");
+  }
+  scheduleDebouncedBake();
+}
+function onCharInput(track, val) {
+  appState.blueprint.track_character[track] = Number(val);
+  document.getElementById(`cVal_${track}`).textContent = Number(val).toFixed(2);
+  scheduleDebouncedBake();
+}
+function toggleMute(track) {
+  appState.blueprint.track_mutes[track] = !appState.blueprint.track_mutes[track];
+  renderStripsState();
+  updateLiveWebAudioGains();
+  scheduleDebouncedBake();
+}
+function toggleSolo(track) {
+  appState.blueprint.track_solos[track] = !appState.blueprint.track_solos[track];
+  renderStripsState();
+  updateLiveWebAudioGains();
+  scheduleDebouncedBake();
+}
+function onMacroInput() {
+  const bp = appState.blueprint;
+  bp.macros.warmth = Number(document.getElementById("macroWarmth").value);
+  bp.macros.room_depth = Number(document.getElementById("macroRoom").value);
+  bp.macros.vocal_front = Number(document.getElementById("macroVocal").value);
+  bp.macros.dynamics_glue = Number(document.getElementById("macroGlue").value);
+  document.getElementById("mValWarmth").textContent = bp.macros.warmth.toFixed(2);
+  document.getElementById("mValRoom").textContent = bp.macros.room_depth.toFixed(2);
+  document.getElementById("mValVocal").textContent = bp.macros.vocal_front.toFixed(2);
+  document.getElementById("mValGlue").textContent = bp.macros.dynamics_glue.toFixed(2);
+  scheduleDebouncedBake();
+}
+function buildStripsDom() {
+  const box = document.getElementById("stripsContainer");
+  const ecoSel = document.getElementById("ecoTrack");
+  const panBox = document.getElementById("expertPanGrid");
+  box.innerHTML = "";
+  ecoSel.innerHTML = `<option value="ALL" selected>🎵 Ganze Band + Gesang (Neural Repaint)</option>`;
+  panBox.innerHTML = "";
+  Object.entries(TRACK_LABELS).forEach(([trk, [title, charName, chipCls, chipLbl]]) => {
+    ecoSel.innerHTML += `<option value="${trk}">Nur ${title}</option>`;
+    const div = document.createElement("div");
+    div.className = `strip ${chipCls}`;
+    div.innerHTML = `
+      <div class="strip-name" title="${title}">${title}</div>
+      <div class="strip-chip">${chipLbl}</div>
+      <div class="ms-row">
+        <button id="mBtn_${trk}" onclick="toggleMute('${trk}')">M</button>
+        <button id="sBtn_${trk}" onclick="toggleSolo('${trk}')">S</button>
+      </div>
+      <label style="font-size:10.5px;color:var(--muted);">Fader <span id="gVal_${trk}" class="val-mono">1.00</span></label>
+      <input type="range" id="gRng_${trk}" min="0" max="1.5" step="0.01" value="1.0" oninput="onFaderInput('${trk}', this.value)" />
+      <label style="font-size:10.5px;color:var(--muted);">${charName} <span id="cVal_${trk}" class="val-mono">0.55</span></label>
+      <input type="range" id="cRng_${trk}" min="0" max="1.0" step="0.01" value="0.55" oninput="onCharInput('${trk}', this.value)" />
+    `;
+    box.appendChild(div);
+
+    const pCard = document.createElement("div");
+    pCard.className = "exp-card";
+    pCard.innerHTML = `
+      <strong>${title}</strong>
+      <div style="margin-top:5px;">Pan (L/R): <span id="pVal_${trk}" class="val-mono">0.00</span></div>
+      <input type="range" id="pRng_${trk}" min="-1" max="1" step="0.02" value="0" oninput="onPanSend('${trk}')" />
+      <div>Aux-Room Send: <span id="aVal_${trk}" class="val-mono">0.25</span></div>
+      <input type="range" id="aRng_${trk}" min="0" max="1" step="0.02" value="0.25" oninput="onPanSend('${trk}')" />
+    `;
+    panBox.appendChild(pCard);
+  });
+}
+function onPanSend(trk) {
+  const p = Number(document.getElementById(`pRng_${trk}`).value);
+  const a = Number(document.getElementById(`aRng_${trk}`).value);
+  appState.blueprint.track_pans[trk] = p;
+  appState.blueprint.aux_room_sends[trk] = a;
+  document.getElementById(`pVal_${trk}`).textContent = p.toFixed(2);
+  document.getElementById(`aVal_${trk}`).textContent = a.toFixed(2);
+  scheduleDebouncedBake();
+}
+function renderTimeline() {
+  const box = document.getElementById("timelineBlocks");
+  box.innerHTML = "";
+  const secs = appState.blueprint.sections || [];
+  secs.forEach((sec, idx) => {
+    const d = document.createElement("div");
+    d.className = "sec-block" + (idx === selectedSecIdx ? " selected" : "") + (sec.amber_review ? " amber" : "");
+    d.onclick = () => selectSection(idx);
+    const badge = sec.amber_review ? " ⚠ BERNSTEIN" : "";
+    d.innerHTML = `
+      <div class="sec-title">${sec.name}${badge}</div>
+      <div class="sec-meta">Takte ${sec.start_bar}–${sec.end_bar} · ${sec.role}</div>
+    `;
+    box.appendChild(d);
+  });
+}
+function selectSection(idx) {
+  const secs = appState.blueprint.sections || [];
+  if (!secs.length) return;
+  selectedSecIdx = Math.max(0, Math.min(idx, secs.length - 1));
+  const sec = secs[selectedSecIdx];
+  ecoStartBar = sec.start_bar;
+  ecoEndBar = Math.min(sec.end_bar, sec.start_bar + 3);
+  document.getElementById("ecoRangeLbl").textContent = `Takte ${ecoStartBar}–${ecoEndBar} (${sec.name})`;
+  document.getElementById("amberApproveBtn").classList.toggle("hidden", !sec.amber_review);
+  renderTimeline();
+}
+function renderStripsState() {
+  const bp = appState.blueprint;
+  Object.keys(TRACK_LABELS).forEach((trk) => {
+    document.getElementById(`gRng_${trk}`).value = bp.track_gains[trk];
+    document.getElementById(`gVal_${trk}`).textContent = Number(bp.track_gains[trk]).toFixed(2);
+    document.getElementById(`cRng_${trk}`).value = bp.track_character[trk];
+    document.getElementById(`cVal_${trk}`).textContent = Number(bp.track_character[trk]).toFixed(2);
+    document.getElementById(`mBtn_${trk}`).classList.toggle("mute-on", Boolean(bp.track_mutes[trk]));
+    document.getElementById(`sBtn_${trk}`).classList.toggle("solo-on", Boolean(bp.track_solos[trk]));
+    document.getElementById(`pRng_${trk}`).value = bp.track_pans[trk];
+    document.getElementById(`pVal_${trk}`).textContent = Number(bp.track_pans[trk]).toFixed(2);
+    document.getElementById(`aRng_${trk}`).value = bp.aux_room_sends[trk];
+    document.getElementById(`aVal_${trk}`).textContent = Number(bp.aux_room_sends[trk]).toFixed(2);
+  });
+}
+function renderNeuralBadge() {
+  const box = document.getElementById("neuralInfoBox");
+  const nr = appState?.neural_receipt || {};
+  if (!appState?.is_neural_song || !nr.engine) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+  const dit = nr.dit_model || "ACE-Step-1.5";
+  const gSec = nr.acestep_gen_sec ?? 0;
+  const dSec = nr.demucs_sec ?? 0;
+  const simPct = Math.round(Number(nr.phonetic_similarity ?? 0) * 100);
+  document.getElementById("neuralEngineText").textContent =
+    `🎵 Echter KI-Gesang & Band (${dit}) · Gen ${gSec}s · Demucs 8-Spur ${dSec}s · GPU jetzt 0 MiB`;
+  const snip = String(nr.whisper_transcript || "").slice(0, 95);
+  document.getElementById("neuralWhisperText").textContent =
+    snip ? `Whisper-Check (${simPct}%): "${snip}..."` : `Whisper-Check bereit`;
+}
+function syncControlsFromState() {
+  const bp = appState.blueprint;
+  document.getElementById("songTitleHdr").textContent = bp.title;
+  document.getElementById("inTitle").value = bp.title;
+  renderStripsState();
+  renderNeuralBadge();
+  document.getElementById("macroWarmth").value = bp.macros.warmth;
+  document.getElementById("macroRoom").value = bp.macros.room_depth;
+  document.getElementById("macroVocal").value = bp.macros.vocal_front;
+  document.getElementById("macroGlue").value = bp.macros.dynamics_glue;
+  document.getElementById("mValWarmth").textContent = Number(bp.macros.warmth).toFixed(2);
+  document.getElementById("mValRoom").textContent = Number(bp.macros.room_depth).toFixed(2);
+  document.getElementById("mValVocal").textContent = Number(bp.macros.vocal_front).toFixed(2);
+  document.getElementById("mValGlue").textContent = Number(bp.macros.dynamics_glue).toFixed(2);
+
+  const pills = document.getElementById("snapPills");
+  pills.innerHTML = "";
+  (appState.snapshots || []).slice(-5).forEach((sid) => {
+    const act = (sid === appState.active_snapshot) ? "tab-active" : "";
+    pills.innerHTML += `<button class="${act}" style="padding:3px 8px;font-size:11px;" onclick="restoreSnap('${sid}')">${sid}</button>`;
+  });
+  document.getElementById("yamlEditor").value = appState.blueprint_yaml || "";
+  document.getElementById("telemetryPre").textContent = JSON.stringify(appState.telemetry, null, 2);
+  const mm = appState.telemetry?.mastering_metrics || {};
+  const bakeS = appState.telemetry?.wall_bake_sec ?? 0;
+  document.getElementById("ampelText").textContent =
+    `✓ Studio-Check: ${mm.lufs_integrated ?? -14.0} LUFS | ${mm.true_peak_dbtp ?? -1.05} dBTP | PLR ${mm.plr_db ?? 13.0} dB | LRA ${mm.lra_lu ?? 7.2} LU | ${mm.clip_sample_count ?? 0} Clips | 0 MiB GPU | Bake ${bakeS}s`;
+  renderTimeline();
+}
+async function applyNewState(data, reloadMasterAudio = true) {
+  const prevRev = appState ? appState.rev : -1;
+  appState = data;
+  if (!document.getElementById("inLyrics").value) {
+    const lines = [];
+    (data.blueprint.sections || []).forEach((s) => {
+      lines.push(`(${s.name})`);
+      (s.lines || []).forEach((ln) => lines.push(ln));
+      lines.push("");
+    });
+    document.getElementById("inLyrics").value = lines.join("\n").trim();
+  }
+  syncControlsFromState();
+  if (data.rev !== prevRev && audioCtx) {
+    await ensureWebAudioStemsLoaded(data.rev);
+  }
+  if (reloadMasterAudio) {
+    const ma = document.getElementById("masterAudio");
+    const pos = ma.currentTime || 0;
+    ma.src = `/api/v4/master_preview.wav?rev=${data.rev}&t=${Date.now()}`;
+    ma.currentTime = pos;
+    setListenPill("MASTER");
+  }
+}
+function setBusyOverlay(active, titleText = "", detailText = "") {
+  const banner = document.getElementById("progressBanner");
+  const btns = ["btnHookPreview", "btnFullCreate", "btnBarEco"];
+  btns.forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = active; });
+  if (busyTimer) { clearInterval(busyTimer); busyTimer = null; }
+  if (!active) {
+    banner.classList.add("hidden");
+    return;
+  }
+  document.getElementById("busyStageTitle").textContent = titleText;
+  document.getElementById("busyLabel").textContent = detailText;
+  document.getElementById("busyClock").textContent = "00:00";
+  banner.classList.remove("hidden");
+  const t0 = Date.now();
+  busyTimer = setInterval(() => {
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+    const ss = String(sec % 60).padStart(2, "0");
+    document.getElementById("busyClock").textContent = `${mm}:${ss}`;
+  }, 500);
+}
+async function postJson(url, payload, stageTitle, detailText) {
+  setBusyOverlay(true, stageTitle, detailText);
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    return await r.json();
+  } finally {
+    setBusyOverlay(false);
+  }
+}
+async function readGuideWavPayload() {
+  const f = document.getElementById("inGuideWav").files[0];
+  if (!f) return { b64: "", name: "" };
+  const b64 = await new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.readAsDataURL(f);
+  });
+  return { b64, name: f.name };
+}
+async function createSong(hookOnly = false) {
+  stopPlayback();
+  const up = await readGuideWavPayload();
+  const isAutoBpm = document.getElementById("inAutoBpm").checked;
+  const bpmVal = isAutoBpm ? 0 : Number(document.getElementById("inBpm").value);
+  const qMode = hookOnly ? "turbo" : document.getElementById("inQuality").value;
+  const stageTitle = hookOnly
+    ? "⚡ RTX 4060 Ti erzeugt 25s Hook-Vorschau (ACE-Step 1.5 Turbo)..."
+    : "🎵 RTX 4060 Ti produziert echtes Lied (ACE-Step 1.5 Gesang & Band → Demucs 8-Stems → FALCON 4-Chip)...";
+  const data = await postJson("/api/v4/create", {
+    use_neural: true,
+    hook_preview_only: Boolean(hookOnly),
+    quality_mode: qMode,
+    title: document.getElementById("inTitle").value,
+    lyrics: document.getElementById("inLyrics").value,
+    style_prompt: document.getElementById("inStyle").value,
+    genre_id: selectedGenre,
+    key_name: document.getElementById("inKey").value,
+    bpm: bpmVal,
+    vocal_language: document.getElementById("inLang").value,
+    voice_ensemble: voiceEnsemble,
+    voice_range: voiceRange,
+    voice_character: voiceCharacter,
+    add_chorus_reprise: document.getElementById("inReprise").checked,
+    guide_wav_base64: up.b64,
+    guide_wav_name: up.name,
+    upload_mode: document.getElementById("inUploadMode").value,
+    cover_strength: 0.65
+  }, stageTitle, "Stufe 1: KI-Gesang & Instrumente · Stufe 2: htdemucs_6s 8-Spur-Trennung & Whisper · Stufe 3: 5950X 4-Chip Mastering (-14 LUFS)");
+  await applyNewState(data, true);
+  showTab("tune");
+}
+async function bake4ChipMaster() {
+  if (bakeTimer) { clearTimeout(bakeTimer); bakeTimer = null; }
+  const bp = appState.blueprint;
+  const data = await postJson("/api/v4/bake", {
+    track_gains: bp.track_gains,
+    track_pans: bp.track_pans,
+    track_character: bp.track_character,
+    track_mutes: bp.track_mutes,
+    track_solos: bp.track_solos,
+    aux_room_sends: bp.aux_room_sends,
+    macros: bp.macros
+  }, "⚡ 4-Chip 5950X Master-Bake läuft...", "0 MiB GPU · VL-2 Vocal Sanctuary + AUX_STUDIO_ROOM + EBU R128 (-14 LUFS)");
+  stopLiveWebAudio();
+  await applyNewState(data, true);
+}
+async function runBarEco() {
+  stopPlayback();
+  const data = await postJson("/api/v4/bar_eco", {
+    use_neural: true,
+    target_track: document.getElementById("ecoTrack").value,
+    start_bar: ecoStartBar,
+    end_bar: ecoEndBar,
+    vibe_prompt: document.getElementById("ecoVibe").value
+  }, `↻ ACE-Step 1.5 Neural Repaint (Takte ${ecoStartBar}–${ecoEndBar})...`, "Nur dieser Taktbereich wird im musikalischen Kontext neu eingesungen/eingespielt und per VL-4 eingeschweißt.");
+  await applyNewState(data, true);
+}
+async function approveAmber() {
+  const data = await postJson("/api/v4/amber_resolve", { section_index: selectedSecIdx }, "Freigabe...", "");
+  await applyNewState(data, false);
+}
+async function restoreSnap(sid) {
+  const data = await postJson("/api/v4/snapshot_restore", { snapshot_id: sid }, `Lade Snapshot ${sid}...`, "");
+  await applyNewState(data, true);
+}
+async function undoSnapshot() {
+  const data = await postJson("/api/v4/snapshot_restore", { snapshot_id: "" }, "Undo...", "");
+  await applyNewState(data, true);
+}
+async function applyExpertYaml() {
+  const data = await postJson("/api/v4/bake", { blueprint_yaml: document.getElementById("yamlEditor").value }, "YAML Bake...", "");
+  await applyNewState(data, true);
+}
+async function boot() {
+  initTheme();
+  buildStripsDom();
+  const r = await fetch("/api/v4/state");
+  const data = await r.json();
+  await applyNewState(data, true);
+  selectSection(Math.min(3, (data.blueprint.sections || []).length - 1));
+  if (!hasInitialBooted) {
+    hasInitialBooted = true;
+    showTab(data.is_neural_song ? "tune" : "create");
+  }
+}
+boot();
+</script>
+</body>
+</html>
+

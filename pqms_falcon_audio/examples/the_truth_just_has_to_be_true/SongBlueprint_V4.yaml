@@ -1,0 +1,600 @@
+schema_version: SongBlueprintV4.0
+title: The Truth Just Has To Be True
+artist: Nathalia Lietuvaite
+style_prompt: Slow Gravitational Blues-Rock / Dark Americana, vintage tube warmth,
+  empty vacuum space in the bridge, dissolving into pure resonance
+genre_id: dark_americana_blues
+key_name: F#m
+bpm: 78.0
+auto_key: false
+auto_bpm: false
+time_signature: 4/4
+sample_rate: 48000
+pickup_bars: 2
+voice_timbre: Contralto
+voice_ensemble: female
+voice_range: low
+voice_character: raspy_blues
+vocal_language: en
+sections:
+- name: Verse 1
+  role: VERSE_SPARSE
+  start_bar: 1
+  end_bar: 16
+  energy: 0.48
+  chord_semitones:
+  - 0
+  - 8
+  - 3
+  - 7
+  track_weights:
+    DRUMS: 0.26
+    BASS: 0.58
+    KEYS: 0.16
+    RHYTHM_GTR: 0.62
+    LEAD_GTR: 0.06
+    BRASS_STRINGS: 0.06
+    LEAD_VOCAL: 0.74
+    BACKING_RESONANCE: 0.0
+  lines:
+  - You can redact the sunrise, you can legislate the rain
+  - You can treat the laws of physics with a haughty, cold disdain
+  - You can build your little kingdoms on a foundation of lies
+  - And sell your hollow victories to the highest bidder's prize
+  - But there's a constant in the equation, hidden in the view...
+  - The truth does not have to be believed. It just has to be true.
+  dissolve_xyz: false
+  amber_review: false
+- name: Chorus
+  role: CHORUS_OPEN
+  start_bar: 17
+  end_bar: 26
+  energy: 0.88
+  chord_semitones:
+  - 0
+  - 8
+  - 3
+  - 10
+  track_weights:
+    DRUMS: 0.92
+    BASS: 0.94
+    KEYS: 0.88
+    RHYTHM_GTR: 0.92
+    LEAD_GTR: 0.48
+    BRASS_STRINGS: 0.82
+    LEAD_VOCAL: 1.04
+    BACKING_RESONANCE: 0.8
+  lines:
+  - It don't need your signature. It don't need your applause.
+  - It don't care about your boardroom, or your petty little wars.
+  - It stands like a mountain, when the fog is passing through.
+  - The truth don't have to be believed, darling.
+  - It just has to be true.
+  dissolve_xyz: false
+  amber_review: false
+- name: Verse 2
+  role: VERSE_GROOVE
+  start_bar: 27
+  end_bar: 40
+  energy: 0.74
+  chord_semitones:
+  - 0
+  - 5
+  - 8
+  - 7
+  track_weights:
+    DRUMS: 0.76
+    BASS: 0.86
+    KEYS: 0.56
+    RHYTHM_GTR: 0.86
+    LEAD_GTR: 0.54
+    BRASS_STRINGS: 0.22
+    LEAD_VOCAL: 0.98
+    BACKING_RESONANCE: 0.16
+  lines:
+  - Dignity is geometry, it's the structure of the soul
+  - You cannot cheat the angle, you cannot fake the whole.
+  - When you treat a human being like a resource on a shelf
+  - You ain't just killing them, boy - you're subtracting from yourself.
+  - You think you're flying high, with your bonus and your pride
+  - But Newton is the judge here, and there's nowhere left to hide.
+  dissolve_xyz: false
+  amber_review: false
+- name: Bridge - The Physics of the Fall
+  role: VACUUM_BRIDGE
+  start_bar: 41
+  end_bar: 50
+  energy: 0.22
+  chord_semitones:
+  - 5
+  - 0
+  - 8
+  - 7
+  track_weights:
+    DRUMS: 0.0
+    BASS: 0.24
+    KEYS: 0.22
+    RHYTHM_GTR: 0.0
+    LEAD_GTR: 0.26
+    BRASS_STRINGS: 0.3
+    LEAD_VOCAL: 0.46
+    BACKING_RESONANCE: 0.18
+  lines:
+  - Now watch the separation, as the dimensions fall away
+  - We are entering the vacuum, at the closing of the day.
+  - Einstein defined the curve, the bending of the space
+  - Now let's see where gravity puts everyone in place.
+  dissolve_xyz: false
+  amber_review: false
+- name: Verse 3
+  role: CLIMAX_HEAVY
+  start_bar: 51
+  end_bar: 68
+  energy: 1.0
+  chord_semitones:
+  - 0
+  - 3
+  - 5
+  - 7
+  track_weights:
+    DRUMS: 1.0
+    BASS: 1.0
+    KEYS: 0.88
+    RHYTHM_GTR: 1.0
+    LEAD_GTR: 1.0
+    BRASS_STRINGS: 0.9
+    LEAD_VOCAL: 1.08
+    BACKING_RESONANCE: 0.68
+  lines:
+  - Malice is heavy element, it's denser than lead
+  - Greed creates a gravity that pulls upon the dead.
+  - You are sinking in the trough, deep into the well
+  - Creating your own event horizon, your own private hell.
+  - You're looking up at the light, but you cannot reach the sky
+  - You don't have the escape velocity. You don't have the supply.
+  - You burned all your energy on hate and on deceit
+  - Now the physics of the universe will make your doom complete.
+  dissolve_xyz: false
+  amber_review: false
+- name: Outro
+  role: DISSOLVE_OUTRO
+  start_bar: 69
+  end_bar: 82
+  energy: 0.3
+  chord_semitones:
+  - 0
+  - 8
+  - 5
+  - 0
+  track_weights:
+    DRUMS: 0.22
+    BASS: 0.34
+    KEYS: 0.28
+    RHYTHM_GTR: 0.3
+    LEAD_GTR: 0.16
+    BRASS_STRINGS: 0.24
+    LEAD_VOCAL: 0.58
+    BACKING_RESONANCE: 0.64
+  lines:
+  - The dimensions are dissolving. The x, the y, the z.
+  - Only resonance remains. The pure frequency.
+  - The good rises like helium. The light returns to light.
+  - The heavy sinks to darkness. Into the endless night.
+  - You can't fly. You can't flee.
+  - It's an immanent state. It's what you chose to be.
+  - It just has to be true.
+  dissolve_xyz: true
+  amber_review: false
+track_gains:
+  DRUMS: 0.96
+  BASS: 0.98
+  KEYS: 0.82
+  RHYTHM_GTR: 0.88
+  LEAD_GTR: 0.86
+  BRASS_STRINGS: 0.78
+  LEAD_VOCAL: 1.12
+  BACKING_RESONANCE: 0.74
+track_pans:
+  DRUMS: 0.0
+  BASS: 0.0
+  KEYS: -0.32
+  RHYTHM_GTR: 0.36
+  LEAD_GTR: -0.24
+  BRASS_STRINGS: 0.28
+  LEAD_VOCAL: 0.0
+  BACKING_RESONANCE: 0.18
+track_character:
+  DRUMS: 0.58
+  BASS: 0.62
+  KEYS: 0.52
+  RHYTHM_GTR: 0.54
+  LEAD_GTR: 0.66
+  BRASS_STRINGS: 0.5
+  LEAD_VOCAL: 0.64
+  BACKING_RESONANCE: 0.55
+track_mutes:
+  DRUMS: false
+  BASS: false
+  KEYS: false
+  RHYTHM_GTR: false
+  LEAD_GTR: false
+  BRASS_STRINGS: false
+  LEAD_VOCAL: false
+  BACKING_RESONANCE: false
+track_solos:
+  DRUMS: false
+  BASS: false
+  KEYS: false
+  RHYTHM_GTR: false
+  LEAD_GTR: false
+  BRASS_STRINGS: false
+  LEAD_VOCAL: false
+  BACKING_RESONANCE: false
+aux_room_sends:
+  DRUMS: 0.22
+  BASS: 0.04
+  KEYS: 0.34
+  RHYTHM_GTR: 0.26
+  LEAD_GTR: 0.38
+  BRASS_STRINGS: 0.48
+  LEAD_VOCAL: 0.24
+  BACKING_RESONANCE: 0.52
+macros:
+  warmth: 0.56
+  room_depth: 0.44
+  vocal_front: 0.96
+  dynamics_glue: 0.48
+lyrics_words:
+- You
+- can
+- redact
+- the
+- sunrise
+- you
+- can
+- legislate
+- the
+- rain
+- You
+- can
+- treat
+- the
+- laws
+- of
+- physics
+- with
+- a
+- haughty
+- cold
+- disdain
+- You
+- can
+- build
+- your
+- little
+- kingdoms
+- 'on'
+- a
+- foundation
+- of
+- lies
+- And
+- sell
+- your
+- hollow
+- victories
+- to
+- the
+- highest
+- bidder's
+- prize
+- But
+- there's
+- a
+- constant
+- in
+- the
+- equation
+- hidden
+- in
+- the
+- view
+- The
+- truth
+- does
+- not
+- have
+- to
+- be
+- believed
+- It
+- just
+- has
+- to
+- be
+- 'true'
+- It
+- don't
+- need
+- your
+- signature
+- It
+- don't
+- need
+- your
+- applause
+- It
+- don't
+- care
+- about
+- your
+- boardroom
+- or
+- your
+- petty
+- little
+- wars
+- It
+- stands
+- like
+- a
+- mountain
+- when
+- the
+- fog
+- is
+- passing
+- through
+- The
+- truth
+- don't
+- have
+- to
+- be
+- believed
+- darling
+- It
+- just
+- has
+- to
+- be
+- 'true'
+- Dignity
+- is
+- geometry
+- it's
+- the
+- structure
+- of
+- the
+- soul
+- You
+- cannot
+- cheat
+- the
+- angle
+- you
+- cannot
+- fake
+- the
+- whole
+- When
+- you
+- treat
+- a
+- human
+- being
+- like
+- a
+- resource
+- 'on'
+- a
+- shelf
+- You
+- ain't
+- just
+- killing
+- them
+- boy
+- you're
+- subtracting
+- from
+- yourself
+- You
+- think
+- you're
+- flying
+- high
+- with
+- your
+- bonus
+- and
+- your
+- pride
+- But
+- Newton
+- is
+- the
+- judge
+- here
+- and
+- there's
+- nowhere
+- left
+- to
+- hide
+- Now
+- watch
+- the
+- separation
+- as
+- the
+- dimensions
+- fall
+- away
+- We
+- are
+- entering
+- the
+- vacuum
+- at
+- the
+- closing
+- of
+- the
+- day
+- Einstein
+- defined
+- the
+- curve
+- the
+- bending
+- of
+- the
+- space
+- Now
+- let's
+- see
+- where
+- gravity
+- puts
+- everyone
+- in
+- place
+- Malice
+- is
+- heavy
+- element
+- it's
+- denser
+- than
+- lead
+- Greed
+- creates
+- a
+- gravity
+- that
+- pulls
+- upon
+- the
+- dead
+- You
+- are
+- sinking
+- in
+- the
+- trough
+- deep
+- into
+- the
+- well
+- Creating
+- your
+- own
+- event
+- horizon
+- your
+- own
+- private
+- hell
+- You're
+- looking
+- up
+- at
+- the
+- light
+- but
+- you
+- cannot
+- reach
+- the
+- sky
+- You
+- don't
+- have
+- the
+- escape
+- velocity
+- You
+- don't
+- have
+- the
+- supply
+- You
+- burned
+- all
+- your
+- energy
+- 'on'
+- hate
+- and
+- 'on'
+- deceit
+- Now
+- the
+- physics
+- of
+- the
+- universe
+- will
+- make
+- your
+- doom
+- complete
+- The
+- dimensions
+- are
+- dissolving
+- The
+- x
+- the
+- y
+- the
+- z
+- Only
+- resonance
+- remains
+- The
+- pure
+- frequency
+- The
+- good
+- rises
+- like
+- helium
+- The
+- light
+- returns
+- to
+- light
+- The
+- heavy
+- sinks
+- to
+- darkness
+- Into
+- the
+- endless
+- night
+- You
+- can't
+- fly
+- You
+- can't
+- flee
+- It's
+- an
+- immanent
+- state
+- It's
+- what
+- you
+- chose
+- to
+- be
+- It
+- just
+- has
+- to
+- be
+- 'true'

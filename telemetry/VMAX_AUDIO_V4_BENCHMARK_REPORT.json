@@ -1,0 +1,232 @@
+{
+  "package": "pqms_falcon_audio",
+  "version": "4.0.0",
+  "frozen_falcon_v702_paper_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40",
+  "frozen_modeb_spine_gds_sha256": "a48051e95e0ddf2096d4997b56a69ee002973e65c84d03665c29b2f0cf1debfa",
+  "song_title": "The Truth Just Has To Be True",
+  "key_name": "F#m",
+  "bpm": 78.0,
+  "song_duration_sec": 252.307,
+  "layer0_compile_ms": 0.431,
+  "layer3_telemetry": {
+    "wall_bake_sec": 7.5938,
+    "chip_islands": [
+      {
+        "chip_id": 0,
+        "affinity": {
+          "chip_id": 0,
+          "thread_tid": 12802,
+          "assigned_cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "q230_self_check": 1073741680
+      },
+      {
+        "chip_id": 1,
+        "affinity": {
+          "chip_id": 1,
+          "thread_tid": 12803,
+          "assigned_cpus": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "q230_self_check": 1073741814
+      },
+      {
+        "chip_id": 2,
+        "affinity": {
+          "chip_id": 2,
+          "thread_tid": 12804,
+          "assigned_cpus": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        "q230_self_check": 1073742084
+      },
+      {
+        "chip_id": 3,
+        "affinity": {
+          "chip_id": 3,
+          "thread_tid": 12805,
+          "assigned_cpus": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        "q230_self_check": 1073741852
+      }
+    ],
+    "vl2_vocal_sanctuary": {
+      "active_frames": 23079,
+      "bleed_reduction_db": 17.57,
+      "q230_post_born_fidelity_max": 0.006343403,
+      "float_post_overlap_max": 0.0063434019684791565
+    },
+    "aux_room_ir_samples": 40800,
+    "mastering_metrics": {
+      "lufs_integrated": -13.889,
+      "true_peak_dbtp": -1.08,
+      "plr_db": 12.809,
+      "lra_lu": 6.897,
+      "stereo_corr_full": 0.8298,
+      "sub_bass_120hz_corr": 0.9845,
+      "bridge_vs_climax_drop_db": 9.053,
+      "dc_offset_max": 1.2e-05,
+      "clip_sample_count": 0
+    },
+    "studio_process_vram_mib": 0
+  },
+  "vl2_alpha1_hw_orthogonality": {
+    "active_frames": 578,
+    "bleed_reduction_db": 157.75,
+    "q230_post_born_fidelity_max": 0.0,
+    "float_post_overlap_max": 3.911123613037835e-33
+  },
+  "vl3_acog_audit": {
+    "bars_audited": 82,
+    "max_srm_q230": 0.884973,
+    "loop_vetoes": 0
+  },
+  "vl4_8track_bar_eco": {
+    "target_track": "LEAD_GTR",
+    "chip_id": 2,
+    "start_bar": 3,
+    "end_bar": 4,
+    "pre_room_outside_bit_identical": true,
+    "untouched_7tracks_bit_identical": true,
+    "seam_rcf_q230": 0.899505,
+    "committed": true,
+    "quarantine_triggered": false,
+    "status": "SURGICAL_8TRACK_BAR_ECO_COMMITTED"
+  },
+  "phonetic_lyric_gate": {
+    "passed": true,
+    "similarity": 1.0,
+    "filler_detected": false
+  },
+  "vram_stage_lock_clean": true,
+  "rtl_4chip_iverilog_parity": {
+    "all_4_chips_bit_exact": true,
+    "chips": {
+      "chip_0": {
+        "mask12": "0xFFF",
+        "batch_q30": 347721351,
+        "rtl_q30": 347721351,
+        "lsb_diff": 0,
+        "bit_exact_match": true
+      },
+      "chip_1": {
+        "mask12": "0x03F",
+        "batch_q30": 83382623,
+        "rtl_q30": 83382623,
+        "lsb_diff": 0,
+        "bit_exact_match": true
+      },
+      "chip_2": {
+        "mask12": "0xFC0",
+        "batch_q30": 83302475,
+        "rtl_q30": 83302475,
+        "lsb_diff": 0,
+        "bit_exact_match": true
+      },
+      "chip_3": {
+        "mask12": "0x1C0",
+        "batch_q30": 20608903,
+        "rtl_q30": 20608903,
+        "lsb_diff": 0,
+        "bit_exact_match": true
+      }
+    },
+    "executed": true
+  },
+  "gold_artifacts": {
+    "master_wav_sha256": "e667743642bc75462f715f429fbe5df080bef9336e32f6f4fc6f2817eeda3e71",
+    "manifest_sha256": "2d8f8ef47b7acf1fe97665d69c03d063ce706ddb189d10104626f74630772855",
+    "stem_hashes": {
+      "DRUMS": "cafdd80908242af3ce0531ed526b2cbe9b722e59dbf98703b46edde33c159552",
+      "BASS": "db1c80f0f44883de36d7ce2beee1ad739ca89abc8922f2790719caf4e6629560",
+      "KEYS": "f3aa774dce2216c621964ea140bcbb5441f88337b03b48fc182093e59a005ba7",
+      "RHYTHM_GTR": "e6bddf9f17599c1dd9ebc168634003c8bc0bd9acb842b65b596c609e2b007bd9",
+      "LEAD_GTR": "f099e70cae4e9d8e5933fdc2f62f67a9a5ea27b119189d2dacc80d69c77de925",
+      "BRASS_STRINGS": "ce15721aed1ab5a437938792471d3c85a95aa48fc01e4789bd2dbe63cc6267e2",
+      "LEAD_VOCAL": "963489b2853b514a71a622dc1ef06fc329cc93f83f2ce43036ab3f97f413e264",
+      "BACKING_RESONANCE": "ad5e72cbd64168118be7342740e45ba4a1011e4faf87fd80010a9a46e9a8544a"
+    }
+  },
+  "neural_sft_full_song_production": {
+    "is_neural_song": true,
+    "master_sha256": "5b65b25264bb0d8130dc78d290e328cd100345f062b3a999566487db7ff7313a",
+    "stem_hashes": {
+      "DRUMS": "3a96f7e5b4b463fb4148c61c0d509fcbaaeb57a5bc9a8d635f04f0bc2c3a7e37",
+      "BASS": "8a4307a93abaa020047c87b806d738dbb20eee39d6a6a06cd9b7e24a7283bbda",
+      "KEYS": "4481e9873fee28ee5a9148733356465a2e11072b8d458e17116f7f0eb17d3e60",
+      "RHYTHM_GTR": "a7072828debd8266de60598f287ca5726edae5c194dc76445d2d6410b6486d14",
+      "LEAD_GTR": "2e5a6cd0ada78cb4089995f8b4f2da3202f8556f3d30e48bfb61e2887e74ebb6",
+      "BRASS_STRINGS": "dac7fd0bec57164e1be909a7e82f817ff5201061663469796205267d3112349c",
+      "LEAD_VOCAL": "82d0e93487316db47d7f8ac45bbfabf50084a67efac11ab63cd5c6fac3a17136",
+      "BACKING_RESONANCE": "77b2bff2bd42cc407ccd573f451275e2025e05816679dd5c468f873fc84ab203"
+    },
+    "neural_receipt": {
+      "engine": "ACE-Step-1.5 + htdemucs_6s + faster-whisper",
+      "dit_model": "acestep-v15-sft",
+      "acestep_gen_sec": 111.957,
+      "acestep_init_sec": 38.239,
+      "demucs_sec": 9.065,
+      "whisper_sec": 6.526,
+      "whisper_transcript": "You can redact the sunrise You can legislate the rain You can treat the laws of physics With a hearty cold disdain You can build your little kingdoms On a foundation of lives And sell your hollow victories To the highest bidder's price But there's a constant in the equation Hidden in the view The truth does not have to be believed It don't need your signature It don't need your applause It don't care about your boardroom Or your petty little wars It stands like a mountain When the fog is passing through The truth don't have to be believed It just has to be true Dignity is geometry It's the structure of the soul You cannot cheat the angle You cannot fake the whole When you treat a human being Like a resource on a shelf You ain't just killing them, boy You're subtracting from yourself You think you're flying high With your bonus and your pride But Newton is the judge here And there's nowhere left to hide Now watch the separation As the dimensions fall away We are entering the vacuum At the closing of the day Einstein defined the curve The bending of the space Now let's see where gravity Puts everyone in place Malice is heavy element It's denser than lead Greed creates a gravity That pulls upon the dead You are sinking in the trough Deep into the well Creating your own event horizon Your own private hell You're looking up at the light But you cannot reach the sky You don't have the escape velocity You don't have the supply You burned all your energy On hate and on deceit Now the physics of the universe Will make your dream complete The dimensions are dissolving The X, the Y, the Z Only resonance remains The pure frequency The good rises like helium The light returns to light The heavy sinks to darkness Into the endless night You can't fly You can't flee It's an imminent state It's what you chose to be It just has to be true",
+      "phonetic_similarity": 0.9901,
+      "phonetic_passed": true,
+      "filler_detected": false,
+      "hook_preview_only": false,
+      "producer_caption": "A slow gravitational dark Americana blues-rock built on deep resonant electric bass, dusty vintage tube electric guitar riffs, warm Hammond B3 organ swells, and dynamic live drums. Featuring an expressive female solo lead vocal in a deep low-register (contralto / baritone) with raw, smoky, blues-inflected delivery with authentic grit and conviction. Style notes: Slow Gravitational Blues-Rock / Dark Americana, vintage tube warmth, empty vacuum space in the bridge, dissolving into pure resonance. ",
+      "vram_zero_after_exit": true
+    },
+    "mastering_metrics": {
+      "lufs_integrated": -13.883,
+      "true_peak_dbtp": -1.08,
+      "plr_db": 12.803,
+      "lra_lu": 9.013,
+      "stereo_corr_full": 0.9584,
+      "sub_bass_120hz_corr": 0.996,
+      "bridge_vs_climax_drop_db": 3.919,
+      "dc_offset_max": 7e-06,
+      "clip_sample_count": 0
+    },
+    "vl2_vocal_sanctuary": {
+      "active_frames": 14383,
+      "bleed_reduction_db": 15.51,
+      "q230_post_born_fidelity_max": 0.875862387,
+      "float_post_overlap_max": 0.8758623600006104
+    },
+    "wall_bake_sec": 7.2508,
+    "total_bars": 82
+  }
+}

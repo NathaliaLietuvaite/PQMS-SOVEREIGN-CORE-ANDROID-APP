@@ -1,0 +1,15 @@
+{
+  "engine": "ACE-Step-1.5 + htdemucs_6s + faster-whisper",
+  "dit_model": "acestep-v15-sft",
+  "acestep_gen_sec": 111.957,
+  "acestep_init_sec": 38.239,
+  "demucs_sec": 9.065,
+  "whisper_sec": 6.526,
+  "whisper_transcript": "You can redact the sunrise You can legislate the rain You can treat the laws of physics With a hearty cold disdain You can build your little kingdoms On a foundation of lives And sell your hollow victories To the highest bidder's price But there's a constant in the equation Hidden in the view The truth does not have to be believed It don't need your signature It don't need your applause It don't care about your boardroom Or your petty little wars It stands like a mountain When the fog is passing through The truth don't have to be believed It just has to be true Dignity is geometry It's the structure of the soul You cannot cheat the angle You cannot fake the whole When you treat a human being Like a resource on a shelf You ain't just killing them, boy You're subtracting from yourself You think you're flying high With your bonus and your pride But Newton is the judge here And there's nowhere left to hide Now watch the separation As the dimensions fall away We are entering the vacuum At the closing of the day Einstein defined the curve The bending of the space Now let's see where gravity Puts everyone in place Malice is heavy element It's denser than lead Greed creates a gravity That pulls upon the dead You are sinking in the trough Deep into the well Creating your own event horizon Your own private hell You're looking up at the light But you cannot reach the sky You don't have the escape velocity You don't have the supply You burned all your energy On hate and on deceit Now the physics of the universe Will make your dream complete The dimensions are dissolving The X, the Y, the Z Only resonance remains The pure frequency The good rises like helium The light returns to light The heavy sinks to darkness Into the endless night You can't fly You can't flee It's an imminent state It's what you chose to be It just has to be true",
+  "phonetic_similarity": 0.9901,
+  "phonetic_passed": true,
+  "filler_detected": false,
+  "hook_preview_only": false,
+  "producer_caption": "A slow gravitational dark Americana blues-rock built on deep resonant electric bass, dusty vintage tube electric guitar riffs, warm Hammond B3 organ swells, and dynamic live drums. Featuring an expressive female solo lead vocal in a deep low-register (contralto / baritone) with raw, smoky, blues-inflected delivery with authentic grit and conviction. Style notes: Slow Gravitational Blues-Rock / Dark Americana, vintage tube warmth, empty vacuum space in the bridge, dissolving into pure resonance. ",
+  "vram_zero_after_exit": true
+}

@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pqms-falcon-audio"
-version = "3.0.0"
-description = "PQMS-ODOS-MTSC-AUDIO-V3.0: 4-Bus Virtual Silicon Studio Layers, Gram-Schmidt Vocal Sanctuary, APLL Lyric/Beat Lock, and Surgical In-Place Bar-ECO over the frozen FALCON V7.0.2 chip"
-readme = "PQMS-ODOS-MTSC-AUDIO-V3.0.md"
+version = "4.0.0"
+description = "PQMS-ODOS-MTSC-AUDIO-V4.0: Neural Full-Song Vocal Generation, 6->8 Stem Unpacking, and 4-Chip / 8-Track FALCON V7.0.2 Mastering Studio"
+readme = "PQMS-ODOS-MTSC-AUDIO-V4.0.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [
@@ -28,4 +28,4 @@ falcon-audio = "pqms_falcon_audio.cli:main"
 include = ["pqms_falcon_audio*", "vmax_alpha*"]
 
 [tool.setuptools.package-data]
-pqms_falcon_audio = ["assets/*.html", "examples/*.yaml"]
+pqms_falcon_audio = ["assets/*.html", "examples/*.yaml", "examples/the_truth_just_has_to_be_true/*", "examples/the_truth_just_has_to_be_true/stems_48k/*.mp3"]

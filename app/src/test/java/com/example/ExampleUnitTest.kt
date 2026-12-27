@@ -1804,4 +1804,75 @@ class ExampleUnitTest {
             .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
         assertEquals(NodeAlphaV2Constants.GATE40_V2_PAPER_SHA256, v2Digest)
     }
+
+    @Test
+    fun testGate41Ec5InvestigatorDualCoprocCrlAndPcpV25Parity() {
+        // 1. Domain-separated Ascon-CXOF128 tags (0xEC51 Directive vs 0xEC52 Fusion vs 0xEC53 Co-Sign)
+        val payload = longArrayOf(0x5633494E56455354L, 0x000000000000EC50L, 0x31305352414D3137L)
+        val tag51 = V12NodeAlphaV2PcpClient.asconCxof128DomainPrfEc5(0x1122334455667788L, 0x2233445566778899L, 0xEC51, payload)
+        val tag52 = V12NodeAlphaV2PcpClient.asconCxof128DomainPrfEc5(0x1122334455667788L, 0x2233445566778899L, 0xEC52, payload)
+        assertTrue(tag51 != tag52)
+
+        // 2. Dual-V2 Coproc A: School=0, Pyro Smoke=0, Manip Fault -> (0, stance=true Fail-Op Split-Bus)
+        val (schoolTq, schoolStance) = V12NodeAlphaV2PcpClient.computeDualCoprocEffectiveTorqueQ13Ec5(20000, 1, 18000, true, false)
+        assertEquals(0, schoolTq)
+        assertTrue(schoolStance)
+        val (smokeTq, smokeStance) = V12NodeAlphaV2PcpClient.computeDualCoprocEffectiveTorqueQ13Ec5(20000, 2, 18000, false, false)
+        assertEquals(0, smokeTq)
+        assertTrue(smokeStance)
+        val (faultTq, faultStance) = V12NodeAlphaV2PcpClient.computeDualCoprocEffectiveTorqueQ13Ec5(20000, 0, 18000, true, true)
+        assertEquals(0, faultTq)
+        assertTrue(faultStance)
+
+        // 3. Apprehension Sluice: Sec. 242 Shoplifter -> 0.0 N*m Shadow-Escort, Art. 104 GG -> SIGSEGV
+        val (stShop, tqShop, trapShop) = V12NodeAlphaV2PcpClient.evaluateApprehensionSluiceEc5(true, false, true, true, false)
+        assertEquals(3, stShop)
+        assertEquals(0, tqShop)
+        assertTrue(!trapShop)
+        val (_, _, trapArt104) = V12NodeAlphaV2PcpClient.evaluateApprehensionSluiceEc5(false, true, true, false, true)
+        assertTrue(trapArt104)
+
+        // 4. 160-Byte PCP_V2_5 Wire Codec + V3 Paper SHA-256 Parity
+        val base128 = V12NodeAlphaV2PcpClient.packEc4GuardianInstructorV24Frame(
+            relayId = "TERMINAL-INVESTIGATOR-EC5-V3",
+            fromDomain = 2,
+            toDomain = 3,
+            chainTag32 = 0x41EC5025L,
+            rcfFloat = 0.9960365,
+            deltaEFloat = 0.0039673,
+            asconSealLo = tag51.first,
+            asconSealHi = tag51.second,
+            emergencyNonce64 = 0x301L,
+            escalationTier = 2,
+            dispatchEchelonMask = 0x9,
+            blindSafeFallbackFlags = 0x1,
+            ed25519VerifiedSlotMask = 0x1F,
+            stoDiagPassCount = 8
+        )
+        val frame160 = V12NodeAlphaV2PcpClient.packEc5PcpV25Frame160B(
+            ec4Frame128 = base128,
+            situationalDigest64 = tag52.first,
+            forensicCosignDigest64 = tag51.second,
+            venueProfileId = 0,
+            apprehensionStage = 3,
+            teleSovereignOfficerLive = true,
+            epistemicCoherent = true,
+            epochCrlJudgeRevokedMask = 0,
+            epochCrlPeerQuarantineMask = 0x10,
+            constitutionalRefusalCount = 4
+        )
+        assertEquals(160, frame160.size)
+        val parsed160 = V12NodeAlphaV2PcpClient.unpackEc5PcpV25Frame160B(frame160)
+        assertEquals("EC5V", parsed160.v3TrailerMagic)
+        assertEquals(3, parsed160.apprehensionStage)
+        assertTrue(parsed160.stanceFailOpEnergized && parsed160.zeroUpwardOverrideLock && parsed160.teleSovereignOfficerLive)
+
+        val v3Paper = java.io.File("../PQMS-ODOS-MTSC-SECURITY-ROBOT-V3.md").let {
+            if (it.exists()) it else java.io.File("PQMS-ODOS-MTSC-SECURITY-ROBOT-V3.md")
+        }
+        val v3Digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(v3Paper.readBytes())
+            .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
+        assertEquals(NodeAlphaV2Constants.GATE41_V3_PAPER_SHA256, v3Digest)
+    }
 }

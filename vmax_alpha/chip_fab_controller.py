@@ -41,6 +41,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Tuple
 
+from vmax_alpha.eda_pre_drt_guardrails import create_hardlink_snapshot
 from vmax_alpha.synth_runner import (
     DEFAULT_MANIFEST_NAME,
     DEFAULT_PAUSE_FILE,
@@ -463,11 +464,23 @@ class ChipFabController:
         with self._locked():
             self._stop_active_worker_unlocked(timeout)
             backup_path: Optional[str] = None
+            snapshot_path: Optional[str] = None
             if fresh:
+                snapshot_path = create_hardlink_snapshot(self.config.work_dir, label="pre_fresh")
                 backup_path = _archive_checkpoints(self.config.work_dir)
             label = "RESTARTED_FRESH" if fresh else "RESTARTED_FROM_CHECKPOINT"
             snap = self._spawn_worker_unlocked(label)
             snap["backup_dir"] = backup_path
+            snap["snapshot_dir"] = snapshot_path
+            return snap
+
+    def snapshot(self, label: str = "manual") -> Dict[str, object]:
+        """Create O(1) hardlink snapshot (`cp -al`) of checkpoints and build DBs."""
+        with self._locked():
+            snap_dir = create_hardlink_snapshot(self.config.work_dir, label=label)
+            snap = self._inspect_unlocked()
+            snap["action"] = "SNAPSHOT_CREATED"
+            snap["snapshot_dir"] = snap_dir
             return snap
 
 
@@ -483,6 +496,8 @@ def _format_human_status(snap: Dict[str, object]) -> str:
     ]
     if snap.get("backup_dir"):
         lines.append(f"[V-MAX-12 CHIP-CTL] Backup:  {snap['backup_dir']}")
+    if snap.get("snapshot_dir"):
+        lines.append(f"[V-MAX-12 CHIP-CTL] Snap:    {snap['snapshot_dir']}")
     return "\n".join(lines)
 
 
@@ -506,6 +521,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_stop = sub.add_parser("stop", help="Cleanly terminate active chip fabrication")
     p_stop.add_argument("--wait-s", type=float, default=10.0)
     sub.add_parser("status", help="Show live chip fabrication status")
+    p_snap = sub.add_parser("snapshot", help="Create O(1) cp -al hardlink snapshot")
+    p_snap.add_argument("--label", default="manual")
     p_wait = sub.add_parser("wait-event", help="Block at 0 tokens until telemetry event updates")
     p_wait.add_argument("--event-path", default="/tmp/vmax_telemetry_event.json")
     p_wait.add_argument("--timeout-s", type=float, default=3600.0)
@@ -526,6 +543,8 @@ def _dispatch_state_command(ctl: ChipFabController, args: argparse.Namespace) ->
         return ctl.restart(fresh=bool(args.fresh), wait_s=float(args.wait_s))
     if args.command == "stop":
         return ctl.stop(wait_s=float(args.wait_s))
+    if args.command == "snapshot":
+        return ctl.snapshot(label=str(args.label))
     return ctl.status()
 
 

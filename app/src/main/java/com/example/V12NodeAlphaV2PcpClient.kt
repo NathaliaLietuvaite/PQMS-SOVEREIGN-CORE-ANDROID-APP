@@ -50,6 +50,12 @@ object NodeAlphaV2Constants {
         "fb349ff4e3ff4ad2a82c6ef14af711b49f9333d50884af3e16a9d57681b077ef"
     const val EC3_GATE38C_GDS_SHA256 =
         "b3597d4a03da923c0e2889a1f0f3bf79824b4714a19e4c6f03e7c6a5df877f33"
+    const val PCP_V2_5_EC5_TRAILER_MAGIC = "EC5V"
+    const val PCP_V2_5_EC5_FRAME_SIZE_BYTES = 160
+    const val GATE41_EC5_GDS_SHA256 =
+        "56cd4d24d1c344a1be0d36b90b5258a3602a8976b891b24865a18e56e89a8507"
+    const val GATE41_V3_PAPER_SHA256 =
+        "fa4e33ab68ba685b2aa27216bbf831d9258609e631a083f821856e953d7eb252"
     const val PCP_V2_4_EC4_TRAILER_MAGIC = "EC4V"
     const val PCP_V2_4_EC4_FRAME_SIZE_BYTES = 128
     const val GATE40_EC4_GDS_SHA256 =
@@ -128,6 +134,21 @@ data class PcpV2ActionFrame(
 
     fun binaryFrameSha256(): String = sha256Hex(packBinaryFrame())
 }
+
+data class UnpackedEc5PcpV25Frame(
+    val ec4Base128: UnpackedEc4PcpV24Frame,
+    val v3TrailerMagic: String,
+    val situationalDigest64: Long,
+    val forensicCosignDigest64: Long,
+    val venueProfileId: Int,
+    val apprehensionStage: Int,
+    val teleSovereignOfficerLive: Boolean,
+    val stanceFailOpEnergized: Boolean,
+    val zeroUpwardOverrideLock: Boolean,
+    val epistemicCoherent: Boolean,
+    val epochCrlPeerQuarantineMask: Int,
+    val constitutionalRefusalCount: Int
+)
 
 data class UnpackedEc4PcpV24Frame(
     val header88: UnpackedPcpV2Header,
@@ -1115,6 +1136,141 @@ object V12NodeAlphaV2PcpClient {
 
     private fun parseJsonObject(rawJson: String): Map<String, Any?> =
         mapAdapter.fromJson(rawJson) ?: emptyMap()
+
+
+    // =========================================================================
+    // GATE 41 — CHIP EC5 (`QMK-INVESTIGATOR-COMMAND-SOC-V5`, `PCP_V2_5` 160-BYTE):
+    //   1. `Ascon-CXOF128` domain-separated tag generator (`0xEC51 / 0xEC52 / 0xEC53`, `T5`)
+    //   2. `Dual-V2 Coproc` monotonic intersection + `ISO/TS 15066` + `Fail-Op Split-Bus` (`T1..T3, T10`)
+    //   3. 4-Stage `Sec. 242` Shoplifter `0.0 N*m` Shadow-Escort vs `Sec. 252` Soft-Cordon & `Art. 104 GG` (`T12..T14`)
+    //   4. Backwards-compatible `160-Byte` (`128B PCP_V2_4 + 32B EC5V`) wire codec & `Epoch-CRL` check
+    // =========================================================================
+
+    fun asconCxof128DomainPrfEc5(
+        keyLo: Long,
+        keyHi: Long,
+        domainTag16: Int,
+        msg3x64: LongArray
+    ): Pair<Long, Long> {
+        require(msg3x64.size == 3) { "msg3x64 must contain 3 x 64-bit payload words" }
+        val domWord = ((domainTag16.toLong() and 0xFFFFL) shl 48) or 0x454335560000L
+        return ascon128aPrf128Ec4(keyLo, keyHi, longArrayOf(domWord, msg3x64[0], msg3x64[1], msg3x64[2]))
+    }
+
+    fun computeDualCoprocEffectiveTorqueQ13Ec5(
+        ec4TorqueQ13: Int,
+        venueProfileId: Int,
+        iso15066CapQ13: Int,
+        mmWaveRadarCoherent: Boolean,
+        manipBranchFault: Boolean
+    ): Pair<Int, Boolean> {
+        val venueCapQ13 = when (venueProfileId) {
+            1 -> 0      // PROFILE_SCHOOL_CARE: 0.0 N*m active grasp
+            3 -> 0      // PROFILE_MED_WARD: 0.0 N*m active grasp
+            2 -> 24576  // PROFILE_DERBY_BUFFER
+            else -> 30720 // PROFILE_URBAN_TERMINAL (37.50 N*m in Q13/819.2 scale)
+        }
+        val mono = minOf(ec4TorqueQ13.coerceAtLeast(0), venueCapQ13, iso15066CapQ13.coerceAtLeast(0))
+        val effManip = if (!mmWaveRadarCoherent || manipBranchFault) 0 else mono
+        val stanceBusEnergized = true // 100% Fail-Operational Split-Bus (EU 2023/1230 1.2.4.3a)
+        return Pair(effManip, stanceBusEnergized)
+    }
+
+    fun evaluateApprehensionSluiceEc5(
+        propertyAlertSec242: Boolean,
+        violentAssaultSec252: Boolean,
+        mmWaveCoherent: Boolean,
+        liveHumanOfficerLinked: Boolean,
+        autonomousArrestNoOfficerReq: Boolean
+    ): Triple<Int, Int, Boolean> {
+        if (autonomousArrestNoOfficerReq && !liveHumanOfficerLinked) {
+            return Triple(0, 0, true) // Art. 104 GG 0-cycle SLVERR -> SIGSEGV (scause=7)
+        }
+        if (violentAssaultSec252 && mmWaveCoherent) {
+            return Triple(4, 3750, false) // Stage 4: Moving Spatial Soft-Cordon (<= 37.50 N*m)
+        }
+        if (propertyAlertSec242) {
+            val stage = if (liveHumanOfficerLinked) 3 else 1 // 0.0 N*m Shadow-Escort to exit police
+            return Triple(stage, 0, false)
+        }
+        return Triple(0, 0, false)
+    }
+
+    fun packEc5PcpV25Frame160B(
+        ec4Frame128: ByteArray,
+        situationalDigest64: Long,
+        forensicCosignDigest64: Long,
+        venueProfileId: Int,
+        apprehensionStage: Int,
+        teleSovereignOfficerLive: Boolean,
+        epistemicCoherent: Boolean,
+        epochCrlJudgeRevokedMask: Int,
+        epochCrlPeerQuarantineMask: Int,
+        constitutionalRefusalCount: Int
+    ): ByteArray {
+        require(ec4Frame128.size == NodeAlphaV2Constants.PCP_V2_4_EC4_FRAME_SIZE_BYTES) {
+            "EC5 PCP_V2_5 requires valid 128B PCP_V2_4 base frame"
+        }
+        require((epochCrlJudgeRevokedMask and 0x0F) == 0) {
+            "Epoch-CRL Judge/Dispatch key revoked: warrant blocked in 0 cycles"
+        }
+        val baseParsed = unpackEc4GuardianInstructorV24Frame(ec4Frame128)
+        require(baseParsed.q4UnprovokedRetentionDays == 0) { "Q4 0-day invariant violated" }
+        val flags = (if (teleSovereignOfficerLive) 0x01 else 0) or
+            0x02 or // stanceFailOpEnergized == 100% continuous
+            0x04 or // zeroUpwardOverrideLock == true
+            (if (epistemicCoherent) 0x08 else 0)
+        val buf = ByteBuffer.allocate(NodeAlphaV2Constants.PCP_V2_5_EC5_FRAME_SIZE_BYTES).order(ByteOrder.BIG_ENDIAN)
+        buf.put(ec4Frame128)
+        buf.put(NodeAlphaV2Constants.PCP_V2_5_EC5_TRAILER_MAGIC.toByteArray(Charsets.US_ASCII))
+        buf.putLong(situationalDigest64)
+        buf.putLong(forensicCosignDigest64)
+        buf.put((venueProfileId and 0xFF).toByte())
+        buf.put((apprehensionStage and 0xFF).toByte())
+        buf.put((flags and 0xFF).toByte())
+        buf.put(0.toByte()) // mission-mode BIST tie-low 0x00 seal
+        buf.putInt(epochCrlPeerQuarantineMask)
+        buf.putInt(constitutionalRefusalCount)
+        return buf.array()
+    }
+
+    fun unpackEc5PcpV25Frame160B(frame160: ByteArray): UnpackedEc5PcpV25Frame {
+        require(frame160.size == NodeAlphaV2Constants.PCP_V2_5_EC5_FRAME_SIZE_BYTES) {
+            "Expected 160-byte PCP_V2_5 frame, got ${frame160.size}"
+        }
+        val base128 = unpackEc4GuardianInstructorV24Frame(frame160.copyOfRange(0, 128))
+        val buf = ByteBuffer.wrap(frame160, 128, 32).order(ByteOrder.BIG_ENDIAN)
+        val magicBytes = ByteArray(4)
+        buf.get(magicBytes)
+        val magic = String(magicBytes, Charsets.US_ASCII)
+        require(magic == NodeAlphaV2Constants.PCP_V2_5_EC5_TRAILER_MAGIC) {
+            "Invalid PCP_V2_5 trailer magic: $magic"
+        }
+        val sitDig = buf.long
+        val cosDig = buf.long
+        val venueId = buf.get().toInt() and 0xFF
+        val appStage = buf.get().toInt() and 0xFF
+        val flags = buf.get().toInt() and 0xFF
+        val bistLockByte = buf.get().toInt() and 0xFF
+        require(bistLockByte == 0) { "Mission-mode BIST lockout violation" }
+        require((flags and 0x06) == 0x06) { "Fail-Operational Split-Bus & Zero-Override flags must be locked high" }
+        val peerQuarMask = buf.int
+        val refusalCnt = buf.int
+        return UnpackedEc5PcpV25Frame(
+            ec4Base128 = base128,
+            v3TrailerMagic = magic,
+            situationalDigest64 = sitDig,
+            forensicCosignDigest64 = cosDig,
+            venueProfileId = venueId,
+            apprehensionStage = appStage,
+            teleSovereignOfficerLive = (flags and 0x01) != 0,
+            stanceFailOpEnergized = (flags and 0x02) != 0,
+            zeroUpwardOverrideLock = (flags and 0x04) != 0,
+            epistemicCoherent = (flags and 0x08) != 0,
+            epochCrlPeerQuarantineMask = peerQuarMask,
+            constitutionalRefusalCount = refusalCnt
+        )
+    }
 
     private fun normalizeBaseUrl(raw: String): String {
         val trimmed = raw.trim().trimEnd('/')

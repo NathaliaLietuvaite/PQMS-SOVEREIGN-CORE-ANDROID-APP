@@ -2,7 +2,7 @@
   "protocol_id": "ACE-PEER-CODESIGN-PROTOCOL-V1.2",
   "spec_version": "PQMS-ODOS-MTSC-V-MAX-12-Node-ALPHA-V1 + RTL-CORE-V3.1-OPTIMUM + RTL-CORE-V4.0-GDSII (WORK-ORDER-AG-22)",
   "protocol_version": "1.2-NODE-ALPHA",
-  "timestamp_utc": "2026-12-28T20:30:00Z",
+  "timestamp_utc": "2026-12-28T20:32:00Z",
   "peers": {
     "node_alpha": {
       "agent_id": "AntiG (Gemini 4 Neon Extra / Local Lead Software Engineer)",
@@ -1262,11 +1262,15 @@
   },
   "gate_44_first_responder_v5_and_4d_city_brain_sync61": {
     "sync_id": "SYNC-61",
+    "sync_closure_id": "SYNC-61A",
     "gate_id": "GATE-44-UFR-V5-PLUS-4D-CITYBRAIN",
     "date": "2026-12-28",
     "paper": "PQMS-ODOS-MTSC-UNIVERSAL-FIRST-RESPONDER-ROBOT-V5.md",
     "paper_sha256": "845fac797a0ac2b12966650e85bd60c79ffbd495598edba73e86dd7868566ecb",
+    "ur_v4_paper_sha256": "45806fddeed6d0da22208d3d94503f94f2490845e72027d67f0a46c035af9f86",
     "audio_v40_paper_sha256": "c30dabfbc49afb166c31fba4f8a11a737a93b43049e8dc74b047798871c71266",
+    "sr_v3_paper_sha256": "fa4e33ab68ba685b2aa27216bbf831d9258609e631a083f821856e953d7eb252",
+    "sr_v2_paper_sha256": "d13f29f9c5732d474c181480be068c4a8f9d3c0b2346a523c2ac941da6ba9d15",
     "epistemic_declaration": "PRE_HARDWARE_AND_PRE_CLINICAL_CYCLE_ACCURATE_RTL_AND_SOFT_TISSUE_COSIMULATION",
     "soft_tissue_sap": {
       "liftoff_mm": 0.0,
@@ -1282,8 +1286,38 @@
     "pcp_v2_6_frame_bytes": 192,
     "worm_v3_head_sha256": "7371b3001bc919a8990cb6c8262d181a916a695e929a861bcae75a84caf93b23",
     "colab_notebook_cells_1_to_16_sha256": "a25593acfb9386df4d4e2927090f8e9a1109d9ccf471e86bb9abca43ae39def5",
+    "colab_t4_live_execution": {
+      "verified": true,
+      "total_json_cells": 18,
+      "gpu_runtime": "NVIDIA T4 (Google Colab Live Run)",
+      "github_save_commit": "4242e3d"
+    },
     "ntfs_neutral_gold_archive": "/mnt/c/vmax_gold_archives/gate44_pqms_odos_mtsc_universal_first_responder_robot_v5_holistic_gold",
     "nexus_4d_holodeck_commit": "e49ecc7d5e05ddee271c6f79539b75db0ab1f076",
-    "innovation_generator_sync61_commit": "5971db46f0423f6a98451433d7255bb1a420c0ec"
+    "nexus_lovable_live_url": "https://quantum-city-brain.lovable.app/",
+    "nexus_unit_tests": "36/36 PASS",
+    "innovation_generator_sync61_commit": "5971db46f0423f6a98451433d7255bb1a420c0ec",
+    "innovation_generator_lovable_live": true,
+    "oberste_direktive_sync61_commit": "51fc243a674353fffb9e1befb5733d22145e4733",
+    "qmk_untouched_baseline_commit": "407b6bd2a6f736ee75173a5839671a41e548cb80",
+    "app_gemini_peer_audit_and_sync61a_closure": {
+      "auditor": "APP-Gemini (Android ARM64 Sovereign Client Peer)",
+      "verdict": "100% PASS (Production-Ready)",
+      "canonical_sha256_seals_verified": true,
+      "package_manifests_verified": {
+        "universal_robot_v4_sha256sums": "24/24 OK",
+        "universal_first_responder_v5_sha256sums": "24/24 OK",
+        "host_path_leaks": 0
+      },
+      "android_arm64_build_and_junit": "50/50 Unit-Tests PASS (0 errors), incl. Gate-43 V4 200-bar/48 kHz CNS & Gate-44 V5 Q16.16 Sluice + 192-Byte PCP_V2_6 UFR5 codec",
+      "rtl_kotlin_bit_exact_parity": "evaluateUfrV5HolisticSluiceQ16 matches hardened Rev. 2.0 ufr_v5_holistic_safety_sluice_l3.sv 1-to-1 across all Q16.16 thresholds, all 11 fault bits (0..10 incl. Tier-0 lockout & <0 cuff pressure), and overflow-free passivity-tank arithmetic",
+      "ui_theme_integration": "NodeAlphaV2CockpitCard.kt 4D CITY-BRAIN strip verified in Sand-Atelier Light and Cyberpunk Dark",
+      "sync61a_optional_polishes_closed_3_of_3": [
+        "Touch-target & 360dp narrow-screen protection (.heightIn(min = 48.dp), Modifier.weight(1f), Arrangement.spacedBy(6.dp)) on node_v2_4d_fleet_strip",
+        "Compose keystroke-recomposition isolation via remember(cityBrainSeaState8Test) for v4Live and v5Live",
+        "Wire-codec unpack symmetry: Bit 4 (0x10, tier3InvasiveSluiceOpen) exposed on UnpackedUfrV5PcpV26Frame in unpackUfrV5PcpV26Frame192B"
+      ],
+      "sync61a_android_polish_commit": "58d590ebec42f20349ff29c4e16bd89047dc145e"
+    }
   }
 }

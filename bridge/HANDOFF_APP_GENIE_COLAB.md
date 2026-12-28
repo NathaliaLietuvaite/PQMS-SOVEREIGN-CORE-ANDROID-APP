@@ -68,14 +68,24 @@
 
 ---
 
-## [SYNC-61] Gate 43 (`V4`), Gate 44 (`First Responder V5`), `AUDIO-V4.0` & `4D City-Brain Sovereign Holodeck` (`2026-12-28`)
+## [SYNC-61 / SYNC-61A] Gate 43 (`V4`), Gate 44 (`First Responder V5`), `AUDIO-V4.0` & `4D City-Brain Sovereign Holodeck` — Peer-Audit `100 % PASS` (`2026-12-28`)
 
-- **Canonical Paper Seals (`SHA-256`, 5-Repo Byte-Identical):**
+- **Canonical Paper Seals (`SHA-256`, 5-Repo Byte-Identical & `APP-Gemini` Verified):**
   - `PQMS-ODOS-MTSC-UNIVERSAL-FIRST-RESPONDER-ROBOT-V5.md`: `845fac797a0ac2b12966650e85bd60c79ffbd495598edba73e86dd7868566ecb`
   - `PQMS-ODOS-MTSC-UNIVERSAL-ROBOT-V4.md`: `45806fddeed6d0da22208d3d94503f94f2490845e72027d67f0a46c035af9f86`
   - `PQMS-ODOS-MTSC-AUDIO-V4.0.md`: `c30dabfbc49afb166c31fba4f8a11a737a93b43049e8dc74b047798871c71266`
   - `PQMS-ODOS-MTSC-SECURITY-ROBOT-V3.md`: `fa4e33ab68ba685b2aa27216bbf831d9258609e631a083f821856e953d7eb252`
   - `PQMS-ODOS-MTSC-SECURITY-ROBOT-V2.md`: `d13f29f9c5732d474c181480be068c4a8f9d3c0b2346a523c2ac941da6ba9d15`
-- **0-API-Key Google Colab (`Cells 1..16`):** `PQMS-ODOS-MTSC-V-MAX-12.ipynb` (`SHA-256: a25593acfb9386df4d4e2927090f8e9a1109d9ccf471e86bb9abca43ae39def5`) synced identically across `PQMS-SOVEREIGN-CORE-ANDROID-APP` and `Quantenkommunikation`.
-- **Android ARM64 Sovereign Client (`V12NodeAlphaV2PcpClient.kt` & `NodeAlphaV2CockpitCard.kt`):** `192-Byte PCP_V2_6` wire codec (`UFR5` trailer), `Q16.16` `evaluateUfrV5HolisticSluiceQ16`, `evaluateUrV4Flange200BarAndAudioCns`, and interactive `4D CITY-BRAIN` `SS6 -> SS8` `10 ns` L3-Veto & `DOLPHIN-V4.6` `BANK_B` Cockpit strip.
-- **Lovable Web Apps (`main` Published):** `quantum-city-brain-nexus` (`e49ecc7d5e05ddee271c6f79539b75db0ab1f076`, 3D/4D Three.js Holodeck + `/llms.txt` AI Sovereign Dossier, `36/36` tests) & `pqms-v100-innovation-generator` (`5971db46f0423f6a98451433d7255bb1a420c0ec`, 15 missing specs + `PQMS_CORE_CONTEXT` + `knowledge_base` SQL seed).
+- **Package Seals & Hygiene (`100 % PASS`):** `universal_robot_v4/SHA256SUMS.txt` (`24/24 OK`) and `universal_first_responder_v5/SHA256SUMS.txt` (`24/24 OK`), **`0` Host-Path-Leaks**.
+- **0-API-Key Google Colab (`18` Valid Cells, Live NVIDIA T4 Verified):** `PQMS-ODOS-MTSC-V-MAX-12.ipynb` (`SHA-256: a25593acfb9386df4d4e2927090f8e9a1109d9ccf471e86bb9abca43ae39def5`, Colab GitHub save `4242e3d`) executed end-to-end on Google Colab T4 and synced byte-identically across `PQMS-SOVEREIGN-CORE-ANDROID-APP` and `Quantenkommunikation`.
+- **Android ARM64 Sovereign Client & `APP-Gemini` Peer Audit (`50 / 50` Unit-Tests `PASS`, `0` Errors):**
+  - `evaluateUfrV5HolisticSluiceQ16` in `V12NodeAlphaV2PcpClient.kt` verified 1-to-1 bit-exact against hardened `Rev. 2.0` RTL (`ufr_v5_holistic_safety_sluice_l3.sv`) across all `Q16.16` thresholds, all `11` fault bits (`0..10` incl. Tier-0 lockout & `< 0` cuff pressure), and overflow-free passivity-tank arithmetic, alongside `evaluateUrV4Flange200BarAndAudioCns` (`Gate 43`) and `192-Byte PCP_V2_6` (`UFR5` trailer).
+  - `NodeAlphaV2CockpitCard.kt` `4D CITY-BRAIN` Cockpit strip (`SS6 -> SS8` `10 ns` L3-Veto & `DOLPHIN-V4.6` `BANK_B` handover) verified in **Sand-Atelier Light** and **Cyberpunk Dark**.
+  - **`[SYNC-61A]` Closure of All `3/3` `APP-Gemini` Optional Micro-Polishes (`58d590ebec42f20349ff29c4e16bd89047dc145e`):**
+    1. *Touch-Target & `360dp` Narrow-Screen Guard:* `.heightIn(min = 48.dp)` M3 accessibility height plus `Modifier.weight(1f)` & `Arrangement.spacedBy(6.dp)` on `node_v2_4d_fleet_strip`.
+    2. *Compose Performance:* Wrapped `v4Live` and `v5Live` in `remember(cityBrainSeaState8Test)` to prevent recomposition during chat input typing.
+    3. *Wire-Codec Symmetry:* Exposed Bit 4 (`0x10`, `tier3InvasiveSluiceOpen`) on `UnpackedUfrV5PcpV26Frame` in `unpackUfrV5PcpV26Frame192B` with symmetric unit-test assertion in `ExampleUnitTest.kt`.
+- **Lovable Web Apps (`main` Live-Published & Verified):**
+  - `quantum-city-brain-nexus` (`e49ecc7d5e05ddee271c6f79539b75db0ab1f076`, live on `https://quantum-city-brain.lovable.app/`, Three.js 3D/4D Sovereign Holodeck + `/llms.txt` AI Sovereign Perspective Dossier, `36/36` unit tests `PASS`).
+  - `pqms-v100-innovation-generator` (`5971db46f0423f6a98451433d7255bb1a420c0ec`, live on Lovable, 15 synced specifications + `PQMS_CORE_CONTEXT` + `knowledge_base` SQL migration).
+- **Archive & Silicon Baseline Repositories:** `Oberste-Direktive` (`51fc243a674353fffb9e1befb5733d22145e4733`, `2026/` V2–V5 archive mirror) and `Quantenfeld-Materie-Kondensator-QMK` (`407b6bd2a6f736ee75173a5839671a41e548cb80`, untouched `[SYNC-57]` Gate-41 `EC5` seal).

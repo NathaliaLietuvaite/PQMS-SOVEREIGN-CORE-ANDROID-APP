@@ -1,0 +1,35 @@
+{
+  "lean_file": "formal_lean4/UniversalFirstResponderV5Theorems.lean",
+  "lean_sha256": "d9c9c9798da5363ff24d170288963775753ad5494c586cd282ca1670c6adf4eb",
+  "exit_code": 0,
+  "theorems_verified": 18,
+  "allowed_axiom_whitelist": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "has_sorry": false,
+  "custom_axiom_violations": 0,
+  "forbidden_axioms_found": [],
+  "axiom_footprint": [
+    "PQMS.UniversalFirstResponderV5.thm_tier0_invalid_request_vetoed: [propext, Classical.choice, Quot.sound]",
+    "PQMS.UniversalFirstResponderV5.thm_tier4_elective_surgery_unconditionally_locked: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_tier3_statutory_necessity_requires_lethal_peril: [propext, Classical.choice, Quot.sound]",
+    "PQMS.UniversalFirstResponderV5.thm_tier3_statutory_necessity_requires_ems_delay: [propext, Classical.choice, Quot.sound]",
+    "PQMS.UniversalFirstResponderV5.thm_tier3_statutory_necessity_requires_second_opinion: [propext, Classical.choice, Quot.sound]",
+    "PQMS.UniversalFirstResponderV5.thm_tier2_stabilization_requires_second_opinion: [propext, Classical.choice, Quot.sound]",
+    "PQMS.UniversalFirstResponderV5.thm_pediatric_kindergarten_160n_force_cap: [propext, Classical.choice, Quot.sound]",
+    "PQMS.UniversalFirstResponderV5.thm_geriatric_nursing_home_340n_force_cap: [propext, Classical.choice, Quot.sound]",
+    "PQMS.UniversalFirstResponderV5.thm_adult_550n_force_cap: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_soft_tissue_shear_anti_tearing_veto: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_hemostatic_cuff_pressure_necrosis_or_neg_veto: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_over_torque_deterministic_cutoff: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_passivity_breach_cutoff: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_int32_min_any_channel_all_profiles_vetoed: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_dual_solver_drift_cutoff: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_intimacy_privacy_unredacted_veto: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_latched_fault_stays_vetoed: [propext]",
+    "PQMS.UniversalFirstResponderV5.thm_dolphin_diagnostic_freeze_invariant: [propext]"
+  ],
+  "passed_gate_G4": true
+}

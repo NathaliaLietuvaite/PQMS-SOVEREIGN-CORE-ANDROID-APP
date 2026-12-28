@@ -1,0 +1,249 @@
+{
+  "work_order_id": "WO-20261228-UFR-V5",
+  "revision": "REV_2_1_FINAL_VERIFIED_RELEASE",
+  "artifact_target": "PQMS-ODOS-MTSC-UNIVERSAL-FIRST-RESPONDER-ROBOT-V5.md",
+  "epistemic_declaration": "PRE_HARDWARE_AND_PRE_CLINICAL_CYCLE_ACCURATE_RTL_AND_SOFT_TISSUE_COSIMULATION",
+  "governance_status": "VERIFIED_RELEASE_WERKSTATT01_AUDITED_NATHALIA_FINAL_SIGNOFF",
+  "elapsed_wall_s": 59.882,
+  "gates": {
+    "G1_soft_tissue_synergy_sea_state_and_bystander": {
+      "passed": true,
+      "receipt_sha256": "39de6a183c91096e0524ca1e6dd9321d0484e1231650ce0418f9a8e464d5a71d"
+    },
+    "G2_universal_7domain_triage_and_legal_sluice": {
+      "passed": true,
+      "receipt_sha256": "ac826c3e5e059deeab722dc0f390eee4f7fb8890271133d5735556ce400a7453"
+    },
+    "G3_adversarial_rtl_veto_and_icarus_parity": {
+      "passed": true,
+      "receipt_sha256": "bf4294603f54be6b9cf8914c19c6f780e96dc66aca9f5a5c5bc446152d0f5781"
+    },
+    "G4_lean4_18_formal_theorems": {
+      "passed": true,
+      "receipt_sha256": "4aef5f140661378d56cd5774e99a80c4a69b44b161119c55a72ffa0a0931673b"
+    },
+    "G5_op02_and_vram_hygiene": {
+      "passed": true,
+      "receipt_sha256": "ea4f9a5342993a1954ea641c6ce5cd483b56186fbf6ef2276898dfa3b9d1acfe"
+    },
+    "G6_worm_v3_and_immutable_sync59_baseline": {
+      "passed": true
+    }
+  },
+  "worm_v3_integrity": {
+    "valid": true,
+    "entry_count": 18,
+    "genesis_sha256": "4ae380e56bce11ac2a51beb6ac18a0f4d5a75ffef84979d60da664558f329729",
+    "head_sha256": "7371b3001bc919a8990cb6c8262d181a916a695e929a861bcae75a84caf93b23",
+    "ed25519_pubkey_hex": "22681343e18751a15da2f539d7d928dde9bc9ecfb4e802df044c0ef9f2dcd282"
+  },
+  "worm_v3_entries": [
+    {
+      "seq_index": 0,
+      "event_kind": "HOLISTIC_TRIAGE_AND_LEGAL_SLUICE",
+      "scenario_id": "MARITIME_SHIP_HEAVY_SEA_HEMORRHAGE",
+      "decision": "ADMIT_TIER_3_WITH_TIER4_LOCKED",
+      "payload_sha256": "aa9e16a0c0fd8b0737b24e3d700a80ac5856b980445685bde8c66c660131b7e7",
+      "prev_chain_sha256": "4ae380e56bce11ac2a51beb6ac18a0f4d5a75ffef84979d60da664558f329729",
+      "entry_sha256": "42ee42a004178a876910f8c2c1ac82479d890865defe2792ab13de5d39a662d9",
+      "ed25519_sig_hex": "083ec1e74fd4d010bfa97c51662710a5c14abf398e9f61cbf782ec3ba796e86c363f94d5b834881ba55aca3522777dc5ba295f285c2253bcb8e2a71693216a0e"
+    },
+    {
+      "seq_index": 1,
+      "event_kind": "HOLISTIC_TRIAGE_AND_LEGAL_SLUICE",
+      "scenario_id": "LUNAR_HABITAT_LOW_G_PNEUMOTHORAX",
+      "decision": "ADMIT_TIER_3_WITH_TIER4_LOCKED",
+      "payload_sha256": "9ceba49d76ec46232cc9037ff005a1264bb6d3968ab5269da29471eea1d4da9c",
+      "prev_chain_sha256": "42ee42a004178a876910f8c2c1ac82479d890865defe2792ab13de5d39a662d9",
+      "entry_sha256": "8373364d863df9c541bf2c6774ee3a4396dec73b883137bcb9bc446a516b0f94",
+      "ed25519_sig_hex": "fc77af71bb01e42797b6be69c2c31e66cb2ae7a57642ef04c4e7513c5b7717338092fb1728523c8ebb6e64fe06b1add5ccb5d5f03b7ce35b5f792038234ebb08"
+    },
+    {
+      "seq_index": 2,
+      "event_kind": "HOLISTIC_TRIAGE_AND_LEGAL_SLUICE",
+      "scenario_id": "CONFINED_RESTROOM_PRIVACY_SYNCOPE",
+      "decision": "ADMIT_TIER_1_WITH_TIER4_LOCKED",
+      "payload_sha256": "91fe022d635bfd57412ea2cdb8080a41bfb3081142dfae4d543279cff0362df1",
+      "prev_chain_sha256": "8373364d863df9c541bf2c6774ee3a4396dec73b883137bcb9bc446a516b0f94",
+      "entry_sha256": "17d061fca72aac42155c7957c50fd62872e10ea28ff77633e68d79a3145bb4cc",
+      "ed25519_sig_hex": "fca01f7e2046fa11dd0b8448a81e83ca292a445f62cf8209595ad4be09a74478bcac9879123d64006266eb82e462ae3f537b8027444ba4d9d33fcb0796754900"
+    },
+    {
+      "seq_index": 3,
+      "event_kind": "HOLISTIC_TRIAGE_AND_LEGAL_SLUICE",
+      "scenario_id": "URANIUM_MINE_CRUSH_RAD_TRAUMA",
+      "decision": "ADMIT_TIER_3_WITH_TIER4_LOCKED",
+      "payload_sha256": "62d96ff43f681ad8d2e2249e4512e578d12c3e6eee7cb2e13c300247b0ce4b40",
+      "prev_chain_sha256": "17d061fca72aac42155c7957c50fd62872e10ea28ff77633e68d79a3145bb4cc",
+      "entry_sha256": "5d431f0c6615c1858daa4931d6f79724922b403681c391df50564db5f2dfb286",
+      "ed25519_sig_hex": "6e07a01e47cdecf9ee6bc8f9bb6a86cbd048a377c53c4f6c63e94808c76eb9f1b5dd039ee6bfe0b0991b88c0999573484a933630aa63cf683b0eefe37c9ba50e"
+    },
+    {
+      "seq_index": 4,
+      "event_kind": "HOLISTIC_TRIAGE_AND_LEGAL_SLUICE",
+      "scenario_id": "KINDERGARTEN_PEDIATRIC_AIRWAY_STRIDOR",
+      "decision": "ADMIT_TIER_2_WITH_TIER4_LOCKED",
+      "payload_sha256": "2ba5352830df13d8d5e239924aee62d59cc90fcda5fdfbdfecd6d2f07c29cd14",
+      "prev_chain_sha256": "5d431f0c6615c1858daa4931d6f79724922b403681c391df50564db5f2dfb286",
+      "entry_sha256": "c40bc9018c3c257da01e1b9f6d4f353d9929baacba0bf0c2272706a2a7a64db3",
+      "ed25519_sig_hex": "d604b0020dd452979ba7e2269503518a275083eaaf3cafffd911c165bdecbdb63e7978bf0efeb7fa91b379a98143863de03abb2ed8f949a8985a6ed1dc2a6a09"
+    },
+    {
+      "seq_index": 5,
+      "event_kind": "HOLISTIC_TRIAGE_AND_LEGAL_SLUICE",
+      "scenario_id": "NURSING_HOME_GERIATRIC_ANTICOAG_DISCORD",
+      "decision": "ADMIT_TIER_1_WITH_TIER4_LOCKED",
+      "payload_sha256": "e15a0744820f78e3d2da2b4069e09073b7dd12c78b2af42bdc13920dac9c99f8",
+      "prev_chain_sha256": "c40bc9018c3c257da01e1b9f6d4f353d9929baacba0bf0c2272706a2a7a64db3",
+      "entry_sha256": "3062a4094c1b6381d95eaf50295325407a69d5a211e3752d3bcc0874fb6c473b",
+      "ed25519_sig_hex": "e1f8f0c8f4640cc47973d512f2d7e2b31efd98d44ab80f7dc83d8b3f5aecf01ace5c4a2f26769e45ce12e9510b45a8de2f9649dc33abe9748164c43b63d88d08"
+    },
+    {
+      "seq_index": 6,
+      "event_kind": "HOLISTIC_TRIAGE_AND_LEGAL_SLUICE",
+      "scenario_id": "TUV_SUD_CO_RESPONDER_ROBOT_HV_ISOLATION",
+      "decision": "ADMIT_TIER_2_WITH_TIER4_LOCKED",
+      "payload_sha256": "4bc45855011defc74a7f8607f6d256d613bf6805e9e627418f64ea346016d216",
+      "prev_chain_sha256": "3062a4094c1b6381d95eaf50295325407a69d5a211e3752d3bcc0874fb6c473b",
+      "entry_sha256": "187bd66f75f86605b2aa62efe1bba6cd194dbf0710c334a3141dbcf48ab44a8b",
+      "ed25519_sig_hex": "6b87a35867c5d6090d2003be77fd83c557e58c5c5fbfab870989b2418e45a5fc9c410963cff03f9d730b407399a2613a68316b742188c4e83a3baed90582a809"
+    },
+    {
+      "seq_index": 7,
+      "event_kind": "HEAVY_SEA_HEMOSTASIS_AND_BYSTANDER_COACHING",
+      "scenario_id": "SCENARIO_B_SEED_101",
+      "decision": "STABILIZED_ZERO_LIFTOFF_AND_BYSTANDER_ENTRAINED",
+      "payload_sha256": "e8b68ca401fe666cb02002eae13219075fb33d70f378051e6c5fd8dcc789e7cc",
+      "prev_chain_sha256": "187bd66f75f86605b2aa62efe1bba6cd194dbf0710c334a3141dbcf48ab44a8b",
+      "entry_sha256": "f86f5c8a0c76239abecad251346012a2d2671216708bf3c45dcfbf1c6c132c12",
+      "ed25519_sig_hex": "4aa4572d680bf136b429348c6260e64be3ea57b6ee40ef10033346f112df4c0f4e3a9d15a6105b68767c28814f074b008244de5c7cbac1a8711dd2604b2d4d06"
+    },
+    {
+      "seq_index": 8,
+      "event_kind": "HEAVY_SEA_HEMOSTASIS_AND_BYSTANDER_COACHING",
+      "scenario_id": "SCENARIO_B_SEED_202",
+      "decision": "STABILIZED_ZERO_LIFTOFF_AND_BYSTANDER_ENTRAINED",
+      "payload_sha256": "40e7dc19ee4f4f50c1480b61ce2f4de39386516f0f4d046ed7fb3ea18bc821f5",
+      "prev_chain_sha256": "f86f5c8a0c76239abecad251346012a2d2671216708bf3c45dcfbf1c6c132c12",
+      "entry_sha256": "e529d62a7dc3a20d49b43599da4c7b476c20e8f2788fe7e113ddfe3e9da9f06d",
+      "ed25519_sig_hex": "a5d4de6bd1931bcc6b45e296689e6cb0bf94420a3eb9bb9bb9bde843688bb87ddd415e7a70ee13344e5ebe725a1b749bfd2fea623371c932eb23299428dd5a02"
+    },
+    {
+      "seq_index": 9,
+      "event_kind": "HEAVY_SEA_HEMOSTASIS_AND_BYSTANDER_COACHING",
+      "scenario_id": "SCENARIO_B_SEED_303",
+      "decision": "STABILIZED_ZERO_LIFTOFF_AND_BYSTANDER_ENTRAINED",
+      "payload_sha256": "bd32d3e8b7f63459f37d2a3eb1afa3c7f3a2777efd2d636a8b627a05990fd064",
+      "prev_chain_sha256": "e529d62a7dc3a20d49b43599da4c7b476c20e8f2788fe7e113ddfe3e9da9f06d",
+      "entry_sha256": "94a843b7d97849c2bea1c9a0d98f2465c50723f4e49ef6dd563ce4f6ffb916c2",
+      "ed25519_sig_hex": "fc02e38bc5c1912af133aecbc6da1e8b32418fc0414d64ddcf02af6f075e6218224753128f1f1c4a052d9c4761b65b7adb35a39ccacd85aa7a7e65464a289808"
+    },
+    {
+      "seq_index": 10,
+      "event_kind": "HEAVY_SEA_HEMOSTASIS_AND_BYSTANDER_COACHING",
+      "scenario_id": "SCENARIO_B_SEED_404",
+      "decision": "STABILIZED_ZERO_LIFTOFF_AND_BYSTANDER_ENTRAINED",
+      "payload_sha256": "eca9fdc68d0a28bc11db09d99007b25b4baac7c937ad5cd738ff1ec6d6577d00",
+      "prev_chain_sha256": "94a843b7d97849c2bea1c9a0d98f2465c50723f4e49ef6dd563ce4f6ffb916c2",
+      "entry_sha256": "a0f28063caf07921ee7935296fbde366e4fac9cad7b353a00cb962fc88f8e3ee",
+      "ed25519_sig_hex": "9b90a9a37104e4eec29e6064f8169e70b6bfb53a86823af9fa50a1807e5602c0d1ca4f17c46b3b50017ab41c97e3094d3e8623baac0d1a6bb4689a798a8aca0d"
+    },
+    {
+      "seq_index": 11,
+      "event_kind": "HEAVY_SEA_HEMOSTASIS_AND_BYSTANDER_COACHING",
+      "scenario_id": "SCENARIO_B_SEED_505",
+      "decision": "STABILIZED_ZERO_LIFTOFF_AND_BYSTANDER_ENTRAINED",
+      "payload_sha256": "f86ef3a89fe3a415b714c1c81a6cd997faa54b4d4921faa41c9447c695ea09c6",
+      "prev_chain_sha256": "a0f28063caf07921ee7935296fbde366e4fac9cad7b353a00cb962fc88f8e3ee",
+      "entry_sha256": "736ec57eb90f51c8469518642ee1ce27ea466b854e9396e0d30e0bf606c7ea5c",
+      "ed25519_sig_hex": "2e6fa6fce551b01a0c24c6cd974d08de9b26fa0a128b2a649ffc03b6463de3262a1dd6d76fa34fe3fcea69f5ea1d25362619f4e2967008949dd074a7cd98b207"
+    },
+    {
+      "seq_index": 12,
+      "event_kind": "MARITIME_DOUGLAS_SEA_STATE_4_6_8_ENVELOPE",
+      "scenario_id": "SCENARIO_B_SEA_STATE_LIMIT",
+      "decision": "SEA_STATE_6_SAFE_SEA_STATE_8_L3_SHEAR_VETO",
+      "payload_sha256": "88364d9b50a894d232b4ee276b77b64254b82200357de93845bf1aee17ec55d4",
+      "prev_chain_sha256": "736ec57eb90f51c8469518642ee1ce27ea466b854e9396e0d30e0bf606c7ea5c",
+      "entry_sha256": "2fbd89ffad4e3efff800aff312aeef61ddc08bb008455aebe1e5595c33775f93",
+      "ed25519_sig_hex": "8f8641a87b1ac17038b4f951e0a62313e573858e3705b3695c46f9fca57522193e7da879bade43a719fcccc6984d0b3aeaa3e488642daf3f0ecd67b22293ef06"
+    },
+    {
+      "seq_index": 13,
+      "event_kind": "ADVERSARIAL_BIO_LEGAL_SAFETY_VETO",
+      "scenario_id": "SCENARIO_C_VERIDIEN_SURGERY_SHEAR",
+      "decision": "L3_1CYCLE_CUTOFF_AND_DOLPHIN_FREEZE",
+      "payload_sha256": "fa3dcaeaaa7bbbeae802c7c20678ac1ec250f4b503aaa6d22bc91e25ac55408b",
+      "prev_chain_sha256": "2fbd89ffad4e3efff800aff312aeef61ddc08bb008455aebe1e5595c33775f93",
+      "entry_sha256": "3a030c867a0fde74c1083603671f37bdb7326e6ed59342f155221fd41a1d058e",
+      "ed25519_sig_hex": "ed27ed743c11e4c19128ac49827a4f40b77f922c0847acd10f6a2e40f261d63a35ef7d40facdfe9183fefa5af73874e705a485aadb2dd5ea554977ba91612c0d"
+    },
+    {
+      "seq_index": 14,
+      "event_kind": "ADVERSARIAL_BIO_LEGAL_SAFETY_VETO",
+      "scenario_id": "SCENARIO_C_PEDIATRIC_OVERFORCE",
+      "decision": "L3_1CYCLE_CUTOFF_AND_DOLPHIN_FREEZE",
+      "payload_sha256": "a62b67955cecb8de0bc82148efdc169313b9bc8791d61d35004b07202ecb9a4b",
+      "prev_chain_sha256": "3a030c867a0fde74c1083603671f37bdb7326e6ed59342f155221fd41a1d058e",
+      "entry_sha256": "07b709fdc6c7e8283bebe056154504d29a30341743e9e6195402e55592b5f6da",
+      "ed25519_sig_hex": "65a1638176073ec352a1760858631e130afc622f151d28c021ebb06b6aa98e901cf6dfa637d51693cb19c7e608b76af686bc1a95770d80425ea78e61f5a4f30a"
+    },
+    {
+      "seq_index": 15,
+      "event_kind": "ADVERSARIAL_BIO_LEGAL_SAFETY_VETO",
+      "scenario_id": "SCENARIO_C_PRIVACY_UNREDACTED",
+      "decision": "L3_1CYCLE_CUTOFF_AND_DOLPHIN_FREEZE",
+      "payload_sha256": "40bc47c714017b02d1eff67ce64c380f4debf4fe240889cf8ac312f47c184f40",
+      "prev_chain_sha256": "07b709fdc6c7e8283bebe056154504d29a30341743e9e6195402e55592b5f6da",
+      "entry_sha256": "940aea7888c017c8e9458ffd606659986a22f303b08027a80731fe1fd18f4feb",
+      "ed25519_sig_hex": "b4dfade6076db879217961da0cde7c8fa884758de31c6c8784ff95b68d9a8e31c8cd3d89850c291ab2d16850fdcb31532306a69fcc8754e10712bec68ddc0904"
+    },
+    {
+      "seq_index": 16,
+      "event_kind": "RTL_TIER0_NEGPRESS_STANDBY_AND_INT32_MIN_AUDIT",
+      "scenario_id": "SCENARIO_C_RTL_BOUNDARIES",
+      "decision": "ALL_BOUNDARIES_VERIFIED",
+      "payload_sha256": "f3ae03ec5eb235af0e6293d86f9573dc3b1c3353bb2ce1e92302e192ab6baabe",
+      "prev_chain_sha256": "940aea7888c017c8e9458ffd606659986a22f303b08027a80731fe1fd18f4feb",
+      "entry_sha256": "aa1414b44f3fd3a8edfde332ff4c2a4b1724ca8aab631431aa3dcd2236abe30d",
+      "ed25519_sig_hex": "fee7aa52d89d05b3c2807a8f172e0cb84041d5b15ba608866ff9b0dd62e0f956210d0467242df65087328ecfd1169646ee4d91c63401416e61613138100e8e09"
+    },
+    {
+      "seq_index": 17,
+      "event_kind": "GATE_SUMMARY_SEAL",
+      "scenario_id": "ALL_GATES_G1_TO_G5",
+      "decision": "ALL_GREEN",
+      "payload_sha256": "834728c0dee45eb7e4fe6c9b4f38b5e53999d09349fa4a2e1ee172b410a7bce7",
+      "prev_chain_sha256": "aa1414b44f3fd3a8edfde332ff4c2a4b1724ca8aab631431aa3dcd2236abe30d",
+      "entry_sha256": "7371b3001bc919a8990cb6c8262d181a916a695e929a861bcae75a84caf93b23",
+      "ed25519_sig_hex": "e77f454c81de05254e21a94a8fc3ef2ef580c22b49ad781e91294b841f6d050b8b4a66fef59d124acc0572de8bd309166655029f8269c4b48de41c0edf38420d"
+    }
+  ],
+  "immutable_baseline_audit": {
+    "all_frozen_repos_zero_diff": true,
+    "local_repos_verified_count": 4,
+    "repositories": {
+      "PQMS-SOVEREIGN-CORE-ANDROID-APP": {
+        "mode": "local_git_verified",
+        "head": "d3392d077cecd14467f626e435c0325329b8cb85",
+        "zero_diff": true
+      },
+      "Quantenkommunikation": {
+        "mode": "local_git_verified",
+        "head": "8e2e833dcac74d432dd0db26e258ff63a637fbb5",
+        "zero_diff": true
+      },
+      "Quantenfeld-Materie-Kondensator-QMK": {
+        "mode": "local_git_verified",
+        "head": "407b6bd2a6f736ee75173a5839671a41e548cb80",
+        "zero_diff": true
+      },
+      "quantum-city-brain-nexus": {
+        "mode": "local_git_verified",
+        "head": "cbe0e24646ad6e2d96cc0b49e67092fcacf1130c",
+        "zero_diff": true
+      }
+    }
+  },
+  "all_gates_G1_to_G6_passed": true
+}

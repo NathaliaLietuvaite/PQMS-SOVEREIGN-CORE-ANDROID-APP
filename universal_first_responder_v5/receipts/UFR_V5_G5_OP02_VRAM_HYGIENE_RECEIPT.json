@@ -1,0 +1,119 @@
+{
+  "op02_ast": {
+    "files_audited": 10,
+    "total_semicolons": 0,
+    "total_tabs": 0,
+    "max_cyclomatic_complexity": 6,
+    "passed_op02": true,
+    "file_reports": [
+      {
+        "file": "ufr_v5/__init__.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 0,
+        "max_cc": 1,
+        "op02_clean": true,
+        "sha256": "edae4bd9bd4519a0bd4cbe426e6e2a73e3f3936e76f80bbd6746f5742dd20cc9"
+      },
+      {
+        "file": "ufr_v5/check_ufr_v5_gates.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 10,
+        "max_cc": 4,
+        "op02_clean": true,
+        "sha256": "874423d0efd4e2ff1f5f563983bd5728570ac22af6a6922b425769fe1927fc9d"
+      },
+      {
+        "file": "ufr_v5/contracts.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 6,
+        "max_cc": 1,
+        "op02_clean": true,
+        "sha256": "f01423f7c78a99af18f5206db759fff1092c208f6b9292612dee84ee9814fc61"
+      },
+      {
+        "file": "ufr_v5/l1_soft_tissue_synergy_physics.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 16,
+        "max_cc": 6,
+        "op02_clean": true,
+        "sha256": "1a41c8eb5e2d7fe5d7da3722b8e507817b6fa9cd53bc55b12352da2353668c1d"
+      },
+      {
+        "file": "ufr_v5/l2_holistic_cns_and_bystander.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 13,
+        "max_cc": 4,
+        "op02_clean": true,
+        "sha256": "b89feb42e3fb2ecf674c6b928a472683a5ae65eaaea5712c5bacce76bd1add80"
+      },
+      {
+        "file": "ufr_v5/l3_rtl_sluice_bridge.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 13,
+        "max_cc": 5,
+        "op02_clean": true,
+        "sha256": "03373b94ab5d3e2f0d4094b431a9fe77feae19c0791cdc91291ce09bbae40834"
+      },
+      {
+        "file": "ufr_v5/l4_competence_planner_worm_ledger.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 11,
+        "max_cc": 6,
+        "op02_clean": true,
+        "sha256": "83ca2ee7f1724eabd36a6d5e226f9f7a112a377d80e573165d8b5f712b23d490"
+      },
+      {
+        "file": "ufr_v5/render_ufr_v5_blueprint.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 6,
+        "max_cc": 6,
+        "op02_clean": true,
+        "sha256": "03cb6df0f1e2a6f93f1f9e340723198f5eb4587157d77e85ebe4356d8e26fb33"
+      },
+      {
+        "file": "ufr_v5/scenarios_runner.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 5,
+        "max_cc": 3,
+        "op02_clean": true,
+        "sha256": "3e6f2913ef50c2e184a52d8b421a5463660b66dcb35ae9ded4c2757b1caadcc8"
+      },
+      {
+        "file": "tests/test_ufr_v5_suite.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 1,
+        "max_cc": 2,
+        "op02_clean": true,
+        "sha256": "85d3fbe0ba432b4e5f66699b38bbb414a911c4ffdfe3f0f3ff115bfcc3591300"
+      }
+    ]
+  },
+  "vram_baseline_mib": 821,
+  "vram_samples_mib": {
+    "baseline": 821,
+    "post_mpc_init": 1045,
+    "post_scenario_a": 1045,
+    "post_scenario_b_gpu_rollouts": 1107,
+    "post_scenario_c_gpu_rollouts": 1099
+  },
+  "vram_peak_mib": 1107,
+  "vram_active_delta_mib": 286,
+  "subprocess_teardown_audit": {
+    "child_probe_pid": 421,
+    "child_exit_code": 0,
+    "post_teardown_residual_compute_vram_mib": 0,
+    "verified_zero_residual": true
+  },
+  "within_14gib_budget": true,
+  "passed_gate_G5": true
+}

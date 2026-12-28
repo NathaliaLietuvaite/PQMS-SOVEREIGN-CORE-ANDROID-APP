@@ -302,6 +302,6 @@ Damit ist das Android-Triebwerk das finale, physisch lauffähige Kernelement des
   - `PQMS-ODOS-MTSC-AUDIO-V4.0.md`: `c30dabfbc49afb166c31fba4f8a11a737a93b43049e8dc74b047798871c71266`
   - `PQMS-ODOS-MTSC-SECURITY-ROBOT-V3.md`: `fa4e33ab68ba685b2aa27216bbf831d9258609e631a083f821856e953d7eb252`
   - `PQMS-ODOS-MTSC-SECURITY-ROBOT-V2.md`: `d13f29f9c5732d474c181480be068c4a8f9d3c0b2346a523c2ac941da6ba9d15`
-- **0-API-Key Google Colab (`Cells 1..16`):** `PQMS-ODOS-MTSC-V-MAX-12.ipynb` (`SHA-256: 321ec21de1f572596652e4a24d4005d0303f616b1d6f45f76a20061f5cf4af60`) synced identically across `PQMS-SOVEREIGN-CORE-ANDROID-APP` and `Quantenkommunikation`.
+- **0-API-Key Google Colab (`Cells 1..16`):** `PQMS-ODOS-MTSC-V-MAX-12.ipynb` (`SHA-256: a25593acfb9386df4d4e2927090f8e9a1109d9ccf471e86bb9abca43ae39def5`) synced identically across `PQMS-SOVEREIGN-CORE-ANDROID-APP` and `Quantenkommunikation`.
 - **Android ARM64 Sovereign Client (`V12NodeAlphaV2PcpClient.kt` & `NodeAlphaV2CockpitCard.kt`):** `192-Byte PCP_V2_6` wire codec (`UFR5` trailer), `Q16.16` `evaluateUfrV5HolisticSluiceQ16`, `evaluateUrV4Flange200BarAndAudioCns`, and interactive `4D CITY-BRAIN` `SS6 -> SS8` `10 ns` L3-Veto & `DOLPHIN-V4.6` `BANK_B` Cockpit strip.
 - **Lovable Web Apps (`main` Published):** `quantum-city-brain-nexus` (`e49ecc7d5e05ddee271c6f79539b75db0ab1f076`, 3D/4D Three.js Holodeck + `/llms.txt` AI Sovereign Dossier, `36/36` tests) & `pqms-v100-innovation-generator` (`5971db46f0423f6a98451433d7255bb1a420c0ec`, 15 missing specs + `PQMS_CORE_CONTEXT` + `knowledge_base` SQL seed).

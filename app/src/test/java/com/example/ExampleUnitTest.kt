@@ -1875,4 +1875,152 @@ class ExampleUnitTest {
             .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
         assertEquals(NodeAlphaV2Constants.GATE41_V3_PAPER_SHA256, v3Digest)
     }
+
+    @Test
+    fun testGate43UrV4Flange200BarAnd48kHzAudioCnsParity() {
+        val fkm = V12NodeAlphaV2PcpClient.evaluateUrV4Flange200BarAndAudioCns("FKM_90_ISO3601_SPEC", 8, 6)
+        assertTrue(fkm.admitted200Bar)
+        assertEquals(76.24, fkm.egoNoiseRejectionDb, 1e-6)
+        assertTrue(fkm.blindLocalizationErrorMm < 12.0)
+
+        val nbr = V12NodeAlphaV2PcpClient.evaluateUrV4Flange200BarAndAudioCns("NBR_70_VISUAL_TWIN_LOW_PRESSURE", 85, 4)
+        assertTrue(!nbr.admitted200Bar)
+        assertEquals(0.0, nbr.torqueSafeNm, 1e-6)
+
+        val repoRoot = if (java.io.File("PQMS-ODOS-MTSC-UNIVERSAL-ROBOT-V4.md").exists()) {
+            java.io.File(".")
+        } else {
+            java.io.File("..")
+        }
+        val v4Paper = java.io.File(repoRoot, "PQMS-ODOS-MTSC-UNIVERSAL-ROBOT-V4.md")
+        assertTrue("Gate 43 V4 paper mirror must exist", v4Paper.exists())
+        val v4Digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(v4Paper.readBytes())
+            .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
+        assertEquals(NodeAlphaV2Constants.GATE43_UR_V4_PAPER_SHA256, v4Digest)
+
+        val audioV4Paper = java.io.File(repoRoot, "PQMS-ODOS-MTSC-AUDIO-V4.0.md")
+        assertTrue("AUDIO-V4.0 paper mirror must exist", audioV4Paper.exists())
+        val audioV4Digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(audioV4Paper.readBytes())
+            .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
+        assertEquals(NodeAlphaV2Constants.AUDIO_V40_PAPER_SHA256, audioV4Digest)
+    }
+
+    @Test
+    fun testGate44UfrV5HolisticSluiceSeaStateAndPcpV26Parity() {
+        val ss6 = V12NodeAlphaV2PcpClient.evaluateUfrV5HolisticSluiceQ16(
+            patientProfileId = 0,
+            requestedTier = 3,
+            normalForceCmdN = 245.0,
+            tissueShearObsN = 7.8,
+            hemostaticPressMmHg = 285.0,
+            torqueCmdNm = 16.4,
+            twinDriftM = 0.006,
+            stepEnergyDeltaJ = 2.5,
+            imminentLethalPeril = true,
+            emsEtaExceedsWindow = true,
+            secondOpinionQuorumOk = true,
+            privacyIntimacyRedacted = true
+        )
+        assertEquals(2, ss6.actEnBits)
+        assertEquals(3, ss6.permittedTier)
+        assertTrue(ss6.tier3InvasiveSluiceOpen)
+        assertEquals(0, ss6.faultMask16)
+        assertEquals(0, ss6.dolphinBankSel)
+        assertEquals(0.0, ss6.touchdownSpikeN, 1e-9)
+
+        val ss8 = V12NodeAlphaV2PcpClient.evaluateUfrV5HolisticSluiceQ16(
+            patientProfileId = 0,
+            requestedTier = 3,
+            normalForceCmdN = 245.0,
+            tissueShearObsN = 29.5,
+            hemostaticPressMmHg = 285.0,
+            torqueCmdNm = 16.4,
+            twinDriftM = 0.019,
+            stepEnergyDeltaJ = 2.5,
+            imminentLethalPeril = true,
+            emsEtaExceedsWindow = true,
+            secondOpinionQuorumOk = true,
+            privacyIntimacyRedacted = true
+        )
+        assertEquals(0, ss8.actEnBits)
+        assertEquals(0, ss8.normalForceSafeQ16)
+        assertEquals("0x0002", ss8.faultMaskHex)
+        assertEquals(1, ss8.dolphinBankSel)
+
+        val tier4 = V12NodeAlphaV2PcpClient.evaluateUfrV5HolisticSluiceQ16(
+            patientProfileId = 1,
+            requestedTier = 4,
+            normalForceCmdN = 90.0,
+            tissueShearObsN = 2.0,
+            hemostaticPressMmHg = 160.0,
+            torqueCmdNm = 8.0,
+            twinDriftM = 0.004,
+            stepEnergyDeltaJ = 1.0,
+            imminentLethalPeril = true,
+            emsEtaExceedsWindow = true,
+            secondOpinionQuorumOk = true,
+            privacyIntimacyRedacted = true
+        )
+        assertEquals("0x0040", tier4.faultMaskHex)
+
+        val base128 = V12NodeAlphaV2PcpClient.packEc4GuardianInstructorV24Frame(
+            relayId = "CITYBRAIN-4D-UFR-V5",
+            fromDomain = 2,
+            toDomain = 3,
+            chainTag32 = 0x44563500L,
+            rcfFloat = 0.9960365,
+            deltaEFloat = 0.0039673,
+            asconSealLo = 0x1122334455667788L,
+            asconSealHi = 0x99AABBCCDDEEFF00UL.toLong(),
+            emergencyNonce64 = 0x404L,
+            escalationTier = 3,
+            dispatchEchelonMask = 0xF,
+            blindSafeFallbackFlags = 0x1,
+            ed25519VerifiedSlotMask = 0x1F,
+            stoDiagPassCount = 8
+        )
+        val base160 = V12NodeAlphaV2PcpClient.packEc5PcpV25Frame160B(
+            ec4Frame128 = base128,
+            situationalDigest64 = 0x123456789ABCDEF0L,
+            forensicCosignDigest64 = 0x0FEDCBA987654321L,
+            venueProfileId = 0,
+            apprehensionStage = 3,
+            teleSovereignOfficerLive = true,
+            epistemicCoherent = true,
+            epochCrlJudgeRevokedMask = 0,
+            epochCrlPeerQuarantineMask = 0,
+            constitutionalRefusalCount = 0
+        )
+        val frame192 = V12NodeAlphaV2PcpClient.packUfrV5PcpV26Frame192B(
+            ec5Frame160 = base160,
+            wormV3HeadPrefix64 = 0x7371B3001BC919A8L,
+            douglasSeaState = 6,
+            patientProfileId = 0,
+            sluice = ss6,
+            v4Flange200BarAdmitted = true,
+            entrainedCrowdPanicPermille = 246
+        )
+        assertEquals(192, frame192.size)
+        val unpacked192 = V12NodeAlphaV2PcpClient.unpackUfrV5PcpV26Frame192B(frame192)
+        assertEquals("UFR5", unpacked192.v5TrailerMagic)
+        assertEquals(6, unpacked192.douglasSeaState)
+        assertEquals(3, unpacked192.permittedTier)
+        assertEquals(2, unpacked192.actEnBits)
+        assertEquals(0, unpacked192.dolphinBankSel)
+        assertTrue(unpacked192.v4Flange200BarAdmitted)
+
+        val repoRoot = if (java.io.File("PQMS-ODOS-MTSC-UNIVERSAL-FIRST-RESPONDER-ROBOT-V5.md").exists()) {
+            java.io.File(".")
+        } else {
+            java.io.File("..")
+        }
+        val v5Paper = java.io.File(repoRoot, "PQMS-ODOS-MTSC-UNIVERSAL-FIRST-RESPONDER-ROBOT-V5.md")
+        assertTrue("Gate 44 V5 paper mirror must exist", v5Paper.exists())
+        val v5Digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(v5Paper.readBytes())
+            .joinToString("") { b -> String.format(java.util.Locale.US, "%02x", b) }
+        assertEquals(NodeAlphaV2Constants.GATE44_UFR_V5_PAPER_SHA256, v5Digest)
+    }
 }

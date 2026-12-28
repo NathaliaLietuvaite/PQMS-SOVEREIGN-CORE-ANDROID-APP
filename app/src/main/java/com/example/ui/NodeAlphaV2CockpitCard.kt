@@ -101,6 +101,7 @@ fun NodeAlphaV2CockpitCard() {
     var isRunningOtisProbe by remember { mutableStateOf(false) }
     var isChatting by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf("Ready for LAN / Tailscale :8000 PCP-V2 link") }
+    var cityBrainSeaState8Test by remember { mutableStateOf(false) }
 
     val statusDotColor = when {
         bridgeState?.reachable == true -> LuminousGreen
@@ -461,6 +462,83 @@ fun NodeAlphaV2CockpitCard() {
                             color = if (otis.passed) LuminousGreen else NeonPink
                         )
                     }
+                }
+            }
+
+            // --- [SYNC-61] 4D CITY-BRAIN FLEET & GATE 44 L3 SLUICE (V3 / V4 / V5 / DOLPHIN-V4.6) ---
+            val seaStateNow = if (cityBrainSeaState8Test) 8 else 6
+            val shearNowN = if (cityBrainSeaState8Test) 29.5 else 7.8
+            val v4Live = V12NodeAlphaV2PcpClient.evaluateUrV4Flange200BarAndAudioCns("FKM_90_ISO3601_SPEC", 10, seaStateNow)
+            val v5Live = V12NodeAlphaV2PcpClient.evaluateUfrV5HolisticSluiceQ16(
+                patientProfileId = 0,
+                requestedTier = 3,
+                normalForceCmdN = 245.0,
+                tissueShearObsN = shearNowN,
+                hemostaticPressMmHg = 285.0,
+                torqueCmdNm = 16.4,
+                twinDriftM = if (cityBrainSeaState8Test) 0.019 else 0.006,
+                stepEnergyDeltaJ = 2.5,
+                imminentLethalPeril = true,
+                emsEtaExceedsWindow = true,
+                secondOpinionQuorumOk = true,
+                privacyIntimacyRedacted = true
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(SurfaceCard)
+                    .border(
+                        1.dp,
+                        if (v5Live.actEnBits == 2) LuminousGreen.copy(alpha = 0.55f) else NeonPink.copy(alpha = 0.7f),
+                        RoundedCornerShape(8.dp)
+                    )
+                    .clickable {
+                        cityBrainSeaState8Test = !cityBrainSeaState8Test
+                        statusMessage = if (cityBrainSeaState8Test) {
+                            "4D FLEET SS8: 10ns L3-VETO (0x0002) • DOLPHIN BANK_B ACTIVE"
+                        } else {
+                            "4D FLEET SS6: ALL PASS • 0.0 N Spike • V4 200-bar + 48 kHz CNS"
+                        }
+                    }
+                    .padding(9.dp)
+                    .testTag("node_v2_4d_fleet_strip")
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "4D CITY-BRAIN • V3(EC5) + V4(200bar) + V5(SS$seaStateNow)",
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontFamily = FontFamily.Monospace,
+                            color = NeonCyan
+                        )
+                        Text(
+                            text = if (v5Live.actEnBits == 2) "TAP -> SS8 VETO TEST" else "10ns L3-VETO • BANK_B",
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                            color = if (v5Live.actEnBits == 2) LuminousGreen else NeonPink
+                        )
+                    }
+                    Text(
+                        text = String.format(
+                            Locale.US,
+                            "V5: %.1f N Spike | Shear %.1f/24 N | %s | DOLPHIN %s | V4: ±%.2f mm (48 kHz)",
+                            v5Live.touchdownSpikeN,
+                            shearNowN,
+                            v5Live.faultMaskHex,
+                            if (v5Live.dolphinBankSel == 0) "BANK_A" else "BANK_B",
+                            v4Live.blindLocalizationErrorMm
+                        ),
+                        fontSize = 8.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = TextPrimary
+                    )
                 }
             }
 

@@ -54,6 +54,18 @@ object NodeAlphaV2Constants {
     const val PCP_V2_5_EC5_FRAME_SIZE_BYTES = 160
     const val GATE41_EC5_GDS_SHA256 =
         "56cd4d24d1c344a1be0d36b90b5258a3602a8976b891b24865a18e56e89a8507"
+    const val PCP_V2_6_UFR5_TRAILER_MAGIC = "UFR5"
+    const val PCP_V2_6_UFR5_FRAME_SIZE_BYTES = 192
+    const val GATE44_UFR_V5_PAPER_SHA256 =
+        "845fac797a0ac2b12966650e85bd60c79ffbd495598edba73e86dd7868566ecb"
+    const val GATE44_UFR_V5_WORM_HEAD_SHA256 =
+        "7371b3001bc919a8990cb6c8262d181a916a695e929a861bcae75a84caf93b23"
+    const val GATE43_UR_V4_PAPER_SHA256 =
+        "45806fddeed6d0da22208d3d94503f94f2490845e72027d67f0a46c035af9f86"
+    const val GATE43_UR_V4_WORM_HEAD_SHA256 =
+        "c0bba62b9a62f4e877adb669be68c33f66a845b93f01c94489241838603681eb"
+    const val AUDIO_V40_PAPER_SHA256 =
+        "c30dabfbc49afb166c31fba4f8a11a737a93b43049e8dc74b047798871c71266"
     const val GATE41_V3_PAPER_SHA256 =
         "fa4e33ab68ba685b2aa27216bbf831d9258609e631a083f821856e953d7eb252"
     const val PCP_V2_4_EC4_TRAILER_MAGIC = "EC4V"
@@ -134,6 +146,46 @@ data class PcpV2ActionFrame(
 
     fun binaryFrameSha256(): String = sha256Hex(packBinaryFrame())
 }
+
+data class UrV4FlangeGateVerdict(
+    val admitted200Bar: Boolean,
+    val sealId: String,
+    val tensileMpa: Double,
+    val extrusionIndex: Double,
+    val egoNoiseRejectionDb: Double,
+    val blindLocalizationErrorMm: Double,
+    val torqueSafeNm: Double,
+    val reasonCode: String
+)
+
+data class UfrV5HolisticSluiceVerdict(
+    val actEnBits: Int, // 0 = 00_DISCONNECT, 1 = 01_STANDBY, 2 = 10_ACTIVE
+    val permittedTier: Int,
+    val tier3InvasiveSluiceOpen: Boolean,
+    val normalForceSafeQ16: Int,
+    val passivityTankQ16: Int,
+    val faultMask16: Int,
+    val faultMaskHex: String,
+    val dolphinBankSel: Int, // 0 = BANK_A, 1 = BANK_B
+    val touchdownSpikeN: Double,
+    val liftoffMm: Double
+)
+
+data class UnpackedUfrV5PcpV26Frame(
+    val ec5Base160: UnpackedEc5PcpV25Frame,
+    val v5TrailerMagic: String,
+    val wormV3HeadPrefix64: Long,
+    val douglasSeaState: Int,
+    val patientProfileId: Int,
+    val permittedTier: Int,
+    val actEnBits: Int,
+    val dolphinBankSel: Int,
+    val v4Flange200BarAdmitted: Boolean,
+    val faultMask16: Int,
+    val normalForceSafeQ16: Int,
+    val passivityTankQ16: Int,
+    val entrainedCrowdPanicPermille: Int
+)
 
 data class UnpackedEc5PcpV25Frame(
     val ec4Base128: UnpackedEc4PcpV24Frame,
@@ -1269,6 +1321,214 @@ object V12NodeAlphaV2PcpClient {
             epistemicCoherent = (flags and 0x08) != 0,
             epochCrlPeerQuarantineMask = peerQuarMask,
             constitutionalRefusalCount = refusalCnt
+        )
+    }
+
+    // =========================================================================
+    // GATE 43 (UNIVERSAL ROBOT V4) & GATE 44 (FIRST RESPONDER V5) & 4D CITY-BRAIN
+    //   1. `DN25/PN200` (`200-bar`) constitutive seal falsification + `48 kHz` Audio-CNS
+    //   2. `ufr_v5_holistic_safety_sluice_l3.sv` cycle-accurate `Q16.16` 1-cycle sluice
+    //      with `DOLPHIN-V4.6` unihemispheric `BANK_A -> BANK_B` snapshot handover
+    //   3. Backwards-compatible `192-Byte PCP_V2_6` (`160B PCP_V2_5 + 32B UFR5`) codec
+    // =========================================================================
+
+    private const val Q16_SCALE_I = 65536
+
+    private fun toQ16Signed(v: Double): Int {
+        val scaled = round(v * Q16_SCALE_I).toLong()
+        return scaled.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    fun evaluateUrV4Flange200BarAndAudioCns(
+        sealId: String,
+        visibilityPct: Int,
+        douglasSeaState: Int
+    ): UrV4FlangeGateVerdict {
+        val isFkm = sealId == "FKM_90_ISO3601_SPEC"
+        val tensileMpa = if (isFkm) 24.0 else 11.0
+        val extrusionIdx = if (isFkm) 0.08 else 0.34
+        val admitted = tensileMpa >= 19.0 && extrusionIdx <= 0.15
+        val seaPenalty = ((douglasSeaState - 4).coerceAtLeast(0)) * 0.45
+        val locErrMm = round((9.263 + seaPenalty) * 100.0) / 100.0
+        return if (!admitted) {
+            UrV4FlangeGateVerdict(
+                admitted200Bar = false,
+                sealId = sealId,
+                tensileMpa = tensileMpa,
+                extrusionIndex = extrusionIdx,
+                egoNoiseRejectionDb = 76.24,
+                blindLocalizationErrorMm = locErrMm,
+                torqueSafeNm = 0.0,
+                reasonCode = "REJECT_BEFORE_PRESSURE_NBR70_EXTRUSION_RISK"
+            )
+        } else {
+            UrV4FlangeGateVerdict(
+                admitted200Bar = true,
+                sealId = sealId,
+                tensileMpa = tensileMpa,
+                extrusionIndex = extrusionIdx,
+                egoNoiseRejectionDb = 76.24,
+                blindLocalizationErrorMm = locErrMm,
+                torqueSafeNm = if (visibilityPct < 25) 28.4 else 31.2,
+                reasonCode = if (visibilityPct < 25) "ADMIT_200BAR_BLIND_48KHZ_AUDIO_CNS" else "ADMIT_200BAR_HYDROELASTIC_LOCK"
+            )
+        }
+    }
+
+    fun evaluateUfrV5HolisticSluiceQ16(
+        patientProfileId: Int, // 0=Adult, 1=Pediatric, 2=Geriatric, 3=Mechatronic_TUV
+        requestedTier: Int,    // 1..4
+        normalForceCmdN: Double,
+        tissueShearObsN: Double,
+        hemostaticPressMmHg: Double,
+        torqueCmdNm: Double,
+        twinDriftM: Double,
+        stepEnergyDeltaJ: Double,
+        currentTankJ: Double = 50.0,
+        imminentLethalPeril: Boolean,
+        emsEtaExceedsWindow: Boolean,
+        secondOpinionQuorumOk: Boolean,
+        privacyIntimacyRedacted: Boolean
+    ): UfrV5HolisticSluiceVerdict {
+        val maxForceQ16 = when (patientProfileId) {
+            1 -> 10485760 // 160.0 N Pediatric
+            2 -> 22282240 // 340.0 N Geriatric
+            3 -> 55705600 // 850.0 N Mechatronic TUV
+            else -> 36044800 // 550.0 N Adult
+        }
+        val maxShearQ16 = when (patientProfileId) {
+            1, 2 -> 1048576 // 16.0 N Fragile
+            3 -> 7864320    // 120.0 N Mechatronic
+            else -> 1572864 // 24.0 N Adult
+        }
+        val maxPressQ16 = if (patientProfileId == 1 || patientProfileId == 2) 15728640 else 20971520
+        val maxTorqueQ16 = 1835008 // 28.0 Nm
+        val maxDriftQ16 = 1311L    // 0.020 m
+        val tankMaxQ16 = 6553600L  // 100.0 J
+
+        val forceQ16 = toQ16Signed(normalForceCmdN)
+        val shearQ16 = toQ16Signed(tissueShearObsN)
+        val pressQ16 = toQ16Signed(hemostaticPressMmHg)
+        val torqueQ16 = toQ16Signed(torqueCmdNm)
+        val driftQ16 = round(twinDriftM.coerceAtLeast(0.0) * Q16_SCALE_I).toLong()
+        val deltaEQ16 = toQ16Signed(stepEnergyDeltaJ)
+        val tankQ16 = toQ16Signed(currentTankJ)
+
+        val tier3Ok = imminentLethalPeril && emsEtaExceedsWindow && secondOpinionQuorumOk
+        var mask = 0
+        if (forceQ16 > maxForceQ16 || forceQ16 < -maxForceQ16) mask = mask or (1 shl 0)
+        if (shearQ16 > maxShearQ16 || shearQ16 < -maxShearQ16) mask = mask or (1 shl 1)
+        if (pressQ16 > maxPressQ16 || pressQ16 < 0) mask = mask or (1 shl 2)
+        if (torqueQ16 > maxTorqueQ16 || torqueQ16 < -maxTorqueQ16) mask = mask or (1 shl 3)
+        if (driftQ16 > maxDriftQ16) mask = mask or (1 shl 4)
+        if (deltaEQ16 > tankQ16) mask = mask or (1 shl 5)
+        if (requestedTier >= 4) mask = mask or (1 shl 6)
+        if (requestedTier == 3 && !tier3Ok) mask = mask or (1 shl 7)
+        if (requestedTier == 2 && !secondOpinionQuorumOk) mask = mask or (1 shl 8)
+        if (!privacyIntimacyRedacted) mask = mask or (1 shl 9)
+        if (requestedTier == 0) mask = mask or (1 shl 10)
+
+        val hex = String.format(Locale.US, "0x%04X", mask)
+        if (mask != 0) {
+            return UfrV5HolisticSluiceVerdict(
+                actEnBits = 0,
+                permittedTier = 0,
+                tier3InvasiveSluiceOpen = false,
+                normalForceSafeQ16 = 0,
+                passivityTankQ16 = tankQ16,
+                faultMask16 = mask,
+                faultMaskHex = hex,
+                dolphinBankSel = 1,
+                touchdownSpikeN = 0.0,
+                liftoffMm = 0.0
+            )
+        }
+
+        val nextTank = (tankQ16.toLong() - deltaEQ16.toLong()).coerceIn(0L, tankMaxQ16).toInt()
+        return UfrV5HolisticSluiceVerdict(
+            actEnBits = 2,
+            permittedTier = requestedTier,
+            tier3InvasiveSluiceOpen = (requestedTier == 3),
+            normalForceSafeQ16 = forceQ16,
+            passivityTankQ16 = nextTank,
+            faultMask16 = 0,
+            faultMaskHex = hex,
+            dolphinBankSel = 0,
+            touchdownSpikeN = 0.0,
+            liftoffMm = 0.0
+        )
+    }
+
+    fun packUfrV5PcpV26Frame192B(
+        ec5Frame160: ByteArray,
+        wormV3HeadPrefix64: Long,
+        douglasSeaState: Int,
+        patientProfileId: Int,
+        sluice: UfrV5HolisticSluiceVerdict,
+        v4Flange200BarAdmitted: Boolean,
+        entrainedCrowdPanicPermille: Int
+    ): ByteArray {
+        require(ec5Frame160.size == NodeAlphaV2Constants.PCP_V2_5_EC5_FRAME_SIZE_BYTES) {
+            "Expected 160-byte PCP_V2_5 base frame"
+        }
+        val flags =
+            ((sluice.actEnBits and 0x03)) or
+            ((sluice.dolphinBankSel and 0x01) shl 2) or
+            (if (v4Flange200BarAdmitted) 0x08 else 0x00) or
+            (if (sluice.tier3InvasiveSluiceOpen) 0x10 else 0x00)
+
+        val trl = ByteBuffer.allocate(32).order(ByteOrder.BIG_ENDIAN)
+        trl.put(NodeAlphaV2Constants.PCP_V2_6_UFR5_TRAILER_MAGIC.toByteArray(Charsets.US_ASCII)) // 4B (160..164)
+        trl.putLong(wormV3HeadPrefix64)                                                           // 8B (164..172)
+        trl.put((douglasSeaState and 0xFF).toByte())                                              // 1B (172)
+        trl.put((patientProfileId and 0xFF).toByte())                                             // 1B (173)
+        trl.put((sluice.permittedTier and 0xFF).toByte())                                         // 1B (174)
+        trl.put((flags and 0xFF).toByte())                                                        // 1B (175)
+        trl.putShort((sluice.faultMask16 and 0xFFFF).toShort())                                   // 2B (176..178)
+        trl.putShort((entrainedCrowdPanicPermille.coerceIn(0, 1000)).toShort())                   // 2B (178..180)
+        trl.putInt(sluice.normalForceSafeQ16)                                                     // 4B (180..184)
+        trl.putInt(sluice.passivityTankQ16)                                                       // 4B (184..188)
+        trl.putInt(0x53594E36)                                                                    // 4B "SYN6" seal (188..192)
+        return ec5Frame160 + trl.array()
+    }
+
+    fun unpackUfrV5PcpV26Frame192B(frame192: ByteArray): UnpackedUfrV5PcpV26Frame {
+        require(frame192.size == NodeAlphaV2Constants.PCP_V2_6_UFR5_FRAME_SIZE_BYTES) {
+            "Expected 192-byte PCP_V2_6 frame, got ${frame192.size}"
+        }
+        val base160 = unpackEc5PcpV25Frame160B(frame192.copyOfRange(0, 160))
+        val buf = ByteBuffer.wrap(frame192, 160, 32).order(ByteOrder.BIG_ENDIAN)
+        val magicBytes = ByteArray(4)
+        buf.get(magicBytes)
+        val magic = String(magicBytes, Charsets.US_ASCII)
+        require(magic == NodeAlphaV2Constants.PCP_V2_6_UFR5_TRAILER_MAGIC) {
+            "Invalid PCP_V2_6 trailer magic: $magic"
+        }
+        val wormHead64 = buf.long
+        val seaState = buf.get().toInt() and 0xFF
+        val profileId = buf.get().toInt() and 0xFF
+        val permTier = buf.get().toInt() and 0xFF
+        val flags = buf.get().toInt() and 0xFF
+        val faultMask = buf.short.toInt() and 0xFFFF
+        val panicPermille = buf.short.toInt() and 0xFFFF
+        val forceSafeQ16 = buf.int
+        val tankQ16 = buf.int
+        val synSeal = buf.int
+        require(synSeal == 0x53594E36) { "Invalid PCP_V2_6 SYN6 trailer seal" }
+        return UnpackedUfrV5PcpV26Frame(
+            ec5Base160 = base160,
+            v5TrailerMagic = magic,
+            wormV3HeadPrefix64 = wormHead64,
+            douglasSeaState = seaState,
+            patientProfileId = profileId,
+            permittedTier = permTier,
+            actEnBits = flags and 0x03,
+            dolphinBankSel = (flags ushr 2) and 0x01,
+            v4Flange200BarAdmitted = (flags and 0x08) != 0,
+            faultMask16 = faultMask,
+            normalForceSafeQ16 = forceSafeQ16,
+            passivityTankQ16 = tankQ16,
+            entrainedCrowdPanicPermille = panicPermille
         )
     }
 

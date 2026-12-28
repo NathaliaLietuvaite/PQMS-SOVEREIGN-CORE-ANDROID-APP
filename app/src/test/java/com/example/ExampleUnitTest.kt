@@ -2010,6 +2010,7 @@ class ExampleUnitTest {
         assertEquals(2, unpacked192.actEnBits)
         assertEquals(0, unpacked192.dolphinBankSel)
         assertTrue(unpacked192.v4Flange200BarAdmitted)
+        assertTrue(unpacked192.tier3InvasiveSluiceOpen)
 
         val repoRoot = if (java.io.File("PQMS-ODOS-MTSC-UNIVERSAL-FIRST-RESPONDER-ROBOT-V5.md").exists()) {
             java.io.File(".")

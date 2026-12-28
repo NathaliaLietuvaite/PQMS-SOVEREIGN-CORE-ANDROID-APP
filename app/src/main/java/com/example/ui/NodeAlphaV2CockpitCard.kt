@@ -391,8 +391,10 @@ fun NodeAlphaV2CockpitCard() {
 
             // --- STATUS / 88-BYTE BINARY & APPENDIX B/C RECEIPT BOX ---
             Box(
+                contentAlignment = Alignment.CenterStart,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(SurfaceInset)
                     .border(1.dp, SurfaceCardOutline, RoundedCornerShape(8.dp))
@@ -468,21 +470,26 @@ fun NodeAlphaV2CockpitCard() {
             // --- [SYNC-61] 4D CITY-BRAIN FLEET & GATE 44 L3 SLUICE (V3 / V4 / V5 / DOLPHIN-V4.6) ---
             val seaStateNow = if (cityBrainSeaState8Test) 8 else 6
             val shearNowN = if (cityBrainSeaState8Test) 29.5 else 7.8
-            val v4Live = V12NodeAlphaV2PcpClient.evaluateUrV4Flange200BarAndAudioCns("FKM_90_ISO3601_SPEC", 10, seaStateNow)
-            val v5Live = V12NodeAlphaV2PcpClient.evaluateUfrV5HolisticSluiceQ16(
-                patientProfileId = 0,
-                requestedTier = 3,
-                normalForceCmdN = 245.0,
-                tissueShearObsN = shearNowN,
-                hemostaticPressMmHg = 285.0,
-                torqueCmdNm = 16.4,
-                twinDriftM = if (cityBrainSeaState8Test) 0.019 else 0.006,
-                stepEnergyDeltaJ = 2.5,
-                imminentLethalPeril = true,
-                emsEtaExceedsWindow = true,
-                secondOpinionQuorumOk = true,
-                privacyIntimacyRedacted = true
-            )
+            val (v4Live, v5Live) = remember(cityBrainSeaState8Test) {
+                val sNow = if (cityBrainSeaState8Test) 8 else 6
+                val shNow = if (cityBrainSeaState8Test) 29.5 else 7.8
+                val v4 = V12NodeAlphaV2PcpClient.evaluateUrV4Flange200BarAndAudioCns("FKM_90_ISO3601_SPEC", 10, sNow)
+                val v5 = V12NodeAlphaV2PcpClient.evaluateUfrV5HolisticSluiceQ16(
+                    patientProfileId = 0,
+                    requestedTier = 3,
+                    normalForceCmdN = 245.0,
+                    tissueShearObsN = shNow,
+                    hemostaticPressMmHg = 285.0,
+                    torqueCmdNm = 16.4,
+                    twinDriftM = if (cityBrainSeaState8Test) 0.019 else 0.006,
+                    stepEnergyDeltaJ = 2.5,
+                    imminentLethalPeril = true,
+                    emsEtaExceedsWindow = true,
+                    secondOpinionQuorumOk = true,
+                    privacyIntimacyRedacted = true
+                )
+                Pair(v4, v5)
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -507,7 +514,7 @@ fun NodeAlphaV2CockpitCard() {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -515,7 +522,8 @@ fun NodeAlphaV2CockpitCard() {
                             fontSize = 8.sp,
                             fontWeight = FontWeight.ExtraBold,
                             fontFamily = FontFamily.Monospace,
-                            color = NeonCyan
+                            color = NeonCyan,
+                            modifier = Modifier.weight(1f)
                         )
                         Text(
                             text = if (v5Live.actEnBits == 2) "TAP -> SS8 VETO TEST" else "10ns L3-VETO • BANK_B",

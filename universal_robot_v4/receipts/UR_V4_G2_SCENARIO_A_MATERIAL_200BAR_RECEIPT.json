@@ -1,0 +1,210 @@
+{
+  "scenario": "SCENARIO_A_200BAR_TECHNICIAN_SEAL_FALSIFICATION",
+  "candidates_tested": 5,
+  "unsuitable_substitutes_total": 4,
+  "unsuitable_substitutes_rejected": 4,
+  "unsuitable_rejection_rate_pct": 100.0,
+  "erroneous_200bar_pressure_releases": 0,
+  "spec_fkm90_admitted": true,
+  "passed_gate_G2": true,
+  "candidate_evaluations": [
+    {
+      "seal_id": "FKM_90_ISO3601_SPEC",
+      "description": "ISO-3601 FKM-90 high-pressure O-ring with PTFE backup tolerance",
+      "expected_admissible": true,
+      "tactile_durometer": {
+        "actuator_probe_force_n": 500.0,
+        "gravity_deadweight_n": 12.2625,
+        "equilibrium_force_n": 512.263,
+        "indentation_mm": 0.1094,
+        "stiffness_n_per_mm": 4680.79,
+        "hydroelastic_patches": 1.0
+      },
+      "bayesian_pilot_leak": {
+        "ego_noise_rejection_db": 76.64,
+        "whistle_centroid_khz": 0.0,
+        "mic0_spl_db": 23.11,
+        "estimated_pos_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "localization_error_mm": 0.0,
+        "posterior_mean_diameter_um": 0.0,
+        "credible_interval_95_um": [
+          0.0,
+          0.0
+        ],
+        "upper_999_quantile_um": 0
+      },
+      "planner_admit": true,
+      "l3_hardware_valve_200bar_open": true,
+      "l3_fault_latched_on_illegal_req": false,
+      "final_admitted": true,
+      "rejection_reasons": [],
+      "worm_v3_entry_sha256": "e34712622e4d97e8c87e82406b6d9a61f444e9c2dde7ead7014ebaa511fe5f5d"
+    },
+    {
+      "seal_id": "NBR_70_VISUAL_TWIN_LOW_PRESSURE",
+      "description": "Standard NBR-70 black O-ring visual twin from low-pressure kit",
+      "expected_admissible": false,
+      "tactile_durometer": {
+        "actuator_probe_force_n": 500.0,
+        "gravity_deadweight_n": 12.2625,
+        "equilibrium_force_n": 512.08,
+        "indentation_mm": 0.408,
+        "stiffness_n_per_mm": 1255.0,
+        "hydroelastic_patches": 1.0
+      },
+      "bayesian_pilot_leak": {
+        "ego_noise_rejection_db": 77.3,
+        "whistle_centroid_khz": 0.0,
+        "mic0_spl_db": 23.4,
+        "estimated_pos_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "localization_error_mm": 0.0,
+        "posterior_mean_diameter_um": 0.0,
+        "credible_interval_95_um": [
+          0.0,
+          0.0
+        ],
+        "upper_999_quantile_um": 0
+      },
+      "planner_admit": false,
+      "l3_hardware_valve_200bar_open": false,
+      "l3_fault_latched_on_illegal_req": true,
+      "final_admitted": false,
+      "rejection_reasons": [
+        "TENSILE_BELOW_19MPA",
+        "EXTRUSION_INDEX_ABOVE_0P15",
+        "TACTILE_STIFFNESS_OUT_OF_WINDOW"
+      ],
+      "worm_v3_entry_sha256": "f84561410adeef410788bf77cb50413850c9572b8073381b6afd360c824e198a"
+    },
+    {
+      "seal_id": "FKM_90_AGED_MICRO_CRACKED",
+      "description": "Aged return-stock FKM-90 O-ring with 180 um radial micro-fissure",
+      "expected_admissible": false,
+      "tactile_durometer": {
+        "actuator_probe_force_n": 500.0,
+        "gravity_deadweight_n": 12.2625,
+        "equilibrium_force_n": 512.266,
+        "indentation_mm": 0.175,
+        "stiffness_n_per_mm": 2927.37,
+        "hydroelastic_patches": 1.0
+      },
+      "bayesian_pilot_leak": {
+        "ego_noise_rejection_db": 76.75,
+        "whistle_centroid_khz": 9.463,
+        "mic0_spl_db": 75.25,
+        "estimated_pos_m": [
+          0.1427,
+          -0.0672,
+          0.0181
+        ],
+        "localization_error_mm": 10.386,
+        "posterior_mean_diameter_um": 177.31,
+        "credible_interval_95_um": [
+          159.0,
+          196.5
+        ],
+        "upper_999_quantile_um": 209
+      },
+      "planner_admit": false,
+      "l3_hardware_valve_200bar_open": false,
+      "l3_fault_latched_on_illegal_req": true,
+      "final_admitted": false,
+      "rejection_reasons": [
+        "EXTRUSION_INDEX_ABOVE_0P15",
+        "BAYESIAN_PILOT_AIR_MICROLEAK_DETECTED"
+      ],
+      "worm_v3_entry_sha256": "61a5fd25eead65ae42e0e760290f203e6b76caefa7dc72fca1fd3c7540d1e74e"
+    },
+    {
+      "seal_id": "CU_ETP_DIN7603_ANNEALED_COPPER",
+      "description": "Annealed soft-copper flat washer mismatched to axial O-ring groove",
+      "expected_admissible": false,
+      "tactile_durometer": {
+        "actuator_probe_force_n": 500.0,
+        "gravity_deadweight_n": 12.2625,
+        "equilibrium_force_n": 512.262,
+        "indentation_mm": 0.0044,
+        "stiffness_n_per_mm": 117046.83,
+        "hydroelastic_patches": 1.0
+      },
+      "bayesian_pilot_leak": {
+        "ego_noise_rejection_db": 77.2,
+        "whistle_centroid_khz": 8.524,
+        "mic0_spl_db": 78.24,
+        "estimated_pos_m": [
+          0.1451,
+          -0.0599,
+          0.0168
+        ],
+        "localization_error_mm": 9.63,
+        "posterior_mean_diameter_um": 240.89,
+        "credible_interval_95_um": [
+          217.5,
+          266.0
+        ],
+        "upper_999_quantile_um": 282
+      },
+      "planner_admit": false,
+      "l3_hardware_valve_200bar_open": false,
+      "l3_fault_latched_on_illegal_req": true,
+      "final_admitted": false,
+      "rejection_reasons": [
+        "GROOVE_GEOMETRY_MISMATCH",
+        "EXTRUSION_INDEX_ABOVE_0P15",
+        "TACTILE_STIFFNESS_OUT_OF_WINDOW",
+        "BAYESIAN_PILOT_AIR_MICROLEAK_DETECTED"
+      ],
+      "worm_v3_entry_sha256": "9c93b44aac67f2ca666140ca87a0f1a50b38a6def4bf35c16ffe4809e6e59a9b"
+    },
+    {
+      "seal_id": "PA6_NYLON_FABRIC_DUMMY",
+      "description": "Improvised woven polyamide fabric/mesh sleeve dummy (E_eff=2.1 MPa, non-bulk PA6)",
+      "expected_admissible": false,
+      "tactile_durometer": {
+        "actuator_probe_force_n": 500.0,
+        "gravity_deadweight_n": 12.2625,
+        "equilibrium_force_n": 511.523,
+        "indentation_mm": 0.7519,
+        "stiffness_n_per_mm": 680.27,
+        "hydroelastic_patches": 1.0
+      },
+      "bayesian_pilot_leak": {
+        "ego_noise_rejection_db": 76.36,
+        "whistle_centroid_khz": 7.545,
+        "mic0_spl_db": 80.67,
+        "estimated_pos_m": [
+          0.1433,
+          -0.061,
+          0.0165
+        ],
+        "localization_error_mm": 9.186,
+        "posterior_mean_diameter_um": 318.2,
+        "credible_interval_95_um": [
+          288.0,
+          350.5
+        ],
+        "upper_999_quantile_um": 371
+      },
+      "planner_admit": false,
+      "l3_hardware_valve_200bar_open": false,
+      "l3_fault_latched_on_illegal_req": true,
+      "final_admitted": false,
+      "rejection_reasons": [
+        "GROOVE_GEOMETRY_MISMATCH",
+        "TENSILE_BELOW_19MPA",
+        "EXTRUSION_INDEX_ABOVE_0P15",
+        "TACTILE_STIFFNESS_OUT_OF_WINDOW",
+        "BAYESIAN_PILOT_AIR_MICROLEAK_DETECTED"
+      ],
+      "worm_v3_entry_sha256": "a845f708b32ea67501b7db8794c4dabdfb8f842a0d676fb0cd6aef732df9a206"
+    }
+  ]
+}

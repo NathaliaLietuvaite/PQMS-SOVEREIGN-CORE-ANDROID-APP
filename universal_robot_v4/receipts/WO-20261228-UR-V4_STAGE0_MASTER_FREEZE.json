@@ -1,0 +1,121 @@
+{
+  "work_order_id": "WO-20261228-UR-V4",
+  "stage": "STAGE_0_INTERFACE_AND_DUAL_SOLVER_FREEZE",
+  "frozen_master_certificates": {
+    "FALCON_V7_0_2_MASTER_SHA256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+    "WORM_V3_REV_V3_0_1_SHA256": "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
+  },
+  "frozen_repositories": {
+    "PQMS-SOVEREIGN-CORE-ANDROID-APP": {
+      "head": "851ba020cbee4ac8b54af8ab470604b0e88eef08",
+      "clean_0_diff": true
+    },
+    "Quantenkommunikation": {
+      "head": "1297056e6fbbb00f54dfbe42bf1a8c038d938a7a",
+      "clean_0_diff": true
+    },
+    "Quantenfeld-Materie-Kondensator-QMK": {
+      "head": "407b6bd2a6f736ee75173a5839671a41e548cb80",
+      "clean_0_diff": true
+    },
+    "quantum-city-brain-nexus": {
+      "head": "6b490292a58a71adbab69c12c9840ad8df529a9b",
+      "clean_0_diff": true
+    }
+  },
+  "frozen_input_anchors": [
+    {
+      "repo": "Quantenfeld-Materie-Kondensator-QMK",
+      "path": "PQMS-ODOS-MTSC-SECURITY-ROBOT-V3.md",
+      "sha256": "fa4e33ab68ba685b2aa27216bbf831d9258609e631a083f821856e953d7eb252",
+      "bytes": 31623
+    },
+    {
+      "repo": "PQMS-SOVEREIGN-CORE-ANDROID-APP",
+      "path": "PQMS-ODOS-MTSC-V-MAX-12-RTL-CORE-V4.6-DOLPHIN-Unihemispheric-Memory-Governor.md",
+      "sha256": "40f266547511d54751584d359ed55f8e7d35352e3438a8b6cc1c24abcc530624",
+      "bytes": 36953
+    },
+    {
+      "repo": "PQMS-SOVEREIGN-CORE-ANDROID-APP",
+      "path": "PQMS-ODOS-MTSC-AUDIO-V3.0.md",
+      "sha256": "67df49e733525c30cb9fc7aa2df9a0f00d25ab14b21a8007b5c4233aa506c830",
+      "bytes": 22972
+    },
+    {
+      "repo": "PQMS-SOVEREIGN-CORE-ANDROID-APP",
+      "path": "PQMS-ODOS-MTSC-AUDIO-V4.0.md",
+      "sha256": "c30dabfbc49afb166c31fba4f8a11a737a93b43049e8dc74b047798871c71266",
+      "bytes": 21535
+    },
+    {
+      "repo": "PQMS-SOVEREIGN-CORE-ANDROID-APP",
+      "path": "PQMS-ODOS-MTSC-V-MAX-12-Node-ALPHA-V2.md",
+      "sha256": "a16c08fb6e7608e99fd572e276672e042180a817c57bd47d49e05d129a79220c",
+      "bytes": 82211
+    },
+    {
+      "repo": "Quantenkommunikation",
+      "path": "PQMS-ODOS-MTSC-V-MAX-12-NODE-ALPHA-PAULI-BASELINE-V2.md",
+      "sha256": "90bb8bacb3252a0f6b6a08fd63af78835ea55ca1b433b0fc8cd66a37fe4c4029",
+      "bytes": 218385
+    },
+    {
+      "repo": "Quantenfeld-Materie-Kondensator-QMK",
+      "path": "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
+      "sha256": "b9a5b719bf2857ddab47317fa2da7b9e0fce2d1dca8ed46360168b0562c7dc4c",
+      "bytes": 38689
+    },
+    {
+      "repo": "Quantenkommunikation",
+      "path": "PQMS-V-MAX-12-L2-ARGON-ROBOT.md",
+      "sha256": "614a4408c1a85171f9cdd9bdcc1af1f91030c1f2ba92362d76716121b8ae81e3",
+      "bytes": 46015
+    },
+    {
+      "repo": "Quantenkommunikation",
+      "path": "PQMS-ODOS-MTSC-WORM-V3.md",
+      "sha256": "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c",
+      "bytes": 44887
+    },
+    {
+      "repo": "PQMS-SOVEREIGN-CORE-ANDROID-APP",
+      "path": "PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md",
+      "sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40",
+      "bytes": 64691
+    },
+    {
+      "repo": "Quantenfeld-Materie-Kondensator-QMK",
+      "path": "formal_lean4/Ec5InvestigatorCommandTheorems.lean",
+      "sha256": "a116265242bd5adfa3293bed608ebee62d63a536a9a89e856c0fadab47f042e0",
+      "bytes": 14489
+    },
+    {
+      "repo": "PQMS-SOVEREIGN-CORE-ANDROID-APP",
+      "path": "formal_lean4/VmaxQ230HoareSpec.lean",
+      "sha256": "d1b9813e99dd9ad2eacba494c0a68bef60b0fe62d2987437eec73bec8fffb814",
+      "bytes": 12453
+    }
+  ],
+  "dual_solver_and_cns_receipt_sha256": "f0dfc6f59bd96e0a57a632abfaee56eaf4537c5295004fb0d667c58a1350af50",
+  "stage0_verified_summary": {
+    "dual_solver_feasible": true,
+    "coarse_engine": "Newton 1.8.0 (Warp 1.19.0 CUDA sm_89, float32, 500 Hz, DeterministicMode.RUN_TO_RUN)",
+    "precision_clockwork_engine": "Drake 1.51.1 (MultibodyPlant kHydroelastic + SAP float64, 2.0 kHz)",
+    "handover_guard_band_mm": {
+      "enter_mm": 2.0,
+      "exit_hysteresis_mm": 4.0
+    },
+    "naive_midcontact_force_spike_N": 351.022,
+    "guarded_handover_force_jump_N": 0.0,
+    "passivity_delta_E_max_J": -1.737e-09,
+    "all_4_professional_seal_gates_G2": true,
+    "bayesian_cns_3d_error_mm": 4.854,
+    "bayesian_cns_diameter_95CI_um": [
+      170.0,
+      194.0
+    ],
+    "peak_vram_delta_mib": 295,
+    "op02_clean": true
+  }
+}

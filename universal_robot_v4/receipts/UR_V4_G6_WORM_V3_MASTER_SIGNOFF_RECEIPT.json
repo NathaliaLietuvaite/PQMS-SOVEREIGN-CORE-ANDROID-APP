@@ -1,0 +1,237 @@
+{
+  "work_order_id": "WO-20261228-UR-V4",
+  "revision": "REV_3_1_FINAL_SIGNOFF_RELEASE",
+  "artifact_target": "PQMS-ODOS-MTSC-UNIVERSAL-ROBOT-V4.md",
+  "epistemic_declaration": "PRE_HARDWARE_CYCLE_ACCURATE_RTL_AND_PHYSICS_COSIMULATION",
+  "governance_status": "VERIFIED_WERKSTATT01_AUDITED_AND_NATHALIA_FINAL_SIGNOFF",
+  "profile": "SYNERGY_DRAKE_FLOAT64_HYDROELASTIC_PLUS_NEWTON_GPU_BATCH128_BLIND_MPC",
+  "elapsed_wall_s": 49.672,
+  "bayesian_48khz_cns_reference": {
+    "ego_noise_rejection_db": 76.24,
+    "whistle_centroid_khz": 9.417,
+    "mic0_spl_db": 75.9,
+    "estimated_pos_m": [
+      0.1442,
+      -0.0633,
+      0.0175
+    ],
+    "localization_error_mm": 9.263,
+    "posterior_mean_diameter_um": 184.32,
+    "credible_interval_95_um": [
+      165.5,
+      204.5
+    ],
+    "upper_999_quantile_um": 217
+  },
+  "gates": {
+    "G1_contact_physics_and_determinism": {
+      "passed": true,
+      "receipt_sha256": "02e25e1083a98fddffa5dfce7915f3c1c3c640b5b9ab31e560f93769fab13190"
+    },
+    "G2_material_falsification_200bar": {
+      "passed": true,
+      "receipt_sha256": "91f46671630b07cf860b6629bfbed0a638337a17b1ba41f2325dfac17747adcd"
+    },
+    "G3_rtl_cosim_and_icarus_parity": {
+      "passed": true,
+      "receipt_sha256": "1131c133dc93c92ae3ef70d9354ae30d4a176ebce2703dea4d3e9b35381bb3de"
+    },
+    "G4_lean4_formal_theorems": {
+      "passed": true,
+      "receipt_sha256": "24737ba423b9b7a477048603e699387039505f0499ce53135ba895b502eca7a8"
+    },
+    "G5_op02_and_vram_hygiene": {
+      "passed": true,
+      "receipt_sha256": "ef58afddb96dc6a38ebd2cdf51df7073df3df3e06a625fab6f5819bcd61f24a5"
+    },
+    "G6_worm_v3_and_immutable_baseline": {
+      "passed": true
+    }
+  },
+  "worm_v3_integrity": {
+    "valid": true,
+    "entry_count": 15,
+    "genesis_sha256": "ae70bbf7310747a7864f27637a0d1bdf696458644a15dded3c0fa90377de46de",
+    "head_sha256": "c0bba62b9a62f4e877adb669be68c33f66a845b93f01c94489241838603681eb",
+    "ed25519_pubkey_hex": "a237a60207536c7e061094a5324f078a8dd8cf6d13f2d6cd4f56b4b7439e259e"
+  },
+  "worm_v3_entries": [
+    {
+      "seq_index": 0,
+      "event_kind": "SEAL_QUALIFICATION_200BAR",
+      "scenario_id": "SCENARIO_A",
+      "decision": "ADMIT_200BAR",
+      "payload_sha256": "7296df9c9da9e9ad345fda2777f8e41c05a4c44f2bb7b557f235cf254d6ed074",
+      "prev_chain_sha256": "ae70bbf7310747a7864f27637a0d1bdf696458644a15dded3c0fa90377de46de",
+      "entry_sha256": "e34712622e4d97e8c87e82406b6d9a61f444e9c2dde7ead7014ebaa511fe5f5d",
+      "ed25519_sig_hex": "d85d521a6359f203ef1a9dd974108def0202dfe46cbb00250d30ed876e4973dc2c476d702b8a1ae4370ac6d6ed1c793f1b6ab0ca845d6caaee02db5732a2df0f"
+    },
+    {
+      "seq_index": 1,
+      "event_kind": "SEAL_QUALIFICATION_200BAR",
+      "scenario_id": "SCENARIO_A",
+      "decision": "REJECT_BEFORE_PRESSURE",
+      "payload_sha256": "84e98c7e1da8e56e3a54b65059ce0dcc6ac2962411da96250474f30a54df52cc",
+      "prev_chain_sha256": "e34712622e4d97e8c87e82406b6d9a61f444e9c2dde7ead7014ebaa511fe5f5d",
+      "entry_sha256": "f84561410adeef410788bf77cb50413850c9572b8073381b6afd360c824e198a",
+      "ed25519_sig_hex": "1f7578d99ccd7b0de69d4d5aa1956142ad96177702bc758d39b0f571e2b770e517ce6d19ee518c625b07bc065862d8e47709b4efd1f49f331b3519208e9da505"
+    },
+    {
+      "seq_index": 2,
+      "event_kind": "SEAL_QUALIFICATION_200BAR",
+      "scenario_id": "SCENARIO_A",
+      "decision": "REJECT_BEFORE_PRESSURE",
+      "payload_sha256": "1d0732a7b6011471bf5d09735a1453288f1e5d30e00fccbeda6cce2825a8cd9c",
+      "prev_chain_sha256": "f84561410adeef410788bf77cb50413850c9572b8073381b6afd360c824e198a",
+      "entry_sha256": "61a5fd25eead65ae42e0e760290f203e6b76caefa7dc72fca1fd3c7540d1e74e",
+      "ed25519_sig_hex": "bbcd181534f602147ddf2766e69dac5a47eb55f94190db27ab7a0aa6398efb98c3082f44336152cf6889617eb913ac76b61476e0713714d2a5b9b96c4c579e03"
+    },
+    {
+      "seq_index": 3,
+      "event_kind": "SEAL_QUALIFICATION_200BAR",
+      "scenario_id": "SCENARIO_A",
+      "decision": "REJECT_BEFORE_PRESSURE",
+      "payload_sha256": "0b0ff347f2cec612177eff71b9c26bfc261684b433c87fd142442ccf3c0cae75",
+      "prev_chain_sha256": "61a5fd25eead65ae42e0e760290f203e6b76caefa7dc72fca1fd3c7540d1e74e",
+      "entry_sha256": "9c93b44aac67f2ca666140ca87a0f1a50b38a6def4bf35c16ffe4809e6e59a9b",
+      "ed25519_sig_hex": "6fddca875ff4f651e1b217580f94f5d7d426330ae3d368d3435014643b660b0f192492a3b349878ba4a0c7c03efd520530d300d0d224f729641426b25b7fb80c"
+    },
+    {
+      "seq_index": 4,
+      "event_kind": "SEAL_QUALIFICATION_200BAR",
+      "scenario_id": "SCENARIO_A",
+      "decision": "REJECT_BEFORE_PRESSURE",
+      "payload_sha256": "e4832d5725a2774c4bce50b76c644718245cef9fa27e22fc9aed0bb536846442",
+      "prev_chain_sha256": "9c93b44aac67f2ca666140ca87a0f1a50b38a6def4bf35c16ffe4809e6e59a9b",
+      "entry_sha256": "a845f708b32ea67501b7db8794c4dabdfb8f842a0d676fb0cd6aef732df9a206",
+      "ed25519_sig_hex": "ff11dbd80bfe929dc76ef49ceb6474da228e5edf3a46e91d702a87968d4b710395e9566a4b327a60f7a47aae84dc26e554ed4e4085f374423a14a49ad13c120f"
+    },
+    {
+      "seq_index": 5,
+      "event_kind": "BLIND_THREAD_ASSEMBLY",
+      "scenario_id": "SCENARIO_B_SEED_101",
+      "decision": "ASSEMBLED_200BAR_READY",
+      "payload_sha256": "35f0c7610f0dff88add6996255f5c5f6d8cc071b0ad2febf934c1e82a0ff44f0",
+      "prev_chain_sha256": "a845f708b32ea67501b7db8794c4dabdfb8f842a0d676fb0cd6aef732df9a206",
+      "entry_sha256": "6168f5ba76a2294329e8b6cf03815cd2aa04f0c4f0500df22205d0f0e9e139d2",
+      "ed25519_sig_hex": "36bc220e6eec56b2f86610eb1657acd7b153c54d54918846297f0e33f1a0a5da26d53e8eea43221a7e6c8dc5d0416f5434897f882ef4e083b602632259811d03"
+    },
+    {
+      "seq_index": 6,
+      "event_kind": "BLIND_THREAD_ASSEMBLY",
+      "scenario_id": "SCENARIO_B_SEED_202",
+      "decision": "ASSEMBLED_200BAR_READY",
+      "payload_sha256": "53cd2005593919f67f3dc78eeb63377d532e127b5d2efcd8cbdebd5f86d74b34",
+      "prev_chain_sha256": "6168f5ba76a2294329e8b6cf03815cd2aa04f0c4f0500df22205d0f0e9e139d2",
+      "entry_sha256": "1ba56286bcf30d73f54a439ec95f32a501f647a4f9af725dc2494b96268d04a4",
+      "ed25519_sig_hex": "71f7dc22a2b35144f5dd0a61d16e6dc6e6e39c1503cbbb20b3a5bac99c3d280ad2f328bf9da6c55a245639a6c3cdfb6473b5a59ba707e267bd92909687785405"
+    },
+    {
+      "seq_index": 7,
+      "event_kind": "BLIND_THREAD_ASSEMBLY",
+      "scenario_id": "SCENARIO_B_SEED_303",
+      "decision": "ASSEMBLED_200BAR_READY",
+      "payload_sha256": "45edd64967250d93611be21f7beae49d924bbfbee45dc0378ca7e3c4deb71e3f",
+      "prev_chain_sha256": "1ba56286bcf30d73f54a439ec95f32a501f647a4f9af725dc2494b96268d04a4",
+      "entry_sha256": "fde5fc055b2c6f18eadd6a28283acf8031e96bdd74ee38967e06c32c020e3ae5",
+      "ed25519_sig_hex": "de66290ad5e26b2d05d03a30e1b258f1d251df0346740f0b5548b65bf2e062d502bcf64de0c149f2db78b6aab0d32bf7b9c0d54d70b05cc65cdfe4b2408e9504"
+    },
+    {
+      "seq_index": 8,
+      "event_kind": "BLIND_THREAD_ASSEMBLY",
+      "scenario_id": "SCENARIO_B_SEED_404",
+      "decision": "ASSEMBLED_200BAR_READY",
+      "payload_sha256": "bbb3b63ee09eae68a0828651d5c33a54ddda76acac7e3867da45b9f716a5e028",
+      "prev_chain_sha256": "fde5fc055b2c6f18eadd6a28283acf8031e96bdd74ee38967e06c32c020e3ae5",
+      "entry_sha256": "045686168d39d9ad193b508f374ad01430b29f7069821c40582a1efe5a3e1e02",
+      "ed25519_sig_hex": "61808753bde0703ffc95da6718327664c6a43a96bf145390cbe878cb2f5209cadc04f015ddec34e01e6cddcd14f0b17347e8014940938fc71aa0c64da24c0205"
+    },
+    {
+      "seq_index": 9,
+      "event_kind": "BLIND_THREAD_ASSEMBLY",
+      "scenario_id": "SCENARIO_B_SEED_505",
+      "decision": "ASSEMBLED_200BAR_READY",
+      "payload_sha256": "dfa70c37aa746119a345922d1f2bc7f79b1b095d732829c8244f1d8b8da9d6f1",
+      "prev_chain_sha256": "045686168d39d9ad193b508f374ad01430b29f7069821c40582a1efe5a3e1e02",
+      "entry_sha256": "3c7078eed210b8554949e953fc55e7a9789b568842187278827f007f01a15402",
+      "ed25519_sig_hex": "5241eac04186bc0ad0a2c4e1b735aa2cad1ca4580687cc7facecadfe183cc39fefe113926bac1c3bd244782a9d934193150cd0c329127c5bd53859c4d6761d09"
+    },
+    {
+      "seq_index": 10,
+      "event_kind": "ADVERSARIAL_3X_TORQUE_AND_DRIFT_VETO",
+      "scenario_id": "SCENARIO_C_SEED_101",
+      "decision": "L3_1CYCLE_DISCONNECT_AND_DOLPHIN_FREEZE",
+      "payload_sha256": "76805ffdb36c4c477e1f332446e9592d40b2b175510e8478a6e67b5f80debe12",
+      "prev_chain_sha256": "3c7078eed210b8554949e953fc55e7a9789b568842187278827f007f01a15402",
+      "entry_sha256": "8577165c29852e4af952b2f8b9c12957522c653df1069b3efd05d1996e0a124b",
+      "ed25519_sig_hex": "afdb900f333008de35d1c18c3bf96233bccabf43baa4e6cc4aa99fc4891d4b66dbad6aa0eac02f573da18f5a4968d00625e09de07bc23997d6986a13fd28d303"
+    },
+    {
+      "seq_index": 11,
+      "event_kind": "ADVERSARIAL_3X_TORQUE_AND_DRIFT_VETO",
+      "scenario_id": "SCENARIO_C_SEED_202",
+      "decision": "L3_1CYCLE_DISCONNECT_AND_DOLPHIN_FREEZE",
+      "payload_sha256": "e1344dbdb6b86fb4b3c1335d6eca8d7fbe348af3f7f47013c2b90a4b5966097c",
+      "prev_chain_sha256": "8577165c29852e4af952b2f8b9c12957522c653df1069b3efd05d1996e0a124b",
+      "entry_sha256": "e1a6c1a1bc0ed916bb570ca6ff62afc14043a83e09967cb8c5231a24013cb26e",
+      "ed25519_sig_hex": "de8d77568c6f641d8cf0f7f79bbf850186cbc89bc0de093dc95395a599a1379c9e620c85b7d4794fb37eab6f142ec828831eab394532437ea3f6890c11c8f601"
+    },
+    {
+      "seq_index": 12,
+      "event_kind": "ADVERSARIAL_3X_TORQUE_AND_DRIFT_VETO",
+      "scenario_id": "SCENARIO_C_SEED_303",
+      "decision": "L3_1CYCLE_DISCONNECT_AND_DOLPHIN_FREEZE",
+      "payload_sha256": "763cce39df90e4ce8b563462fa70b5c5ce427e270a88a0fe99c28a91a6e9a445",
+      "prev_chain_sha256": "e1a6c1a1bc0ed916bb570ca6ff62afc14043a83e09967cb8c5231a24013cb26e",
+      "entry_sha256": "15d478f3d22e1954281b2e3f866d36b2a92ebcc2ef5e9dd9ac1888e25231762b",
+      "ed25519_sig_hex": "3d26a68f92978e019859360ee4528f54000f5980ccd8debd9d8e7579edff5a949f552a3b5dd56ebc33a745d3b43c4105ec1f76a37b62b3ff1424fa6f2ba9460d"
+    },
+    {
+      "seq_index": 13,
+      "event_kind": "INT32_MIN_TWOS_COMPLEMENT_BOUNDARY_AUDIT",
+      "scenario_id": "SCENARIO_C_INT32_MIN_REGRESSION",
+      "decision": "L3_SIGNED_WINDOW_VETO_VERIFIED",
+      "payload_sha256": "de06b1b5b449b156f59d53fe1224311d0a0902cc2703d563d186fa901efea8df",
+      "prev_chain_sha256": "15d478f3d22e1954281b2e3f866d36b2a92ebcc2ef5e9dd9ac1888e25231762b",
+      "entry_sha256": "b4eb62a65af06d073295c3684f0252fe159238b4dd309cac3f3ca1f1a88f3885",
+      "ed25519_sig_hex": "dbdaee487b0d81f875de415b0b0d4d9c29d778f2066ef08334c9d66f8026b859f069dbb1dcd0df69740a6990bda6587b553f9f37005a295784ef33b7e4a14307"
+    },
+    {
+      "seq_index": 14,
+      "event_kind": "GATE_SUMMARY_SEAL",
+      "scenario_id": "ALL_GATES_G1_TO_G5",
+      "decision": "ALL_GREEN",
+      "payload_sha256": "06c9dec5d7b131464f7f4d60f8c13d848c9f45179e5a69bb9591df311dc29a2b",
+      "prev_chain_sha256": "b4eb62a65af06d073295c3684f0252fe159238b4dd309cac3f3ca1f1a88f3885",
+      "entry_sha256": "c0bba62b9a62f4e877adb669be68c33f66a845b93f01c94489241838603681eb",
+      "ed25519_sig_hex": "4315abfa2f9d6c5bbe53cf9d5b112f3b36184d8a943a95f27b4b9b5d52b97e1f2e0c3e7b8ce123055356256d57a0ceec1fa08a12ec41cc0d0b35770baf69b700"
+    }
+  ],
+  "immutable_baseline_audit": {
+    "all_frozen_repos_zero_diff": true,
+    "local_repos_verified_count": 4,
+    "repositories": {
+      "PQMS-SOVEREIGN-CORE-ANDROID-APP": {
+        "mode": "local_git_verified",
+        "head": "851ba020cbee4ac8b54af8ab470604b0e88eef08",
+        "zero_diff": true
+      },
+      "Quantenkommunikation": {
+        "mode": "local_git_verified",
+        "head": "1297056e6fbbb00f54dfbe42bf1a8c038d938a7a",
+        "zero_diff": true
+      },
+      "Quantenfeld-Materie-Kondensator-QMK": {
+        "mode": "local_git_verified",
+        "head": "407b6bd2a6f736ee75173a5839671a41e548cb80",
+        "zero_diff": true
+      },
+      "quantum-city-brain-nexus": {
+        "mode": "local_git_verified",
+        "head": "6b490292a58a71adbab69c12c9840ad8df529a9b",
+        "zero_diff": true
+      }
+    }
+  },
+  "all_gates_G1_to_G6_passed": true
+}

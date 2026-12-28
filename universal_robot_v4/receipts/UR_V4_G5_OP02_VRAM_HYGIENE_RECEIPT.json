@@ -1,0 +1,113 @@
+{
+  "op02_ast": {
+    "files_audited": 10,
+    "total_semicolons": 0,
+    "total_tabs": 0,
+    "max_cyclomatic_complexity": 6,
+    "passed_op02": true,
+    "file_reports": [
+      {
+        "file": "ur_v4/__init__.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 0,
+        "max_cc": 1,
+        "op02_clean": true,
+        "sha256": "56725e6882e9a5484c0ef6de66879d0835c82320dbc22b7ebf78a0f6d0cf9b94"
+      },
+      {
+        "file": "ur_v4/check_ur_v4_gates.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 10,
+        "max_cc": 5,
+        "op02_clean": true,
+        "sha256": "00877afcf73fd2358a2340281bce8a29cc211760dcca73b5b6d61ace65a8fae1"
+      },
+      {
+        "file": "ur_v4/contracts.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 4,
+        "max_cc": 1,
+        "op02_clean": true,
+        "sha256": "426a96c811840a5db642283169d566d0845cda1947b5bb479c0655f96f636536"
+      },
+      {
+        "file": "ur_v4/l1_synergy_physics.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 19,
+        "max_cc": 5,
+        "op02_clean": true,
+        "sha256": "486cec27f63adbb1a51c33dfa06c1526d817f8e345bbc2cbab0f64f28fa6ec29"
+      },
+      {
+        "file": "ur_v4/l2_bayesian_audio_cns.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 8,
+        "max_cc": 4,
+        "op02_clean": true,
+        "sha256": "bad48bc1be1ba3f44d003d1ef2977426999f88e2768321565641ce7cb66180ef"
+      },
+      {
+        "file": "ur_v4/l3_rtl_cosim_bridge.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 13,
+        "max_cc": 4,
+        "op02_clean": true,
+        "sha256": "de74f44269482319b1596715bbc5f16e68994b8bb98a1e2d4266e558fe155fdc"
+      },
+      {
+        "file": "ur_v4/l4_planner_worm_ledger.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 9,
+        "max_cc": 5,
+        "op02_clean": true,
+        "sha256": "3666195c2af6241451f3248aab6d765d5d31e0d06e90b1f28f77dd3b3058dfd0"
+      },
+      {
+        "file": "ur_v4/render_ur_v4_blueprint.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 6,
+        "max_cc": 6,
+        "op02_clean": true,
+        "sha256": "df76fa0a1f888db95f946fc88ef9063c95958ba1dcbdcf38049fee499d2f39ef"
+      },
+      {
+        "file": "ur_v4/scenarios_runner.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 8,
+        "max_cc": 4,
+        "op02_clean": true,
+        "sha256": "df183e1f38b00346ee4d909edcd20e14368a0697e872d664b176397b88ec0a38"
+      },
+      {
+        "file": "tests/test_universal_robot_v4_suite.py",
+        "semicolons": 0,
+        "tabs": 0,
+        "functions": 1,
+        "max_cc": 1,
+        "op02_clean": true,
+        "sha256": "faeac6c9bb3bb9f25a30d552c812ee06e3a85432d4313048f1ae9b6ff60e9a7d"
+      }
+    ]
+  },
+  "vram_baseline_mib": 749,
+  "vram_samples_mib": {
+    "baseline": 749,
+    "post_mpc_init": 970,
+    "post_scenario_a": 975,
+    "post_scenario_b_gpu_rollouts": 952,
+    "post_scenario_c_gpu_rollouts": 949
+  },
+  "vram_peak_mib": 975,
+  "vram_active_delta_mib": 226,
+  "within_14gib_budget": true,
+  "passed_gate_G5": true
+}

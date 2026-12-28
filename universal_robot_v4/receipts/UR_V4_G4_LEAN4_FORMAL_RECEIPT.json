@@ -1,0 +1,30 @@
+{
+  "lean_file": "formal_lean4/UniversalRobotV4Theorems.lean",
+  "lean_sha256": "526d4501ae9f16f478eb2c1786fdf556c2bfc5d8c53f4c00a7d90cf4858f11db",
+  "exit_code": 0,
+  "theorems_verified": 13,
+  "allowed_axiom_whitelist": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "has_sorry": false,
+  "custom_axiom_violations": 0,
+  "forbidden_axioms_found": [],
+  "axiom_footprint": [
+    "'PQMS.UniversalRobotV4.thm_over_torque_deterministic_cutoff' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_int32_min_torque_attack_vetoed' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'PQMS.UniversalRobotV4.thm_over_axial_deterministic_cutoff' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_over_shear_deterministic_cutoff' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_galling_acoustic_cutoff' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_dual_solver_drift_cutoff' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_passivity_breach_cutoff' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_extrusion_violation_blocks_200bar_valve' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_low_tensile_blocks_200bar_valve' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_wrong_groove_stiffness_blocks_200bar_valve' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_bayesian_microleak_blocks_200bar_valve' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_latched_fault_stays_vetoed' depends on axioms: [propext]",
+    "'PQMS.UniversalRobotV4.thm_dolphin_diagnostic_freeze_invariant' depends on axioms: [propext]"
+  ],
+  "passed_gate_G4": true
+}
